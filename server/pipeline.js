@@ -1,0 +1,80 @@
+import { detect } from './lib/clash.js';
+import { resolveIterative } from './lib/resolve.js';
+import { takeoff } from './lib/boq.js';
+import { sheets, boqSheet } from './lib/drawings.js';
+import { resetIds } from './lib/interiors.js';
+import { planner } from './agents/planner.js';
+import { architecture } from './agents/architecture.js';
+import { structural } from './agents/structural.js';
+import { mep } from './agents/mep.js';
+
+const AGENTS = [
+  { key: 'archA', label: 'Architecture A', run: (plan, b) => architecture(plan, b.assign.archA, 'archA') },
+  { key: 'archB', label: 'Architecture B', run: (plan, b) => architecture(plan, b.assign.archB, 'archB') },
+  { key: 'strA', label: 'Structural A', run: (plan, b) => structural(plan, b.assign.strA, b.gridLines, 'strA') },
+  { key: 'strB', label: 'Structural B', run: (plan, b) => structural(plan, b.assign.strB, b.gridLines, 'strB') },
+  { key: 'mepA', label: 'MEP A — HVAC', run: (plan, b) => mep(plan, b.assign.mepA, 'mepA', 'hvac') },
+  { key: 'mepB', label: 'MEP B — services', run: (plan, b) => mep(plan, b.assign.mepB, 'mepB', 'services') }
+];
+
+export async function runPipeline(plan, emit) {
+  const started = Date.now();
+  resetIds();
+
+  emit('planner:start', { rooms: plan.rooms.length });
+  const brief = await planner(plan);
+  emit('planner:done', { zones: brief.zones, grid: brief.gridLines, notes: brief.notes, source: brief.source });
+
+  const elements = [];
+  const counts = {};
+
+  await Promise.all(AGENTS.map(async (agent, i) => {
+    await new Promise((r) => setTimeout(r, i * 40));
+    emit('agent:start', { key: agent.key, label: agent.label });
+    counts[agent.key] = 0;
+
+    for await (const batch of agent.run(plan, brief)) {
+      elements.push(...batch);
+      counts[agent.key] += batch.length;
+      emit('agent:elements', { key: agent.key, count: counts[agent.key], batch });
+      await new Promise((r) => setTimeout(r, 8));
+    }
+
+    emit('agent:done', { key: agent.key, count: counts[agent.key] });
+  }));
+
+  emit('merge', { elements: elements.length });
+
+  const clashes = detect(elements);
+  emit('clash:found', { count: clashes.length, clashes });
+
+  const { passes, actions, exceptions, remaining } = resolveIterative(elements, plan, {
+    onPass: (p) => emit('resolve:pass', p)
+  });
+  emit('clash:resolved', { actions, exceptions, remaining: remaining.length, passes });
+
+  const multiplier = brief.rates?.multiplier ?? 1;
+  const boq = takeoff(elements, { multiplier });
+  const model = { elements, counts, brief, boq, plan };
+
+  const drawings = [...sheets(model, plan), boqSheet(boq)];
+  const done = {
+    ms: Date.now() - started,
+    elements: elements.length,
+    clashes: clashes.length,
+    resolved: clashes.length - remaining.length,
+    open: remaining.length,
+    exceptions,
+    passes: passes.length,
+    boqTotal: boq.total,
+    sheets: drawings.map((d) => ({ no: d.no, name: d.name, title: d.title })),
+    model,
+    clashesList: clashes,
+    actions,
+    boq,
+    drawings
+  };
+
+  emit('done', done);
+  return model;
+}

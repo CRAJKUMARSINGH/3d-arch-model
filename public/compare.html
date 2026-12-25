@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — comparison</title>
+<style>
+  :root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --bad:#be123c; --ok:#047857; --acc:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 ui-sans-serif, system-ui, sans-serif; color:var(--ink); }
+  header { border-bottom:1px solid var(--line); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
+  header b { font-family:Georgia, serif; font-size:17px; }
+  nav a { color:var(--mut); text-decoration:none; margin-left:16px; }
+  main { max-width:900px; margin:0 auto; padding:28px 20px 80px; }
+  h1 { font-family:Georgia, serif; font-size:28px; margin:0 0 6px; }
+  .lede { color:var(--mut); margin:0 0 22px; }
+  button { padding:9px 16px; border:1px solid var(--line); border-radius:7px; background:#fff; font:inherit; cursor:pointer; }
+  button:first-of-type { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .row { display:grid; grid-template-columns:160px 1fr 120px; gap:14px; align-items:center; padding:14px 0; border-top:1px solid var(--line); }
+  .row b { font-weight:600; }
+  .row small { display:block; color:var(--mut); font-size:12px; }
+  .track { position:relative; height:22px; background:#f8fafc; border-radius:5px; }
+  .bar { display:flex; height:100%; border-radius:5px; overflow:hidden; }
+  .bar i { display:block; height:100%; }
+  .bar i.fixed { background:var(--ok); }
+  .bar i.open { background:var(--bad); }
+  .mark { position:absolute; top:-4px; bottom:-4px; width:2px; background:#0f172a; opacity:.55; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .num em { display:block; color:var(--mut); font-style:normal; font-size:12px; }
+  .status { margin:20px 0; padding:12px 14px; border-radius:7px; border:1px solid var(--line); }
+  .status.bad { border-color:#fecdd3; background:#fff1f2; color:#9f1239; }
+  .status.ok { border-color:#a7f3d0; background:#f0fdf4; color:#065f46; }
+  .legend { display:flex; gap:16px; color:var(--mut); font-size:12px; margin:0 0 12px; }
+  .legend b { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:22px; }
+  th, td { text-align:left; padding:4px 8px; border-bottom:1px solid #f1f5f9; }
+  th { color:var(--mut); font-weight:500; }
+  td { font-variant-numeric:tabular-nums; }
+  tr.warn { background: #1a1408; }
+  td.hot { color: #f0b429; }
+  .dim { color: #5c6b7f; }
+</style>
+</head>
+<body>
+<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a></nav></header>
+<main>
+  <h1>Exception count by plate</h1>
+  <p class="lede">Black mark is the committed baseline. A bar past it is a regression.</p>
+  <div>
+    <button id="run">Run comparison</button>
+    <button id="base">Set as baseline</button>
+  </div>
+  <div id="status" class="status">Not run yet.</div>
+  <div class="legend"><span><b style="background:#047857"></b>resolved</span><span><b style="background:#be123c"></b>open</span><span><b style="background:#0f172a"></b>baseline exceptions</span></div>
+  <div id="rows"></div>
+  <table id="detail">
+    <thead><tr>
+      <th data-sort="id">plate</th>
+      <th data-sort="elements">elements</th>
+      <th data-sort="clashes">clashes</th>
+      <th data-sort="resolved">fixed</th>
+      <th data-sort="open">open</th>
+      <th data-sort="exceptions">exc</th>
+      <th data-sort="rooms">rooms</th>
+      <th data-sort="voided">voided</th>
+      <th data-sort="raises">raises</th>
+      <th data-sort="raiseShare">raise %</th>
+      <th data-sort="total">total</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</main>
+<script>
+  const rows = document.getElementById('rows');
+  const status = document.getElementById('status');
+  const tbody = document.getElementById('tbody');
+
+  const cell = (r) => {
+    const share = (r.raiseShare * 100).toFixed(0);
+    return `<tr class="${r.raiseWarn ? 'warn' : ''}">
+      <td>${r.id}</td>
+      <td>${r.elements}</td>
+      <td>${r.clashes}</td>
+      <td>${r.resolved}</td>
+      <td>${r.open}</td>
+      <td>${r.exceptions}</td>
+      <td>${r.rooms}</td>
+      <td>${r.voided}<span class="dim"> / ${r.rooms}</span></td>
+      <td>${r.raises}</td>
+      <td class="${r.raiseWarn ? 'hot' : ''}">${share}%</td>
+      <td>$${r.total.toLocaleString()}</td>
+    </tr>`;
+  };
+
+  function paint(data) {
+    const max = Math.max(1, ...data.rows.map((r) => r.clashes));
+
+    rows.innerHTML = data.rows.map((r) => {
+      const limit = data.baseline?.[r.id]?.exceptions;
+      return `<div class="row">
+        <div><b>${r.id}</b><small>${r.clashes} clashes, ${r.resolved} fixed</small></div>
+        <div class="track">
+          <div class="bar" style="width:${(r.clashes / max) * 100}%">
+            <i class="fixed" style="width:${(r.resolved / r.clashes) * 100}%"></i>
+            <i class="open" style="width:${(r.open / r.clashes) * 100}%"></i>
+          </div>
+          ${limit != null ? `<div class="mark" style="left:${(limit / max) * 100}%"></div>` : ''}
+        </div>
+        <div class="num">${r.open}/${r.clashes}<em>${limit != null ? 'base ' + limit : 'no base'}</em></div>
+      </div>`;
+    }).join('');
+
+    tbody.innerHTML = data.rows.map(cell).join('');
+
+    if (!data.checked) {
+      status.className = 'status';
+      status.textContent = 'No baseline recorded. Set one to start checking.';
+    } else if (data.breaches.length) {
+      status.className = 'status bad';
+      status.textContent = `${data.breaches.length} regression(s): ` +
+        data.breaches.map((b) => `${b.id} ${b.metric} ${b.value}${b.metric === 'openRate' ? '%' : ''} > ${b.limit}`).join(', ');
+    } else {
+      status.className = 'status ok';
+      status.textContent = 'Within baseline.';
+    }
+  }
+
+  document.getElementById('run').addEventListener('click', async () => {
+    status.className = 'status';
+    status.textContent = 'Running all plates…';
+    const res = await fetch('/compare');
+    paint(await res.json());
+  });
+
+  document.getElementById('base').addEventListener('click', async () => {
+    status.textContent = 'Recording baseline…';
+    await fetch('/compare/baseline', { method: 'POST' });
+    status.className = 'status';
+    status.textContent = 'Baseline recorded.';
+  });
+</script>
+</body>
+</html>

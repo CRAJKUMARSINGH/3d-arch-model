@@ -1,0 +1,42 @@
+name: compare
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: compare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    name: pipeline and exception budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: install
+        run: npm ci || npm install
+
+      - name: unit and integration suite
+        run: npm test
+
+      - name: exception budget against baseline
+        run: npm run compare:history
+
+      - name: upload run history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compare-history
+          path: compare-history.json
+          if-no-files-found: ignore
+          retention-days: 30

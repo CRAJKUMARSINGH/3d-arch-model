@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — trend</title>
+<style>
+  :root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --bad:#be123c; --acc:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 ui-sans-serif, system-ui, sans-serif; color:var(--ink); }
+  header { border-bottom:1px solid var(--line); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
+  header b { font-family:Georgia, serif; font-size:17px; }
+  nav a { color:var(--mut); text-decoration:none; margin-left:16px; }
+  main { max-width:900px; margin:0 auto; padding:28px 20px 80px; }
+  h1 { font-family:Georgia, serif; font-size:28px; margin:0 0 6px; }
+  .lede { color:var(--mut); margin:0 0 24px; }
+  section { border-top:1px solid var(--line); padding:20px 0; }
+  h2 { font-size:15px; margin:0 0 4px; }
+  .meta { color:var(--mut); font-size:12px; margin-bottom:10px; }
+  svg { width:100%; height:110px; display:block; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; }
+  th, td { text-align:left; padding:4px 8px; border-bottom:1px solid #f1f5f9; }
+  th { color:var(--mut); font-weight:500; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .empty { color:var(--mut); padding:30px 0; }
+  .legend { display:flex; gap:16px; color:var(--mut); font-size:12px; margin:0 0 8px; }
+  .legend b { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
+</style>
+</head>
+<body>
+<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/compare-page">Comparison</a></nav></header>
+<main>
+  <h1>Exception trend</h1>
+  <p class="lede">One point per recorded run, oldest left. Dashed line is the baseline. Last 200 runs per plate.</p>
+  <div id="out" class="empty">Loading…</div>
+</main>
+<script>
+  const out = document.getElementById('out');
+
+  function chart(series, baseline) {
+    const max = Math.max(1, ...series.map((s) => s.clashes), baseline ?? 0);
+    const w = 800, h = 110;
+    const step = series.length > 1 ? w / (series.length - 1) : w;
+    const y = (v) => (h - (v / max) * (h - 10) - 4).toFixed(1);
+
+    const line = (key) => `<polyline points="${series.map((s, i) => `${(i * step).toFixed(1)},${y(s[key])}`).join(' ')}" fill="none" stroke="${key === 'open' ? '#be123c' : '#047857'}" stroke-width="1.6"/>`;
+    const dots = (key) => series.map((s, i) =>
+      `<circle cx="${(i * step).toFixed(1)}" cy="${y(s[key])}" r="2" fill="${key === 'open' ? '#be123c' : '#047857'}"><title>${s.commit?.sha ?? 'nogit'} · ${new Date(s.at).toLocaleString()}</title></circle>`
+    ).join('');
+    const baseY = baseline != null ? y(baseline) : null;
+
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      ${baseY != null ? `<line x1="0" y1="${baseY}" x2="${w}" y2="${baseY}" stroke="#0f172a" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"/>` : ''}
+      ${line('resolved')}${dots('resolved')}
+      ${line('open')}${dots('open')}
+    </svg>`;
+  }
+
+  fetch('/history.json').then((r) => r.json()).then(({ history, baseline }) => {
+    const ids = Object.keys(history);
+    if (!ids.length) {
+      out.textContent = 'No runs recorded. Use `npm run compare:history`.';
+      return;
+    }
+
+    out.className = '';
+    out.innerHTML = ids.map((id) => {
+      const series = history[id];
+      const last = series.at(-1);
+      const base = baseline?.[id]?.exceptions ?? null;
+      const rows = series.slice(-5).reverse().map((s) => {
+        const rate = s.clashes ? (s.open / s.clashes) * 100 : 0;
+        return `<tr><td>${new Date(s.at).toLocaleString()}</td><td><code>${s.commit?.sha ?? 'nogit'}</code></td><td class="n">${s.resolved}</td><td class="n">${s.open}</td><td class="n">${rate.toFixed(1)}%</td><td class="n">${s.total.toFixed(2)}</td></tr>`;
+      }).join('');
+      const openRate = last.clashes ? (last.open / last.clashes) * 100 : 0;
+      const head = last.commit?.sha ?? 'nogit';
+
+      return `<section>
+        <h2>${id}</h2>
+        <div class="meta">${series.length} runs · latest ${last.resolved} resolved, ${last.open} open (${openRate.toFixed(1)}%) · <code>${head}</code></div>
+        <div class="legend"><span><b style="background:#047857"></b>resolved</span><span><b style="background:#be123c"></b>open</span><span><b style="background:#0f172a"></b>baseline</span></div>
+        ${chart(series, base)}
+        <table><thead><tr><th>when</th><th>commit</th><th class="n">fixed</th><th class="n">open</th><th class="n">open %</th><th class="n">total</th></tr></thead><tbody>${rows}</tbody></table>
+      </section>`;
+    }).join('');
+  });
+</script>
+</body>
+</html>

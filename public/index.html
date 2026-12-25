@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AEC Forge — multi-agent fit-out pipeline</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    } }
+    </script>
+  </head>
+  <body>
+    <header class="bar">
+      <strong>AEC Forge</strong>
+      <span class="sub">plan → six agents → coordinated model</span>
+      <a href="/learn">Lessons</a>
+    </header>
+
+    <main class="grid">
+      <aside class="col">
+        <section class="card">
+          <h2>1 · Plan intake</h2>
+          <div id="controls">
+            <label for="fixture">Plan</label>
+            <select id="fixture"></select>
+          </div>
+          <p id="planMeta" class="meta">No plan loaded.</p>
+        </section>
+
+        <section id="workflows" class="card">
+          <h2>Five workflows</h2>
+          <ol id="wfList"></ol>
+        </section>
+
+        <section class="card">
+          <h2>2 · Agents</h2>
+          <div id="agents" class="agents"></div>
+        </section>
+
+        <section class="card">
+          <h2>3 · Run</h2>
+          <button id="run" class="primary" disabled>Run coordination</button>
+          <p id="runMeta" class="meta"></p>
+        </section>
+      </aside>
+
+      <section class="col wide">
+        <div id="layers">
+          <label><input type="checkbox" data-layer="wall" checked> walls</label>
+          <label><input type="checkbox" data-layer="furniture" checked> furniture</label>
+          <label><input type="checkbox" data-layer="duct" checked> duct</label>
+          <label><input type="checkbox" data-layer="pipe" checked> pipe</label>
+          <label><input type="checkbox" data-clashes checked> clashes</label>
+        </div>
+        <div id="viewer" class="stage"></div>
+        <button id="play" disabled>Walkthrough</button>
+      </section>
+
+      <aside class="col">
+        <section class="card">
+          <h2>Clashes</h2>
+          <ul id="clashes" class="list"></ul>
+        </section>
+        <section class="card">
+          <h2>BOQ</h2>
+          <p id="boqTotal" class="big">—</p>
+          <ul id="boq" class="list small"></ul>
+        </section>
+        <section class="card">
+          <h2>Sheets</h2>
+          <ul id="sheets" class="list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

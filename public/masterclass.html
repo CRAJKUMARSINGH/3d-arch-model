@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — masterclass</title>
+<style>
+  :root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --acc:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 ui-sans-serif, system-ui, -apple-system, sans-serif; color:var(--ink); background:#fff; }
+  header { border-bottom:1px solid var(--line); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
+  header b { font-family:Georgia, serif; font-size:18px; }
+  main { max-width:860px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font-family:Georgia, serif; font-size:38px; line-height:1.15; margin:0 0 12px; }
+  .lede { font-size:18px; color:var(--mut); margin:0 0 28px; }
+  .pill { display:inline-block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#b45309; border:1px solid #fcd34d; background:#fffbeb; padding:4px 10px; border-radius:99px; margin-bottom:18px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; margin:28px 0 40px; }
+  .cta a { text-decoration:none; padding:12px 22px; border-radius:8px; font-weight:600; }
+  .cta a:first-child { background:var(--acc); color:#fff; }
+  .cta a:last-child { border:1px solid var(--line); color:var(--ink); }
+  h2 { font-family:Georgia, serif; font-size:22px; margin:44px 0 16px; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+  .card { border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card b { display:block; margin-bottom:6px; }
+  .card span { color:var(--mut); font-size:14px; }
+  ol.wf { counter-reset:w; list-style:none; padding:0; margin:0; }
+  ol.wf li { counter-increment:w; border-top:1px solid var(--line); padding:16px 0; display:grid; grid-template-columns:40px 1fr; gap:14px; }
+  ol.wf li::before { content:counter(w); font-family:Georgia, serif; font-size:22px; color:var(--acc); }
+  ol.wf b { display:block; }
+  ol.wf code { font-size:12px; color:var(--mut); }
+  .price { display:flex; align-items:baseline; gap:10px; margin:36px 0 8px; }
+  .price b { font-family:Georgia, serif; font-size:34px; }
+  .price s { color:var(--mut); }
+  footer { border-top:1px solid var(--line); padding:24px 20px; color:var(--mut); font-size:13px; }
+  nav a { color:var(--mut); text-decoration:none; margin-left:16px; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <b>AEC Forge</b>
+  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/masterclass">Masterclass</a></nav>
+</header>
+<main>
+  <span class="pill">Last 3 seats left</span>
+  <h1>Master Claude Code and Codex in 3 hours for architecture and ID</h1>
+  <p class="lede">A 2D plan, six AI agents, one coordinated mall fit-out in thirty minutes. Then you build the same pipeline yourself.</p>
+  <div class="cta">
+    <a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register — $120</a>
+    <a href="/learn">Start the free lessons</a>
+  </div>
+
+  <h2>What is included</h2>
+  <div class="grid">
+    <div class="card"><b>Live 3-hour masterclass</b><span>Claude Code and Codex for architecture and interior design, instructor-led.</span></div>
+    <div class="card"><b>Five practical workflows</b><span>3D modelling, documentation, interior automation, walkthroughs, project tasks.</span></div>
+    <div class="card"><b>Reusable resources</b><span>The skills in this repo, the plan fixtures, the rate table.</span></div>
+    <div class="card"><b>Session recording</b><span>Every demonstration, replayed at your own pace.</span></div>
+    <div class="card"><b>Certification</b><span>Participation certificate on attendance.</span></div>
+    <div class="card"><b>5+ ready-made skills</b><span>Drop-in skills for Claude Code and Codex, for architecture, ID and engineering.</span></div>
+  </div>
+
+  <h2>The five workflows</h2>
+  <ol class="wf">
+    <li><div><b>Plan to massing</b><span>Upload a floor plan, get a three-dimensional plate with rooms, columns and grid. Skill <code>02-massing-from-plan</code>.</span></div></li>
+    <li><div><b>Documentation set</b><span>Six sheets: GA plan, ceiling plan, framing, services, door schedule, bill of quantities. Skill <code>03-documentation-sheets</code>.</span></div></li>
+    <li><div><b>Interior automation</b><span>Furniture, partitions and door swing placed from room program. Skill <code>06-interior-automation</code>.</span></div></li>
+    <li><div><b>Walkthrough camera</b><span>A camera path through the resolved model. Skill <code>05-walkthrough-camera</code>.</span></div></li>
+    <li><div><b>Project tasks</b><span>Quantities and rates measured from geometry. Skill <code>04-boq-takeoff</code>.</span></div></li>
+  </ol>
+
+  <h2>The six agents</h2>
+  <p>Two architecture, two structural, two MEP, working in parallel on the same model and clearing each other's clashes through the resolver. The whole run is the demo you build in workflow 1.</p>
+
+  <div class="price"><b>$120</b><s>$500</s><span>one seat</span></div>
+  <p class="lede">Run by Naman Mehta, founder of IntelliBuild Group.</p>
+  <div class="cta"><a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register</a><a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">See the original post</a></div>
+</main>
+<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+</body>
+</html>

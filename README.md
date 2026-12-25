@@ -1,0 +1,81 @@
+# AEC Forge
+
+A plan goes in. Six agents build architecture, structure and services on the same
+model, clash them, resolve what they can, and document the result. Sheets and a
+measured bill come out. Nothing is traced by hand.
+
+## Run
+
+    npm install
+    npm test
+    npm start
+
+Then open http://localhost:3000. Press **Run**. Press **Walkthrough** to fly the
+corridor.
+
+Requires Node 20 or newer. No API key: every agent falls back to the deterministic
+planner when no model is configured.
+
+## Fixtures
+
+    GET  /fixtures          list the built-in plans
+    POST /run               {"fixture":"mall"} for the 120 × 40 m retail plate
+
+`demo` is the default and is small enough to read in one screen. `mall` is the
+realistic load: 19 rooms, food court, anchor, plant core, wet services.
+
+## What the run produces
+
+Six sheets, in order:
+
+| Sheet | Content |
+| --- | --- |
+| A-101 | GA plan — dimensions, room tags, door tags |
+| A-102 | Reflected ceiling plan |
+| S-201 | Structural framing |
+| M-301 | Services |
+| D-501 | Door schedule, cross-referenced to A-101 |
+| Q-401 | Bill of quantities, measured after resolution |
+
+## The five workflows
+
+1. **Plan to massing** — skill `02-massing-from-plan`
+2. **Documentation set** — skill `03-documentation-sheets`
+3. **Interior automation** — skill `06-interior-automation`
+4. **Walkthrough camera** — skill `05-walkthrough-camera`
+5. **Project tasks** — skill `04-boq-takeoff`
+
+Lessons at `/learn`, course details at `/masterclass`.
+
+## How resolution works
+
+Clashes are found against a spatial index, one grid for solids and one for
+services. Each clash walks a ladder — lower, reroute on x, reroute on y, shrink,
+raise into the void — and keeps a move only if a local re-check drops the count,
+the element stays inside the plate, and headroom survives. Six passes, eight
+moves per element. What the ladder cannot fix is reported as an exception with a
+reason, never silently dropped.
+
+## Tests
+
+Sixteen files, run with `npm test`. Nothing in the suite touches the network.
+
+## Layout
+
+    public/     app, viewer, lessons, masterclass
+    server/     pipeline, agents, geometry, clash, resolve, drawings, fixtures
+    skills/     the six skill files
+    test/       the suite
+
+## Six-week build order
+
+| Week | Ships | Checkpoint |
+| --- | --- | --- |
+| 1 | Intake contract, `GridIndex` | `npm test -- test/plan.test.js test/index.test.js` |
+| 2 | Indexed clash detection | `npm test -- test/clash.test.js` |
+| 3 | Resolver, pipeline, SSE | `npm test -- test/resolve.test.js` |
+| 4 | Dimensions, six sheets, routes | `npm test -- test/dims.test.js` |
+| 5 | Interiors filter, BOQ contract | `npm test -- test/interiors.test.js test/boq.test.js` |
+| 6 | Client, comparison pages, CI | `npm test && npm run compare` |
+
+Each week's checkpoint is a gate: do not start the next week on a red one.

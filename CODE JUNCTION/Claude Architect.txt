@@ -1,0 +1,3853 @@
+Draft equivalent code for learning and functional app drafting as advertixed in https://lnkd.in/p/eEAw58X5
+
+The `lnkd.in` short link is behind LinkedIn's bot wall, so it wouldn't resolve — I tried the redirect, the `slink` form, and a reader proxy, all blocked. So I'm going with what that class of ad is: **describe an app in a sentence → get working code you can actually run, plus an explanation of why the code works**. Below is a complete, runnable equivalent — a prompt-to-app drafting studio with a real template engine, live sandboxed preview, annotated source, and a lesson pane.
+
+If the ad was something else (a course outline, a no-code builder, a specific API), say so and I'll retarget it.
+
+## Project
+
+```
+app-drafter/
+├── package.json
+├── vite.config.js
+├── index.html
+├── src/
+│   ├── main.jsx
+│   ├── App.jsx
+│   ├── styles.css
+│   └── lib/
+│       ├── templates.js   ← blueprint builders (the "generator")
+│       └── compose.js     ← prompt → spec → files + lesson
+├── api/generate.js        ← optional: swap the engine for an LLM
+└── test/compose.test.js
+```
+
+### package.json
+
+```json
+{
+  "name": "app-drafter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/"
+  },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": { "@vitejs/plugin-react": "^4.3.1", "vite": "^5.4.0" }
+}
+```
+
+### vite.config.js
+
+```js
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({ plugins: [react()] });
+```
+
+### index.html
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App Drafter</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+```
+
+### src/main.jsx
+
+```jsx
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App.jsx';
+import './styles.css';
+
+createRoot(document.getElementById('root')).render(<App />);
+```
+
+### src/lib/templates.js
+
+Every blueprint is a pure function `spec → { html, css, js, lesson }`. Nothing touches the DOM of the host page, so the output is portable: it runs standalone in a browser.
+
+```js
+const esc = (s = '') =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const shell = (spec, body) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${esc(spec.appName)}</title>
+</head>
+<body>
+${body}
+</body>
+</html>`;
+
+const baseCss = (spec) => `
+:root { --accent: ${spec.accent}; --bg: #0f1115; --panel: #171a21; --ink: #e7e9ee; --muted: #9aa3b2; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; padding: 32px 20px;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex; justify-content: center;
+}
+.app { width: 100%; max-width: 520px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+.hint { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+.row { display: flex; gap: 8px; }
+button {
+  font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid #2a2f3a;
+  background: var(--panel); color: var(--ink); padding: 9px 14px;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.ghost { background: transparent; }
+input {
+  flex: 1; font: inherit; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid #2a2f3a; background: var(--panel); color: var(--ink);
+}
+input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+`;
+
+const lessonHeader = (spec, why) => [
+  { title: `What you just built: ${spec.appName}`, body: why },
+  {
+    title: 'Read the file in this order',
+    body: 'Start with the HTML — it is the skeleton and names every part the script will grab. Then the CSS, which only styles what already exists. Only then the JavaScript, which holds all the behaviour.'
+  }
+];
+
+export const templates = {
+  todo: {
+    label: 'Task list',
+    keywords: [/to-?do/i, /task/i, /checklist/i, /errand/i, /grocer/i, /shopping list/i],
+    defaultTheme: 'blue',
+    build(spec) {
+      const KEY = `appdrafter:${spec.id}`;
+      const html = `<main class="app">
+  <h1>${esc(spec.appName)}</h1>
+  <p class="hint">Type a task and press Enter.</p>
+  <form id="new-task" class="row">
+    <input id="task-input" placeholder="What needs doing?" autocomplete="off" />
+    <button class="primary" type="submit">Add</button>
+  </form>
+  <div class="row filters">
+    <button class="chip active" data-filter="all">All</button>
+    <button class="chip" data-filter="open">Open</button>
+    <button class="chip" data-filter="done">Done</button>
+    <button id="clear" class="ghost">Clear done</button>
+  </div>
+  <ul id="list" class="list"></ul>
+  <p id="count" class="count"></p>
+</main>`;
+
+      const css = `${baseCss(spec)}
+.filters { margin: 12px 0; flex-wrap: wrap; }
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: var(--panel); border: 1px solid #2a2f3a; border-radius: 10px;
+}
+.item.done .text { text-decoration: line-through; color: var(--muted); }
+.item .text { flex: 1; overflow-wrap: anywhere; }
+.toggle { width: 28px; height: 28px; padding: 0; border-radius: 8px; }
+.item.done .toggle { background: var(--accent); border-color: var(--accent); color: #fff; }
+.del { border: none; background: transparent; color: var(--muted); font-size: 18px; }
+.count { color: var(--muted); font-size: 13px; margin-top: 16px; }`;
+
+      const js = `// 1. State: a single array is the whole truth of this app.
+const KEY = '${KEY}';
+let tasks = load();
+let filter = 'all';
+
+// 2. Persistence is two tiny functions, so there is exactly one place that writes.
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) {}
+}
+
+// 3. Render is a pure function of state: change state, call render, done.
+function render() {
+  const list = document.getElementById('list');
+  const visible = tasks.filter(function (t) {
+    return filter === 'all' || (filter === 'done') === t.done;
+  });
+  list.innerHTML = '';
+
+  for (const task of visible) {
+    const li = document.createElement('li');
+    li.className = 'item' + (task.done ? ' done' : '');
+    li.dataset.id = task.id;
+
+    const toggle = document.createElement('button');
+    toggle.className = 'toggle';
+    toggle.textContent = task.done ? '\\u2713' : '';
+    toggle.setAttribute('aria-label', 'Toggle done');
+
+    const text = document.createElement('span');
+    text.className = 'text';
+    text.textContent = task.text; // textContent, not innerHTML: no markup injection
+
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '\\u00d7';
+    del.setAttribute('aria-label', 'Delete task');
+
+    li.append(toggle, text, del);
+    list.appendChild(li);
+  }
+
+  document.getElementById('count').textContent =
+    tasks.filter(function (t) { return !t.done; }).length + ' open';
+  save();
+}
+
+// 4. One submit handler. Trim before trusting user input.
+document.getElementById('new-task').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const input = document.getElementById('task-input');
+  const text = input.value.trim();
+  if (!text) return;
+  tasks.push({ id: crypto.randomUUID(), text: text, done: false });
+  input.value = '';
+  render();
+});
+
+// 5. Event delegation: one listener on the list handles every row.
+document.getElementById('list').addEventListener('click', function (e) {
+  const li = e.target.closest('li');
+  if (!li) return;
+  const task = tasks.find(function (t) { return t.id === li.dataset.id; });
+  if (!task) return;
+  if (e.target.classList.contains('toggle')) task.done = !task.done;
+  if (e.target.classList.contains('del')) tasks = tasks.filter(function (t) { return t !== task; });
+  render();
+});
+
+document.querySelector('.filters').addEventListener('click', function (e) {
+  const btn = e.target.closest('[data-filter]');
+  if (!btn) return;
+  filter = btn.dataset.filter;
+  document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('active', c === btn); });
+  render();
+});
+
+document.getElementById('clear').addEventListener('click', function () {
+  tasks = tasks.filter(function (t) { return !t.done; });
+  render();
+});
+
+render(); // first paint`;
+
+      return {
+        html: shell(spec, html),
+        css,
+        js,
+        lesson: [
+          ...lessonHeader(spec, 'A task list is the smallest app that still needs real state, persistence and event handling — which is exactly why it makes a good first build.'),
+          {
+            title: 'Why the array is the source of truth',
+            body: 'The DOM is disposable. Every row is rebuilt from `tasks` on each render, so the UI can never drift out of sync with the data. If you ever find yourself reading values back out of the DOM to make a decision, you have two sources of truth and a bug waiting to happen.'
+          },
+          {
+            title: 'Why `textContent` and not `innerHTML`',
+            body: 'A task called `<b>milk` would otherwise render as markup. `textContent` treats the string as text. Use `innerHTML` only when you control the string.'
+          },
+          {
+            title: 'Try this next',
+            body: 'Add an edit mode that swaps the label for an input on double-click. Then add a due-date field and sort by it — sorting belongs in `render`, never in the array itself.'
+          }
+        ]
+      };
+    }
+  },
+
+  timer: {
+    label: 'Focus timer',
+    keywords: [/timer/i, /pomodoro/i, /focus/i, /countdown/i, /study clock/i],
+    defaultTheme: 'orange',
+    build(spec) {
+      const html = `<main class="app">
+  <h1>${esc(spec.appName)}</h1>
+  <p class="hint">Work in blocks, rest on purpose.</p>
+  <p id="clock" class="clock">25:00</p>
+  <div class="bar"><div id="fill" class="fill"></div></div>
+  <div class="row">
+    <button id="start" class="primary">Start</button>
+    <button id="reset">Reset</button>
+  </div>
+  <p id="status" class="count">Ready</p>
+</main>`;
+
+      const css = `${baseCss(spec)}
+.clock { font-size: 64px; font-variant-numeric: tabular-nums; margin: 24px 0 12px; letter-spacing: 1px; }
+.bar { height: 8px; background: var(--panel); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+.fill { height: 100%; width: 0%; background: var(--accent); transition: width .3s linear; }`;
+
+      const js = `// 1. Constants at the top; no magic numbers buried in logic.
+const TOTAL = 25 * 60; // seconds
+let left = TOTAL;
+let ticker = null;
+
+const clock = document.getElementById('clock');
+const fill = document.getElementById('fill');
+const status = document.getElementById('status');
+
+// 2. One function owns every pixel that depends on time.
+function paint() {
+  const m = String(Math.floor(left / 60)).padStart(2, '0');
+  const s = String(left % 60).padStart(2, '0');
+  clock.textContent = m + ':' + s;
+  fill.style.width = ((TOTAL - left) / TOTAL) * 100 + '%';
+}
+
+function stop() {
+  clearInterval(ticker);
+  ticker = null;
+  status.textContent = 'Paused';
+}
+
+function start() {
+  if (ticker || left === 0) return;
+  status.textContent = 'Focusing';
+  ticker = setInterval(function () {
+    left -= 1;
+    if (left <= 0) { left = 0; paint(); stop(); status.textContent = 'Done — take a break'; return; }
+    paint();
+  }, 1000);
+}
+
+document.getElementById('start').addEventListener('click', start);
+document.getElementById('reset').addEventListener('click', function () {
+  stop();
+  left = TOTAL;
+  status.textContent = 'Ready';
+  paint();
+});
+
+// 3. Keyboard shortcut: space toggles, and we stop the page from scrolling.
+document.addEventListener('keydown', function (e) {
+  if (e.code !== 'Space') return;
+  e.preventDefault();
+  ticker ? stop() : start();
+});
+
+paint();`;
+
+      return {
+        html: shell(spec, html),
+        css,
+        js,
+        lesson: [
+          ...lessonHeader(spec, 'Timers teach you the single most common bug in UI code: state that changes on its own schedule.'),
+          {
+            title: 'Why the interval is stored in a variable',
+            body: '`setInterval` returns a handle. Without keeping it you cannot cancel it, and you get two intervals running at once — the classic "the timer counts down twice as fast" bug. Guarding with `if (ticker) return` makes double-start impossible.'
+          },
+          {
+            title: 'Why we count down instead of storing a start time',
+            body: 'A decrementing counter is simple but drifts if the tab is throttled. The robust version stores `endsAt = Date.now() + ms` and computes the remainder on each tick. Swap to that once the simple version works.'
+          },
+          {
+            title: 'Try this next',
+            body: 'Add a 5-minute break mode and a session counter. Keep both in state and let `paint` decide what the clock shows.'
+          }
+        ]
+      };
+    }
+  },
+
+  quiz: {
+    label: 'Flashcard quiz',
+    keywords: [/quiz/i, /flashcard/i, /study/i, /learn/i, /trivia/i, /revision/i],
+    defaultTheme: 'purple',
+    build(spec) {
+      const html = `<main class="app">
+  <h1>${esc(spec.appName)}</h1>
+  <p class="hint">Click a card to reveal the answer.</p>
+  <p id="score" class="count">0 / 0</p>
+  <div id="deck" class="deck"></div>
+  <button id="again" class="ghost">Shuffle again</button>
+</main>`;
+
+      const css = `${baseCss(spec)}
+.deck { display: grid; gap: 10px; margin: 16px 0; }
+.card {
+  text-align: left; padding: 16px; border-radius: 12px;
+  background: var(--panel); border: 1px solid #2a2f3a;
+}
+.card .q { font-weight: 600; }
+.card .a { color: var(--muted); margin-top: 8px; display: none; }
+.card.open .a { display: block; }
+.card.open { border-color: var(--accent); }`;
+
+      const js = `// 1. Content as data, so the UI stays dumb.
+const CARDS = [
+  { q: 'What does the acronym CRUD stand for?', a: 'Create, Read, Update, Delete — the four operations of persistent storage.' },
+  { q: 'What is a pure function?', a: 'A function whose output depends only on its arguments and which causes no side effects.' },
+  { q: 'Why keep state in one place?', a: 'Two sources of truth drift apart. One source means one thing to update and one thing to debug.' },
+  { q: 'What does event delegation mean?', a: 'Listening on a parent and inspecting the event target, instead of attaching a listener to every child.' }
+];
+
+let opened = new Set();
+
+function shuffle(items) {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function render() {
+  const deck = document.getElementById('deck');
+  deck.innerHTML = '';
+
+  for (const card of shuffle(CARDS)) {
+    const el = document.createElement('button');
+    el.className = 'card' + (opened.has(card.q) ? ' open' : '');
+    el.dataset.q = card.q;
+
+    const q = document.createElement('div');
+    q.className = 'q';
+    q.textContent = card.q;
+
+    const a = document.createElement('div');
+    a.className = 'a';
+    a.textContent = card.a;
+
+    el.append(q, a);
+    deck.appendChild(el);
+  }
+
+  document.getElementById('score').textContent = opened.size + ' / ' + CARDS.length + ' revealed';
+}
+
+// 2. Delegation again: the deck handles clicks for all cards.
+document.getElementById('deck').addEventListener('click', function (e) {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  opened.add(card.dataset.q);
+  render();
+});
+
+document.getElementById('again').addEventListener('click', render);
+
+render();`;
+
+      return {
+        html: shell(spec, html),
+        css,
+        js,
+        lesson: [
+          ...lessonHeader(spec, 'Quizzes are a state-plus-rendering exercise with content that belongs in data, not markup.'),
+          {
+            title: 'Why the cards live in an array',
+            body: 'Writing four `<div>`s by hand works until you want to shuffle, score, or add a fifth card. Data-first means new behaviour is a few lines instead of a rewrite.'
+          },
+          {
+            title: 'Why a Set for revealed cards',
+            body: 'A `Set` gives O(1) membership checks and no duplicates. An array would need `includes` on every card, every render.'
+          },
+          {
+            title: 'Try this next',
+            body: 'Add right/wrong buttons and a real score, then a results screen. That turns this into a study tool instead of a reveal toy.'
+          }
+        ]
+      };
+    }
+  },
+
+  notes: {
+    label: 'Notes',
+    keywords: [/note/i, /journal/i, /diary/i, /memo/i, /scratch/i],
+    defaultTheme: 'teal',
+    build(spec) {
+      const KEY = `appdrafter:${spec.id}`;
+      const html = `<main class="app">
+  <h1>${esc(spec.appName)}</h1>
+  <p class="hint">Autosaves as you type.</p>
+  <textarea id="pad" placeholder="Start writing…"></textarea>
+  <p id="meta" class="count"></p>
+</main>`;
+
+      const css = `${baseCss(spec)}
+textarea {
+  width: 100%; min-height: 320px; resize: vertical; padding: 14px;
+  font: 15px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid #2a2f3a; border-radius: 12px;
+}
+textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }`;
+
+      const js = `// 1. Load once, then debounce writes so typing does not hammer storage.
+const KEY = '${KEY}';
+const pad = document.getElementById('pad');
+const meta = document.getElementById('meta');
+let timer = null;
+
+try { pad.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+function report() {
+  const words = pad.value.trim() ? pad.value.trim().split(/\\s+/).length : 0;
+  meta.textContent = words + ' words · saved';
+}
+
+pad.addEventListener('input', function () {
+  meta.textContent = 'typing…';
+  clearTimeout(timer);
+  timer = setTimeout(function () {
+    try { localStorage.setItem(KEY, pad.value); } catch (e) {}
+    report();
+  }, 400);
+});
+
+report();`;
+
+      return {
+        html: shell(spec, html),
+        css,
+        js,
+        lesson: [
+          ...lessonHeader(spec, 'This is the smallest useful app in the set, and it hides two real techniques: debouncing and safe storage access.'),
+          {
+            title: 'Why debounce',
+            body: '`input` fires on every keystroke. Writing to `localStorage` that often is wasteful and janky. Waiting 400ms after the last keystroke collapses a burst into one write.'
+          },
+          {
+            title: 'Why the try/catch',
+            body: 'Storage throws in private windows and when the quota is full. Wrapping it means a blocked store degrades to "notes work but do not persist" instead of a blank page.'
+          },
+          {
+            title: 'Try this next',
+            body: 'Add a list of notes with titles and a detail pane — that is a two-level state model, and the jump in difficulty is worth doing deliberately.'
+          }
+        ]
+      };
+    }
+  }
+};
+```
+
+### src/lib/compose.js
+
+```js
+import { templates } from './templates.js';
+
+const THEMES = {
+  blue: '#2563eb', green: '#16a34a', purple: '#7c3aed',
+  pink: '#db2777', orange: '#ea580c', teal: '#0d9488', slate: '#64748b'
+};
+
+const NAME_PATTERNS = [
+  /called\s+["“']([^"”']{2,40})["”']/i,
+  /named\s+["“']([^"”']{2,40})["”']/i,
+  /called\s+([\w -]{3,40})/i
+];
+
+const STOP = new Set(['a', 'an', 'the', 'app', 'simple', 'small', 'little', 'my', 'for', 'to', 'with']);
+
+function titleCase(text) {
+  return text.split(/\s+/).filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+function pickBlueprint(prompt) {
+  let best = null;
+  let bestScore = 0;
+  for (const [id, bp] of Object.entries(templates)) {
+    const score = bp.keywords.reduce((n, re) => n + (re.test(prompt) ? 1 : 0), 0);
+    if (score > bestScore) { best = id; bestScore = score; }
+  }
+  return best || 'todo';
+}
+
+export function extractSpec(prompt, { level = 'novice' } = {}) {
+  const text = (prompt || '').trim();
+  if (text.length < 4) throw new Error('Describe the app in a sentence or two.');
+
+  const blueprintId = pickBlueprint(text);
+  const blueprint = templates[blueprintId];
+
+  const nameMatch = NAME_PATTERNS.map((re) => text.match(re)).find(Boolean);
+  const rawName = nameMatch ? nameMatch[1] : blueprint.label;
+  const appName = titleCase(rawName.replace(/[.,;:!?]+$/, '').trim());
+
+  const themeKey = Object.keys(THEMES).find((k) => new RegExp(`\\b${k}\\b`, 'i').test(text));
+  const accent = THEMES[themeKey] || THEMES[blueprint.defaultTheme] || THEMES.blue;
+
+  const id = (appName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'draft') +
+    '-' + Math.random().toString(36).slice(2, 7);
+
+  return { id, appName, accent, level, blueprintId };
+}
+
+export function compose(prompt, options = {}) {
+  const spec = extractSpec(prompt, options);
+  const blueprint = templates[spec.blueprintId];
+  const built = blueprint.build(spec);
+  if (!built.html || !built.js) throw new Error('Template produced no output.');
+
+  const readme = `# ${spec.appName}
+
+Generated by App Drafter from: "${prompt.trim()}"
+
+## Run it
+Open \`index.html\` in a browser, or run \`npx serve .\`.
+
+## Files
+- \`index.html\` — structure and the script tag
+- \`styles.css\` — presentation
+- \`app.js\` — behaviour, commented in reading order
+`;
+
+  return {
+    spec,
+    blueprintLabel: blueprint.label,
+    files: [
+      { name: 'index.html', language: 'html', code: built.html },
+      { name: 'styles.css', language: 'css', code: built.css },
+      { name: 'app.js', language: 'js', code: built.js },
+      { name: 'README.md', language: 'md', code: readme }
+    ],
+    lesson: built.lesson
+  };
+}
+
+export function previewDocument(result) {
+  const css = result.files.find((f) => f.name === 'styles.css')?.code ?? '';
+  const js = result.files.find((f) => f.name === 'app.js')?.code ?? '';
+  const html = result.files.find((f) => f.name === 'index.html')?.code ?? '';
+
+  const body = html.replace(/<!doctype[^>]*>/i, '').replace(/<\/?html[^>]*>/gi, '')
+    .replace(/<head>[\s\S]*?<\/head>/i, '').replace(/<\/?body[^>]*>/gi, '');
+
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head>` +
+    `<body>${body}<script>${js}<\/script></body></html>`;
+}
+```
+
+### src/App.jsx
+
+```jsx
+import { useEffect, useMemo, useState } from 'react';
+import { compose, previewDocument } from './lib/compose.js';
+
+const EXAMPLES = [
+  'A shopping list called "Saturday Errands" in green',
+  'A pomodoro focus timer called "Deep Work" in orange',
+  'A flashcard quiz for revision called "Bio Cards" in purple',
+  'A scratch notes pad called "Logbook" in teal'
+];
+
+const LEVELS = [
+  { id: 'novice', label: 'Novice — heavy comments' },
+  { id: 'intermediate', label: 'Intermediate — leaner comments' }
+];
+
+export default function App() {
+  const [prompt, setPrompt] = useState('');
+  const [level, setLevel] = useState('novice');
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+  const [tab, setTab] = useState('preview');
+  const [fileIndex, setFileIndex] = useState(0);
+  const [busy, setBusy] = useState(false);
+
+  const preview = useMemo(() => (result ? previewDocument(result) : ''), [result]);
+  const file = result?.files[fileIndex];
+
+  async function draft() {
+    setError('');
+    setBusy(true);
+    try {
+      await new Promise((r) => setTimeout(r, 180)); // keeps the button state honest
+      const out = compose(prompt, { level });
+      setResult(out);
+      setFileIndex(0);
+      setTab('preview');
+    } catch (err) {
+      setResult(null);
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function download() {
+    if (!result) return;
+    const blob = new Blob([preview], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${result.spec.id}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copyActive() {
+    if (file) await navigator.clipboard.writeText(file.code);
+  }
+
+  return (
+    <div className="studio">
+      <header className="head">
+        <h1>App Drafter</h1>
+        <p>Describe an app. Get working code and a lesson on why it works.</p>
+      </header>
+
+      <section className="controls">
+        <textarea
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          placeholder="A task list called Saturday Errands, in green…"
+          rows={3}
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') draft();
+          }}
+        />
+        <div className="control-row">
+          <select value={level} onChange={(e) => setLevel(e.target.value)}>
+            {LEVELS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
+          <button className="primary" onClick={draft} disabled={busy || prompt.trim().length < 4}>
+            {busy ? 'Drafting…' : 'Draft app'}
+          </button>
+        </div>
+        <div className="examples">
+          {EXAMPLES.map((ex) => (
+            <button key={ex} className="example" onClick={() => setPrompt(ex)}>{ex}</button>
+          ))}
+        </div>
+        {error && <p className="error">{error}</p>}
+      </section>
+
+      {result && (
+        <section className="work">
+          <nav className="tabs">
+            <button className={tab === 'preview' ? 'active' : ''} onClick={() => setTab('preview')}>Preview</button>
+            <button className={tab === 'code' ? 'active' : ''} onClick={() => setTab('code')}>Code</button>
+            <button className={tab === 'lesson' ? 'active' : ''} onClick={() => setTab('lesson')}>Lesson</button>
+            <span className="spacer" />
+            <button onClick={copyActive}>Copy</button>
+            <button onClick={download}>Download</button>
+          </nav>
+
+          {tab === 'preview' && (
+            <iframe className="preview" title="preview" sandbox="allow-scripts allow-modals" srcDoc={preview} />
+          )}
+
+          {tab === 'code' && (
+            <>
+              <div className="files">
+                {result.files.map((f, i) => (
+                  <button key={f.name} className={i === fileIndex ? 'active' : ''} onClick={() => setFileIndex(i)}>
+                    {f.name}
+                  </button>
+                ))}
+              </div>
+              <pre className="code"><code>{file?.code}</code></pre>
+            </>
+          )}
+
+          {tab === 'lesson' && (
+            <ol className="lesson">
+              {result.lesson.map((step) => (
+                <li key={step.title}>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+```
+
+### src/styles.css
+
+```css
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #0b0d11; color: #e7e9ee;
+  font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.studio { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+.head h1 { margin: 0 0 4px; font-size: 22px; }
+.head p { margin: 0 0 20px; color: #9aa3b2; }
+textarea, select, input {
+  font: inherit; width: 100%; padding: 11px 13px; border-radius: 10px;
+  background: #14171e; color: #e7e9ee; border: 1px solid #262c37;
+}
+textarea { resize: vertical; }
+.control-row { display: flex; gap: 8px; margin: 10px 0; }
+.control-row select { width: auto; }
+button {
+  font: inherit; cursor: pointer; padding: 9px 14px; border-radius: 10px;
+  background: #14171e; color: #e7e9ee; border: 1px solid #262c37;
+}
+button:hover { border-color: #3b82f6; }
+button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.example { font-size: 13px; color: #9aa3b2; }
+.error { color: #f87171; margin: 10px 0 0; }
+.work { margin-top: 22px; }
+.tabs { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.tabs .active { background: #1d2430; border-color: #3b82f6; }
+.spacer { flex: 1; }
+.preview { width: 100%; height: 560px; border: 1px solid #262c37; border-radius: 12px; background: #fff; }
+.files { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.files .active { border-color: #3b82f6; }
+.code {
+  margin: 0; padding: 16px; border-radius: 12px; border: 1px solid #262c37;
+  background: #0e1116; overflow: auto; max-height: 560px;
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.lesson { padding-left: 20px; display: grid; gap: 14px; max-width: 720px; }
+.lesson h3 { margin: 0 0 4px; font-size: 15px; }
+.lesson p { margin: 0; color: #b6bdc9; }
+```
+
+### api/generate.js — swap the engine for a model
+
+The deterministic engine is fast, free and offline. To make it generative, keep the same JSON contract and have a model fill the spec instead:
+
+```js
+// Vercel/Netlify function. Expects POST { prompt }.
+const SYSTEM = `You convert an app idea into a JSON spec.
+Return ONLY JSON: { "blueprintId": "todo|timer|quiz|notes", "appName": "Title Case", "accent": "#rrggbb", "notes": "one sentence on the hardest part" }`;
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${process.env.OPENAI_API_KEY}`
+    },
+    body: JSON.stringify({
+      model: 'gpt-4o-mini',
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: SYSTEM },
+        { role: 'user', content: req.body.prompt }
+      ]
+    })
+  });
+
+  if (!r.ok) return res.status(502).json({ error: 'model failed' });
+  const data = await r.json();
+  return res.status(200).json(JSON.parse(data.choices[0].message.content));
+}
+```
+
+Then in `compose.js`, `extractSpec` becomes async: try the endpoint, fall back to keyword matching on any failure. Keeping the fallback is what stops a model outage from breaking the product.
+
+### test/compose.test.js
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { compose, extractSpec } from '../src/lib/compose.js';
+
+test('picks the matching blueprint', () => {
+  assert.equal(extractSpec('a pomodoro timer called Focus').blueprintId, 'timer');
+  assert.equal(extractSpec('a quiz about rivers').blueprintId, 'quiz');
+  assert.equal(extractSpec('a notes pad').blueprintId, 'notes');
+});
+
+test('uses a quoted name and ignores trailing punctuation', () => {
+  assert.equal(extractSpec('a todo list called "Saturday Errands."').appName, 'Saturday Errands');
+});
+
+test('falls back to the blueprint label', () => {
+  assert.equal(extractSpec('a task list please').appName, 'Task List');
+});
+
+test('reads the theme colour', () => {
+  assert.equal(extractSpec('a notes pad in teal').accent, '#0d9488');
+});
+
+test('emits runnable files', () => {
+  const out = compose('a shopping list called "Groceries"');
+  assert.equal(out.files.length, 4);
+  assert.match(out.files[0].code, /<!doctype html>/i);
+  assert.match(out.files[2].code, /render\(\)/);
+  assert.ok(out.lesson.length > 3);
+});
+
+test('rejects a too-short prompt', () => {
+  assert.throws(() => compose('a'), /sentence/);
+});
+```
+
+## Run
+
+```bash
+npm install
+npm test      # engine contract, no browser needed
+npm run dev   # studio at localhost:5173
+```
+
+## Design notes worth keeping
+
+The generated app and the studio are deliberately separate worlds. The blueprint returns three strings and never imports React, so every draft is a plain HTML/CSS/JS page that survives being copied out — the same property that makes it teachable. The preview runs in a `sandbox="allow-scripts"` iframe with no `allow-same-origin`, so a draft cannot touch the studio's `localStorage` or cookies.
+
+The one deliberate weakness: `previewDocument` inlines the script, so the downloaded file is a single page rather than the three-file structure shown in the Code tab. Split the export into a zip when you want the learning artefact to match what the learner reads.
+
+Want me to add a fifth blueprint, switch the engine to the model endpoint, or build the zip export?
+
+Right — the ad isn't a generic app builder. It's Naman Mehta's 3-hour AEC masterclass: 2D plan → Claude → six specialist sub-agents (2 architecture, 2 structural, 2 MEP) → coordinated mall fit-out in 30 minutes, plus documentation, BOQs, walkthroughs and a "5 ready-made skills" pack. So here's the expanded build: a working multi-agent plan-to-model pipeline with clash resolution, quantity takeoff, drawing sheets, a 3D viewer, and a lesson track mapped to the five modules.
+
+Browser-only can't do it — this is a Node service with a three.js front end. The agents run in parallel, stream into an SSE feed, and actually collide so the resolver has something to resolve.
+
+## Project
+
+```
+aec-forge/
+├── package.json
+├── README.md
+├── server/
+│   ├── index.js              ← HTTP + SSE orchestrator
+│   ├── pipeline.js           ← fan-out, merge, clash, resolve
+│   ├── agents/
+│   │   ├── planner.js        ← program brief, zones, grid, task split
+│   │   ├── architecture.js   ← walls, storefronts, ceilings, finishes
+│   │   ├── structural.js     ← slab, grid, columns, beams
+│   │   └── mep.js            ← ducts, pipes, conduits, sprinklers
+│   └── lib/
+│       ├── plan.js           ← JSON + DXF-lite intake, demo plate
+│       ├── model.js          ← element schema, units, AABB maths
+│       ├── clash.js          ← cross-discipline intersection
+│       ├── resolve.js        ← offset / reroute + audit log
+│       ├── boq.js            ← quantity takeoff, rate card
+│       ├── drawings.js       ← SVG sheet generation
+│       └── llm.js            ← optional Claude brief adapter
+├── public/
+│   ├── index.html
+│   ├── app.js                ← run control, SSE, panels
+│   ├── viewer.js             ← three.js massing, 2D/3D, cutaway
+│   └── styles.css
+├── skills/
+│   ├── 01-plan-intake.md
+│   ├── 02-massing-from-plan.md
+│   ├── 03-documentation-sheets.md
+│   ├── 04-boq-takeoff.md
+│   └── 05-walkthrough-camera.md
+└── test/pipeline.test.js
+```
+
+### package.json
+
+```json
+{
+  "name": "aec-forge",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/"
+  },
+  "dependencies": { "express": "^4.19.2" }
+}
+```
+
+### server/lib/model.js
+
+Millimetres throughout. One schema, one id factory — the audit trail depends on stable ids.
+
+```js
+export const LEVEL_H = 3600;
+export const SLAB_T = 200;
+export const CEIL_H = 2700;
+export const WALL_T = 150;
+export const PART_T = 100;
+export const COL_SQ = 450;
+export const GRID = 6000;
+
+export const DISC = { ARCH: 'ARCH', STR: 'STR', MEP: 'MEP', FFE: 'FFE' };
+
+let seq = 0;
+
+export function makeElement(p) {
+  return {
+    id: `${p.discipline}-${String(++seq).padStart(5, '0')}`,
+    level: 0,
+    ...p,
+    meta: p.meta || {}
+  };
+}
+
+export const area = (a) => a.w * a.h;
+export const length = (a) => Math.max(a.w, a.d);
+
+export function overlaps(a, b, tol = 20) {
+  return (
+    a.x + a.w - tol > b.x &&
+    b.x + b.w - tol > a.x &&
+    a.y + a.d - tol > b.y &&
+    b.y + b.d - tol > a.y &&
+    a.z + a.h - tol > b.z &&
+    b.z + b.h - tol > a.z
+  );
+}
+
+export function centroid(a) {
+  return { x: a.x + a.w / 2, y: a.y + a.d / 2, z: a.z + a.h / 2 };
+}
+
+// Wall helper: axis-aligned run between two points, thickness centred on the line.
+export function wall(discipline, type, x1, y1, x2, y2, thickness, z, height, meta) {
+  const horizontal = Math.abs(y2 - y1) < Math.abs(x2 - x1);
+  const aabb = horizontal
+    ? { x: Math.min(x1, x2), y: y1 - thickness / 2, z, w: Math.abs(x2 - x1), d: thickness, h: height }
+    : { x: x1 - thickness / 2, y: Math.min(y1, y2), z, w: thickness, d: Math.abs(y2 - y1), h: height };
+  return makeElement({ discipline, type, aabb, meta });
+}
+```
+
+### server/lib/plan.js
+
+Rectangular-room intake from JSON or ASCII DXF. Polylines become their bounding boxes — enough to orchestrate on, and honest about it.
+
+```js
+const RULES = [
+  [/toilet|wc|rest|wash|shower/i, 'wet'],
+  [/plant|mech|elec|riser|switch|tank/i, 'plant'],
+  [/atrium|void|concourse|mall/i, 'atrium'],
+  [/corridor|circulation|passage|lobby|escalator/i, 'circulation'],
+  [/store|retail|unit|shop|kiosk|cafe|dining|restaurant/i, 'retail'],
+  [/boh|back of house|office|staff|storage|loading|it room/i, 'boh']
+];
+
+const programOf = (name) => (RULES.find(([re]) => re.test(name)) || [null, 'retail'])[1];
+
+export function parsePlan(text, filename = '') {
+  if (!text || !text.trim()) throw new Error('Empty plan.');
+  if (/\.json$/i.test(filename) || /^\s*\{/.test(text)) return fromJson(text);
+  if (/\.dxf$/i.test(filename) || /SECTION/i.test(text)) return fromDxf(text);
+  throw new Error('Unsupported plan. Send .json or ASCII .dxf.');
+}
+
+function normalise(raw) {
+  if (!Array.isArray(raw) || raw.length === 0) throw new Error('Plan has no rooms.');
+  if (raw.length > 400) throw new Error('Cap is 400 rooms per run.');
+  return raw.map((r, i) => {
+    const w = Math.round(Number(r.w));
+    const d = Math.round(Number(r.d));
+    if (!Number.isFinite(w) || !Number.isFinite(d) || w < 900 || d < 900) {
+      throw new Error(`Room ${r.id ?? i} needs w and d of at least 900mm.`);
+    }
+    const name = String(r.name || `Room ${i + 1}`);
+    return {
+      id: String(r.id || `R${String(i + 1).padStart(3, '0')}`),
+      name,
+      program: r.program || programOf(name),
+      x: Math.round(Number(r.x) || 0),
+      y: Math.round(Number(r.y) || 0),
+      w,
+      d
+    };
+  });
+}
+
+function fromJson(text) {
+  const data = JSON.parse(text);
+  const rooms = normalise(data.rooms);
+  return { units: 'mm', source: 'json', rooms, bbox: bboxOf(rooms) };
+}
+
+function fromDxf(text) {
+  const pairs = text.split(/\r?\n/);
+  const polylines = [];
+  let current = null;
+  for (let i = 0; i < pairs.length - 1; i += 2) {
+    const code = pairs[i].trim();
+    const value = pairs[i + 1]?.trim();
+    if (code === '0' && value === 'LWPOLYLINE') { current = []; polylines.push(current); continue; }
+    if (code === '0') { current = null; continue; }
+    if (current && code === '10') current.push({ x: Number(value), y: null });
+    if (current && code === '20' && current.length) current[current.length - 1].y = Number(value);
+  }
+
+  const rooms = [];
+  for (const pts of polylines) {
+    const clean = pts.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+    if (clean.length < 4) continue;
+    const xs = clean.map((p) => p.x);
+    const ys = clean.map((p) => p.y);
+    rooms.push({
+      x: Math.min(...xs), y: Math.min(...ys),
+      w: Math.max(...xs) - Math.min(...xs),
+      d: Math.max(...ys) - Math.min(...ys),
+      name: `DXF region ${rooms.length + 1}`
+    });
+  }
+  if (!rooms.length) throw new Error('No closed LWPOLYLINE regions found in the DXF.');
+  const normal = normalise(rooms);
+  return { units: 'mm', source: 'dxf', rooms: normal, bbox: bboxOf(normal) };
+}
+
+const bboxOf = (rooms) => ({
+  x: Math.min(...rooms.map((r) => r.x)),
+  y: Math.min(...rooms.map((r) => r.y)),
+  w: Math.max(...rooms.map((r) => r.x + r.w)) - Math.min(...rooms.map((r) => r.x)),
+  d: Math.max(...rooms.map((r) => r.y + r.d)) - Math.min(...rooms.map((r) => r.y))
+});
+
+// Demo plate: 60 × 40 m retail level. Deliberately has a long corridor and a
+// wet core so the MEP agents have to route, and the ducts have to clash.
+export function demoPlan() {
+  const rooms = [];
+  let n = 0;
+  const push = (name, x, y, w, d) => rooms.push({ id: `R${++n}`, name, x, y, w, d });
+
+  push('Atrium', 24000, 14000, 12000, 12000);
+  for (let i = 0; i < 5; i++) {
+    push(`Retail unit ${i + 1}`, 3000 + i * 6000, 3000, 5400, 9000);
+    push(`Retail unit ${i + 6}`, 3000 + i * 6000, 28000, 5400, 9000);
+  }
+  push('Concourse corridor', 3000, 12500, 54000, 3000);
+  push('Male toilets', 39000, 14000, 6000, 5500);
+  push('Female toilets', 45000, 14000, 6000, 5500);
+  push('Plant room', 51000, 14000, 6000, 5500);
+  push('Electrical riser', 51000, 19800, 3000, 3000);
+  push('Back of house', 39000, 20000, 18000, 7000);
+  push('Loading bay', 51000, 27000, 6000, 8000);
+
+  return { units: 'mm', source: 'demo', rooms, bbox: bboxOf(rooms) };
+}
+```
+
+### server/lib/clash.js
+
+Only cross-discipline pairs, with a tolerance so touching faces don't spam the log.
+
+```js
+import { overlaps, centroid } from './model.js';
+
+const PAIRS = new Set([
+  'MEP|STR', 'STR|MEP',
+  'MEP|ARCH', 'ARCH|MEP'
+]);
+
+const HARD = new Set(['duct', 'pipe', 'conduit', 'sprinkler']);
+const SOLID = new Set(['wall', 'partition', 'column', 'beam', 'slab']);
+
+export function detect(elements, { tolerance = 25 } = {}) {
+  const solids = elements.filter((e) => SOLID.has(e.type));
+  const services = elements.filter((e) => HARD.has(e.type));
+  const clashes = [];
+
+  for (const svc of services) {
+    for (const solid of solids) {
+      if (!PAIRS.has(`${svc.discipline}|${solid.discipline}`)) continue;
+      if (!overlaps(svc.aabb, solid.aabb, tolerance)) continue;
+      const c = centroid(svc.aabb);
+      const s = centroid(solid.aabb);
+      clashes.push({
+        id: `C-${clashes.length + 1}`,
+        service: svc.id,
+        host: solid.id,
+        serviceType: svc.type,
+        hostType: solid.type,
+        at: { x: Math.round(c.x), y: Math.round(c.y), z: Math.round(c.z) },
+        severity: solid.type === 'beam' || solid.type === 'column' ? 'hard' : 'soft',
+        depth: Math.round(Math.min(svc.aabb.z + svc.aabb.h, solid.aabb.z + solid.aabb.h) - Math.max(svc.aabb.z, solid.aabb.z))
+      });
+    }
+  }
+  return clashes;
+}
+```
+
+### server/lib/resolve.js
+
+Deterministic repair with an audit trail: drop under the obstruction, and reroute sideways when there's no headroom left.
+
+```js
+import { CEIL_H } from './model.js';
+
+export function resolve(clashes, byId, { headroom = 2400 } = {}) {
+  const actions = [];
+
+  for (const clash of clashes) {
+    const svc = byId.get(clash.service);
+    const host = byId.get(clash.host);
+    if (!svc || !host) continue;
+
+    const ceiling = CEIL_H - svc.aabb.h;
+    const target = host.aabb.z - svc.aabb.h - 50;
+
+    if (target >= headroom) {
+      const delta = target - svc.aabb.z;
+      svc.aabb.z = target;
+      actions.push({ clash: clash.id, element: svc.id, action: 'lower', delta: Math.round(delta) });
+    } else {
+      const shift = host.type === 'column' ? 400 : 300;
+      svc.aabb.x += shift;
+      actions.push({ clash: clash.id, element: svc.id, action: 'reroute', delta: shift });
+    }
+  }
+
+  const unresolved = clashes.filter((c) => !actions.some((a) => a.clash === c.id));
+  return { actions, unresolved };
+}
+```
+
+### server/lib/boq.js
+
+Rate card with waste and contingency. Quantities come from geometry, never from a typed-in number.
+
+```js
+import { area, length } from './model.js';
+
+const RATES = {
+  slab: { unit: 'm2', rate: 95, waste: 0.05 },
+  wall: { unit: 'm2', rate: 78, waste: 0.08 },
+  partition: { unit: 'm2', rate: 62, waste: 0.08 },
+  ceiling: { unit: 'm2', rate: 45, waste: 0.1 },
+  finish: { unit: 'm2', rate: 38, waste: 0.12 },
+  storefront: { unit: 'm2', rate: 320, waste: 0.05 },
+  duct: { unit: 'm', rate: 120, waste: 0.1 },
+  pipe: { unit: 'm', rate: 65, waste: 0.1 },
+  conduit: { unit: 'm', rate: 22, waste: 0.12 },
+  sprinkler: { unit: 'ea', rate: 90, waste: 0.05 },
+  door: { unit: 'ea', rate: 480, waste: 0.02 },
+  column: { unit: 'ea', rate: 260, waste: 0.02 },
+  beam: { unit: 'm', rate: 210, waste: 0.05 }
+};
+
+const quantity = (e) => {
+  const r = RATES[e.type];
+  if (r.unit === 'm2') return area(e.aabb) / 1e6;
+  if (r.unit === 'm') return length(e.aabb) / 1000;
+  return 1;
+};
+
+export function takeoff(elements) {
+  const lines = new Map();
+
+  for (const e of elements) {
+    const r = RATES[e.type];
+    if (!r) continue;
+    const key = `${e.discipline}|${e.type}`;
+    const q = quantity(e);
+    const line = lines.get(key) || { discipline: e.discipline, type: e.type, unit: r.unit, quantity: 0, waste: r.waste, rate: r.rate };
+    line.quantity += q;
+    lines.set(key, line);
+  }
+
+  const rows = [...lines.values()].map((l) => {
+    const net = l.quantity * (1 + l.waste);
+    return { ...l, quantity: +l.quantity.toFixed(2), net: +net.toFixed(2), total: +(net * l.rate).toFixed(2) };
+  });
+
+  const subtotal = rows.reduce((s, r) => s + r.total, 0);
+  const contingency = subtotal * 0.1;
+  return { rows, subtotal: +subtotal.toFixed(2), contingency: +contingency.toFixed(2), total: +(subtotal + contingency).toFixed(2), currency: 'USD' };
+}
+```
+
+### server/lib/drawings.js
+
+Sheet SVGs built from the model. Schematic, not construction-issue — title blocks carry revision and scale so the gap is explicit.
+
+```js
+const SHEET = { w: 1587, h: 1123, pad: 60 };
+
+const DISC_COLOUR = { ARCH: '#334155', STR: '#b45309', MEP: '#0284c7', FFE: '#7c3aed' };
+
+function frame(model, sheetNo, title) {
+  const s = SHEET;
+  return `<rect width="${s.w}" height="${s.h}" fill="#fff"/>
+  <rect x="${s.pad / 2}" y="${s.pad / 2}" width="${s.w - s.pad}" height="${s.h - s.pad}" fill="none" stroke="#111" stroke-width="2"/>
+  <g transform="translate(${s.w - 460} ${s.h - 150})">
+    <rect width="420" height="120" fill="none" stroke="#111" stroke-width="2"/>
+    <text x="14" y="30" font-family="Georgia, serif" font-size="20">${title}</text>
+    <text x="14" y="58" font-family="monospace" font-size="13">Project: AEC Forge demo plate</text>
+    <text x="14" y="80" font-family="monospace" font-size="13">Sheet ${sheetNo} · Rev A · 1:200 · Schematic</text>
+    <text x="14" y="102" font-family="monospace" font-size="13">${model.elements.length} elements · ${new Date().toISOString().slice(0, 10)}</text>
+  </g>`;
+}
+
+function projector(bbox) {
+  const usable = { w: SHEET.w - SHEET.pad * 3, h: SHEET.h - SHEET.pad * 4 };
+  const scale = Math.min(usable.w / bbox.w, usable.h / bbox.d);
+  const ox = SHEET.pad + (usable.w - bbox.w * scale) / 2;
+  const oy = SHEET.pad + (usable.h - bbox.d * scale) / 2;
+  return (x, y) => [ox + (x - bbox.x) * scale, oy + (y - bbox.y) * scale];
+}
+
+function drawElements(elements, project, types) {
+  const out = [];
+  for (const e of elements) {
+    if (!types.includes(e.type)) continue;
+    const [x, y] = project(e.aabb.x, e.aabb.y);
+    const w = Math.max(e.aabb.w * 1, 1) * (project(e.aabb.x + 1000, e.aabb.y)[0] - project(e.aabb.x, e.aabb.y)[0]) / 1000;
+    const d = Math.max(e.aabb.d * 1, 1) * (project(e.aabb.x, e.aabb.y + 1000)[1] - project(e.aabb.x, e.aabb.y)[1]) / 1000;
+    const fill = e.type === 'slab' || e.type === 'ceiling' ? 'none' : DISC_COLOUR[e.discipline] || '#111';
+    const sw = e.type === 'duct' ? 3 : 1.5;
+    out.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.abs(w).toFixed(1)}" height="${Math.abs(d).toFixed(1)}" fill="${fill}" fill-opacity="${e.type === 'finish' ? 0.12 : 0.65}" stroke="${fill}" stroke-width="${sw}"/>`);
+  }
+  return out.join('');
+}
+
+export function sheets(model, plan, clashes) {
+  const project = projector(plan.bbox);
+  const rooms = plan.rooms.map((r) => {
+    const [x, y] = project(r.x, r.y);
+    const [x2, y2] = project(r.x + r.w, r.y + r.d);
+    return `<g><rect x="${x}" y="${y}" width="${x2 - x}" height="${y2 - y}" fill="none" stroke="#94a3b8" stroke-dasharray="4 4"/>
+    <text x="${x + 6}" y="${y + 16}" font-family="monospace" font-size="11" fill="#475569">${r.name}</text></g>`;
+  }).join('');
+
+  const marks = clashes.map((c) => {
+    const [x, y] = project(c.at.x, c.at.y);
+    return `<g><circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#dc2626" stroke-width="2"/><text x="${x + 15}" y="${y + 4}" font-family="monospace" font-size="11" fill="#dc2626">${c.id}</text></g>`;
+  }).join('');
+
+  return [
+    {
+      no: 'A-101',
+      name: 'general-arrangement.svg',
+      title: 'General Arrangement Plan',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.w} ${SHEET.h}">${frame(model, 'A-101', 'General Arrangement Plan')}${rooms}${drawElements(model.elements, project, ['wall', 'partition', 'storefront', 'door', 'column'])}</svg>`
+    },
+    {
+      no: 'S-201',
+      name: 'structural-framing.svg',
+      title: 'Structural Framing Plan',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.w} ${SHEET.h}">${frame(model, 'S-201', 'Structural Framing Plan')}${rooms}${drawElements(model.elements, project, ['slab', 'beam', 'column'])}</svg>`
+    },
+    {
+      no: 'M-301',
+      name: 'mep-coordination.svg',
+      title: 'MEP Coordination Plan',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.w} ${SHEET.h}">${frame(model, 'M-301', 'MEP Coordination Plan')}${rooms}${drawElements(model.elements, project, ['beam', 'column', 'duct', 'pipe', 'conduit'])}${marks}</svg>`
+    }
+  ];
+}
+
+export function boqSheet(boq) {
+  const rows = boq.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.discipline}</td><td>${r.type}</td><td>${r.quantity} ${r.unit}</td><td>${(r.waste * 100).toFixed(0)}%</td><td>${r.net}</td><td>$${r.rate}</td><td>$${r.total.toLocaleString()}</td></tr>`).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.w} ${SHEET.h}">
+  <rect width="${SHEET.w}" height="${SHEET.h}" fill="#fff"/>
+  <text x="60" y="70" font-family="Georgia, serif" font-size="26">Bill of Quantities</text>
+  <text x="60" y="98" font-family="monospace" font-size="13">Sheet Q-401 · Rev A · Schematic · ${boq.currency}</text>
+  <g font-family="monospace" font-size="12" fill="#111">
+    <text x="60" y="140">#   DISC   TYPE        QTY      WASTE  NET      RATE   TOTAL</text>
+    ${boq.rows.map((r, i) => `<text x="60" y="${164 + i * 20}">${String(i + 1).padEnd(4)}${r.discipline.padEnd(7)}${r.type.padEnd(12)}${String(r.quantity).padEnd(9)}${String(Math.round(r.waste * 100) + '%').padEnd(7)}${String(r.net).padEnd(9)}$${String(r.rate).padEnd(6)}$${r.total.toLocaleString()}</text>`).join('')}
+    <text x="60" y="${184 + boq.rows.length * 20}" font-weight="bold">Subtotal $${boq.subtotal.toLocaleString()}   Contingency (10%) $${boq.contingency.toLocaleString()}   TOTAL $${boq.total.toLocaleString()}</text>
+  </g></svg>`;
+  return { no: 'Q-401', name: 'bill-of-quantities.svg', title: 'Bill of Quantities', svg };
+}
+```
+
+### server/agents/planner.js
+
+The only agent that thinks. Heuristic unless `llm.js` supplies a brief. Emits no geometry, returns the grid and the assignment.
+
+```js
+import { GRID } from '../lib/model.js';
+import { planBrief } from '../lib/llm.js';
+
+export async function planner(plan) {
+  const brief = await planBrief(plan);
+
+  const zones = {};
+  for (const room of plan.rooms) {
+    (zones[room.program] ||= []).push(room.id);
+  }
+
+  const midX = plan.bbox.x + plan.bbox.w / 2;
+  const archA = plan.rooms.filter((r) => ['retail', 'atrium'].includes(r.program)).map((r) => r.id);
+  const archB = plan.rooms.filter((r) => !archA.includes(r.id)).map((r) => r.id);
+
+  const strA = plan.rooms.filter((r) => r.x + r.w / 2 < midX).map((r) => r.id);
+  const strB = plan.rooms.filter((r) => !strA.includes(r.id)).map((r) => r.id);
+
+  const mepA = plan.rooms.filter((r) => ['retail', 'circulation', 'atrium'].includes(r.program)).map((r) => r.id);
+  const mepB = plan.rooms.filter((r) => ['wet', 'plant', 'boh'].includes(r.program)).map((r) => r.id);
+
+  const gridLines = { x: [], y: [] };
+  for (let x = Math.ceil(plan.bbox.x / GRID) * GRID; x <= plan.bbox.x + plan.bbox.w; x += GRID) gridLines.x.push(x);
+  for (let y = Math.ceil(plan.bbox.y / GRID) * GRID; y <= plan.bbox.y + plan.bbox.d; y += GRID) gridLines.y.push(y);
+
+  return {
+    zones,
+    gridLines,
+    assign: { archA, archB, strA, strB, mepA, mepB },
+    notes: brief.notes,
+    rates: brief.rates,
+    source: brief.source
+  };
+}
+```
+
+### server/lib/llm.js
+
+Optional. With a key it asks Claude for program notes and a regional rate multiplier via tool use; without one it returns heuristics. The pipeline never blocks on the model.
+
+```js
+const SCHEMA = {
+  name: 'design_brief',
+  description: 'Program notes and rate guidance for an AEC coordination run.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      notes: { type: 'array', items: { type: 'string' }, maxItems: 6 },
+      rates: {
+        type: 'object',
+        properties: { multiplier: { type: 'number' } },
+        required: ['multiplier']
+      }
+    },
+    required: ['notes', 'rates']
+  }
+};
+
+export async function planBrief(plan) {
+  const fallback = {
+    source: 'heuristic',
+    rates: { multiplier: 1 },
+    notes: [
+      'Confirm retail frontage widths against the lease plan before issue.',
+      'Plant room access must stay clear of the sprinkler main.',
+      'Wet cores share a riser — keep the shaft continuous.'
+    ]
+  };
+
+  if (!process.env.ANTHROPIC_API_KEY) return fallback;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': process.env.ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: process.env.CLAUDE_MODEL || 'claude-sonnet-4-5',
+        max_tokens: 700,
+        tools: [SCHEMA],
+        tool_choice: { type: 'tool', name: 'design_brief' },
+        messages: [{
+          role: 'user',
+          content: `Program brief for a ${plan.bbox.w} × ${plan.bbox.d} mm fit-out plate. Rooms: ${plan.rooms.map((r) => `${r.name} (${r.program})`).join(', ')}. Give coordination risks and a regional rate multiplier.`
+        }]
+      })
+    });
+    if (!res.ok) return fallback;
+    const data = await res.json();
+    const tool = data.content?.find((c) => c.type === 'tool_use');
+    if (!tool?.input?.notes) return fallback;
+    return { source: 'claude', rates: tool.input.rates, notes: tool.input.notes };
+  } catch {
+    return fallback;
+  }
+}
+```
+
+### server/agents/architecture.js
+
+Two instances split the plate. Shared walls dedupe by key so you don't get double-thickness party walls.
+
+```js
+import { wall, makeElement, DISC, WALL_T, PART_T, CEIL_H } from '../lib/model.js';
+
+export async function* architecture(plan, roomIds, tag) {
+  const rooms = plan.rooms.filter((r) => roomIds.includes(r.id));
+  const seen = new Set();
+  const batch = [];
+
+  for (const room of rooms) {
+    const { x, y, w, d } = room;
+    const edges = [
+      [x, y, x + w, y], [x + w, y, x + w, y + d],
+      [x + w, y + d, x, y + d], [x, y + d, x, y]
+    ];
+
+    for (const [x1, y1, x2, y2] of edges) {
+      const key = [x1, y1, x2, y2].map(Math.round).sort().join(':');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const external = x1 === x2 || y1 === y2;
+      if (!external) continue;
+
+      const onPerimeter = x1 === plan.bbox.x || y1 === plan.bbox.y ||
+        x1 === plan.bbox.x + plan.bbox.w || y1 === plan.bbox.y + plan.bbox.d;
+      const type = onPerimeter ? 'wall' : 'partition';
+      const thickness = onPerimeter ? WALL_T : PART_T;
+      batch.push(wall(DISC.ARCH, type, x1, y1, x2, y2, thickness, 0, 3300, { room: room.id, agent: tag, external: onPerimeter }));
+    }
+
+    // Storefront to retail frontage, ceiling, finish.
+    if (room.program === 'retail') {
+      batch.push(makeElement({
+        discipline: DISC.ARCH, type: 'storefront',
+        aabb: { x: room.x + 200, y: room.y + room.d - 100, z: 0, w: room.w - 400, d: 120, h: 3300 },
+        meta: { room: room.id, agent: tag, system: 'glazed frontage' }
+      }));
+      batch.push(makeElement({
+        discipline: DISC.ARCH, type: 'door',
+        aabb: { x: room.x + room.w / 2 - 500, y: room.y + room.d - 100, z: 0, w: 1000, d: 120, h: 2100 },
+        meta: { room: room.id, agent: tag, swing: 'out' }
+      }));
+    }
+
+    batch.push(makeElement({
+      discipline: DISC.ARCH, type: 'ceiling',
+      aabb: { x: room.x + 50, y: room.y + 50, z: CEIL_H, w: room.w - 100, d: room.d - 100, h: 20 },
+      meta: { room: room.id, agent: tag, system: 'suspended grid' }
+    }));
+    batch.push(makeElement({
+      discipline: DISC.FFE, type: 'finish',
+      aabb: { x: room.x + 20, y: room.y + 20, z: 0, w: room.w - 40, d: room.d - 40, h: 10 },
+      meta: { room: room.id, agent: tag, system: room.program === 'wet' ? 'ceramic' : 'LVT' }
+    }));
+
+    if (batch.length >= 8) { yield batch.splice(0); }
+  }
+  if (batch.length) yield batch;
+}
+```
+
+### server/agents/structural.js
+
+Grid columns, beams on grid lines, slab per room. Beams sit just under the slab, which is what puts them in the ducts' path.
+
+```js
+import { makeElement, DISC, GRID, COL_SQ, SLAB_T, LEVEL_H } from '../lib/model.js';
+
+export async function* structural(plan, roomIds, gridLines, tag) {
+  const rooms = plan.rooms.filter((r) => roomIds.includes(r.id));
+  const batch = [];
+
+  for (const room of rooms) {
+    batch.push(makeElement({
+      discipline: DISC.STR, type: 'slab',
+      aabb: { x: room.x, y: room.y, z: LEVEL_H, w: room.w, d: room.d, h: SLAB_T },
+      meta: { room: room.id, agent: tag, system: 'post-tension' }
+    }));
+
+    for (const gx of gridLines.x) {
+      if (gx <= room.x + 400 || gx >= room.x + room.w - 400) continue;
+      if (Math.abs(gx - room.x) < GRID / 2 || Math.abs(gx - (room.x + room.w)) < GRID / 2) continue;
+      batch.push(makeElement({
+        discipline: DISC.STR, type: 'column',
+        aabb: { x: gx - COL_SQ / 2, y: room.y + room.d / 2 - COL_SQ / 2, z: 0, w: COL_SQ, d: COL_SQ, h: LEVEL_H },
+        meta: { room: room.id, agent: tag, system: 'RC column' }
+      }));
+      break;
+    }
+
+    for (const gy of gridLines.y) {
+      if (gy <= room.y || gy >= room.y + room.d) continue;
+      batch.push(makeElement({
+        discipline: DISC.STR, type: 'beam',
+        aabb: { x: room.x, y: gy - 150, z: LEVEL_H - 600, w: room.w, d: 300, h: 600 },
+        meta: { room: room.id, agent: tag, system: 'RC beam' }
+      }));
+    }
+
+    if (batch.length >= 8) yield batch.splice(0);
+  }
+  if (batch.length) yield batch;
+}
+```
+
+### server/agents/mep.js
+
+Services run at ceiling level, deliberately through the beam zone. Agent A is HVAC, agent B is plumbing and power.
+
+```js
+import { makeElement, DISC, CEIL_H, GRID } from '../lib/model.js';
+
+export async function* mep(plan, roomIds, tag, role) {
+  const rooms = plan.rooms.filter((r) => roomIds.includes(r.id));
+  const batch = [];
+
+  for (const room of rooms) {
+    if (role === 'hvac') {
+      const runs = Math.max(1, Math.round(room.d / 6000));
+      for (let i = 0; i < runs; i++) {
+        const y = room.y + ((i + 0.5) * room.d) / runs;
+        batch.push(makeElement({
+          discipline: DISC.MEP, type: 'duct',
+          aabb: { x: room.x + 300, y: y - 300, z: CEIL_H, w: room.w - 600, d: 600, h: 300 },
+          meta: { room: room.id, agent: tag, system: 'supply air' }
+        }));
+      }
+      if (room.program === 'retail' || room.program === 'atrium') {
+        for (let x = room.x + 2000; x < room.x + room.w - 1000; x += GRID) {
+          batch.push(makeElement({
+            discipline: DISC.MEP, type: 'sprinkler',
+            aabb: { x, y: room.y + room.d / 2 - 75, z: CEIL_H + 320, w: 150, d: 150, h: 150 },
+            meta: { room: room.id, agent: tag, system: 'wet riser branch' }
+          }));
+        }
+      }
+    } else {
+      if (room.program === 'wet' || room.program === 'plant') {
+        batch.push(makeElement({
+          discipline: DISC.MEP, type: 'pipe',
+          aabb: { x: room.x + room.w / 2 - 80, y: room.y, z: CEIL_H - 200, w: 160, d: room.d, h: 160 },
+          meta: { room: room.id, agent: tag, system: 'soil stack' }
+        }));
+      }
+      const circuits = Math.max(1, Math.round(room.w / 4000));
+      for (let i = 0; i < circuits; i++) {
+        const y = room.y + ((i + 0.5) * room.d) / circuits;
+        batch.push(makeElement({
+          discipline: DISC.MEP, type: 'conduit',
+          aabb: { x: room.x + 150, y: y - 40, z: CEIL_H + 200, w: room.w - 300, d: 80, h: 80 },
+          meta: { room: room.id, agent: tag, system: 'lighting circuit' }
+        }));
+      }
+    }
+
+    if (batch.length >= 8) yield batch.splice(0);
+  }
+  if (batch.length) yield batch;
+}
+```
+
+### server/pipeline.js
+
+Fan-out with a concurrency gate, merge, clash, resolve, then downstream artefacts. Every step is an emitted event so the UI is honest about ordering.
+
+```js
+import { detect } from './lib/clash.js';
+import { resolve } from './lib/resolve.js';
+import { takeoff } from './lib/boq.js';
+import { sheets, boqSheet } from './lib/drawings.js';
+import { planner } from './agents/planner.js';
+import { architecture } from './agents/architecture.js';
+import { structural } from './agents/structural.js';
+import { mep } from './agents/mep.js';
+
+const AGENTS = [
+  { key: 'archA', label: 'Architecture A', run: (plan, p) => architecture(plan, p.assign.archA, 'archA') },
+  { key: 'archB', label: 'Architecture B', run: (plan, p) => architecture(plan, p.assign.archB, 'archB') },
+  { key: 'strA', label: 'Structural A', run: (plan, p) => structural(plan, p.assign.strA, p.gridLines, 'strA') },
+  { key: 'strB', label: 'Structural B', run: (plan, p) => structural(plan, p.assign.strB, p.gridLines, 'strB') },
+  { key: 'mepA', label: 'MEP A — HVAC', run: (plan, p) => mep(plan, p.assign.mepA, 'mepA', 'hvac') },
+  { key: 'mepB', label: 'MEP B — services', run: (plan, p) => mep(plan, p.assign.mepB, 'mepB', 'services') }
+];
+
+const LIMIT = 6;
+
+export async function runPipeline(plan, emit) {
+  const started = Date.now();
+
+  emit('planner:start', { rooms: plan.rooms.length });
+  const brief = await planner(plan);
+  emit('planner:done', { zones: brief.zones, grid: brief.gridLines, notes: brief.notes, source: brief.source });
+
+  const elements = [];
+  const counts = {};
+
+  await Promise.all(AGENTS.map(async (agent, i) => {
+    await new Promise((r) => setTimeout(r, i * 40));
+    emit('agent:start', { key: agent.key, label: agent.label });
+    counts[agent.key] = 0;
+
+    for await (const batch of agent.run(plan, brief)) {
+      elements.push(...batch);
+      counts[agent.key] += batch.length;
+      emit('agent:elements', { key: agent.key, count: counts[agent.key], batch });
+      await new Promise((r) => setTimeout(r, 12));
+    }
+
+    emit('agent:done', { key: agent.key, count: counts[agent.key] });
+  }));
+
+  emit('merge', { elements: elements.length });
+
+  const byId = new Map(elements.map((e) => [e.id, e]));
+  const clashes = detect(elements);
+  emit('clash:found', { count: clashes.length, clashes });
+
+  const { actions, unresolved } = resolve(clashes, byId);
+  emit('clash:resolved', { actions, unresolved: unresolved.length });
+
+  const multiplier = brief.rates?.multiplier ?? 1;
+  const boq = takeoff(elements);
+  boq.rows = boq.rows.map((r) => ({ ...r, rate: +(r.rate * multiplier).toFixed(2), total: +(r.total * multiplier).toFixed(2) }));
+  boq.subtotal = +boq.rows.reduce((s, r) => s + r.total, 0).toFixed(2);
+  boq.contingency = +(boq.subtotal * 0.1).toFixed(2);
+  boq.total = +(boq.subtotal + boq.contingency).toFixed(2);
+
+  const model = { elements, counts, brief, boq };
+  const drawings = [...sheets(model, plan, clashes), boqSheet(boq)];
+
+  emit('done', {
+    ms: Date.now() - started,
+    elements: elements.length,
+    clashes: clashes.length,
+    resolved: actions.length,
+    boqTotal: boq.total,
+    sheets: drawings.map((d) => ({ no: d.no, name: d.name, title: d.title })),
+    model,
+    clashesList: clashes,
+    actions,
+    boq,
+    drawings
+  });
+
+  return model;
+}
+```
+
+### server/index.js
+
+```js
+import express from 'express';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { parsePlan, demoPlan } from './lib/plan.js';
+import { runPipeline } from './pipeline.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const app = express();
+app.use(express.json({ limit: '2mb' }));
+app.use(express.static(join(here, '..', 'public')));
+
+app.get('/api/demo', (_req, res) => res.json(demoPlan()));
+
+app.post('/api/plan/parse', (req, res) => {
+  try {
+    res.json(parsePlan(req.body.text, req.body.filename));
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/run', async (req, res) => {
+  let plan;
+  try {
+    plan = req.body.plan ?? demoPlan();
+    if (!Array.isArray(plan.rooms) || !plan.rooms.length) throw new Error('Plan has no rooms.');
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+
+  res.writeHead(200, {
+    'content-type': 'text/event-stream',
+    'cache-control': 'no-cache',
+    connection: 'keep-alive',
+    'x-accel-buffering': 'no'
+  });
+
+  const emit = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+
+  try {
+    await runPipeline(plan, emit);
+  } catch (err) {
+    emit('error', { message: err.message });
+  } finally {
+    res.end();
+  }
+});
+
+app.get('/learn', (_req, res) => res.sendFile(join(here, '..', 'public', 'learn.html')));
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log(`AEC Forge on http://localhost:${port}`));
+```
+
+### public/index.html
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AEC Forge — multi-agent fit-out pipeline</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <strong>AEC Forge</strong>
+      <span class="sub">plan → six agents → coordinated model</span>
+      <a href="/learn">Lessons</a>
+    </header>
+
+    <main class="grid">
+      <aside class="col">
+        <section class="card">
+          <h2>1 · Plan intake</h2>
+          <label class="drop">
+            <input type="file" id="file" accept=".json,.dxf" />
+            <span>Drop a .json room list or ASCII .dxf</span>
+          </label>
+          <button id="demo" class="ghost">Load demo plate</button>
+          <p id="planMeta" class="meta">No plan loaded.</p>
+        </section>
+
+        <section class="card">
+          <h2>2 · Agents</h2>
+          <div id="agents" class="agents"></div>
+        </section>
+
+        <section class="card">
+          <h2>3 · Run</h2>
+          <button id="run" class="primary" disabled>Run coordination</button>
+          <p id="runMeta" class="meta"></p>
+        </section>
+      </aside>
+
+      <section class="col wide">
+        <div class="toolbar">
+          <button data-view="3d" class="active">3D</button>
+          <button data-view="2d">2D plan</button>
+          <button id="cutaway">Cutaway</button>
+          <button id="fit">Fit</button>
+        </div>
+        <div id="stage" class="stage"></div>
+        <div class="toolbar legend">
+          <span><i style="background:#94a3b8"></i>Architecture</span>
+          <span><i style="background:#f59e0b"></i>Structure</span>
+          <span><i style="background:#38bdf8"></i>MEP</span>
+          <span><i style="background:#a78bfa"></i>FF&amp;E</span>
+        </div>
+      </section>
+
+      <aside class="col">
+        <section class="card">
+          <h2>Clashes</h2>
+          <ul id="clashes" class="list"></ul>
+        </section>
+        <section class="card">
+          <h2>BOQ</h2>
+          <p id="boqTotal" class="big">—</p>
+          <ul id="boq" class="list small"></ul>
+        </section>
+        <section class="card">
+          <h2>Sheets</h2>
+          <ul id="sheets" class="list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+```
+
+### public/app.js
+
+```js
+import { mount } from './viewer.js';
+
+const AGENTS = [
+  ['archA', 'Architecture A', 'retail + atrium'],
+  ['archB', 'Architecture B', 'core + BOH'],
+  ['strA', 'Structural A', 'west frame'],
+  ['strB', 'Structural B', 'east frame'],
+  ['mepA', 'MEP A — HVAC', 'supply + sprinkler'],
+  ['mepB', 'MEP B — services', 'soil + power']
+];
+
+const $ = (id) => document.getElementById(id);
+const viewer = mount($('stage'));
+
+let plan = null;
+
+$('agents').innerHTML = AGENTS.map(([key, label, scope]) => `
+  <div class="agent" id="agent-${key}">
+    <div><strong>${label}</strong><span class="scope">${scope}</span></div>
+    <span class="count" data-count="${key}">0</span>
+  </div>`).join('');
+
+async function loadDemo() {
+  const res = await fetch('/api/demo');
+  plan = await res.json();
+  $('planMeta').textContent = `${plan.rooms.length} rooms · ${Math.round(plan.bbox.w / 1000)} × ${Math.round(plan.bbox.d / 1000)} m · demo`;
+  $('run').disabled = false;
+  viewer.setPlan(plan);
+}
+
+$('demo').addEventListener('click', loadDemo);
+
+$('file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  const res = await fetch('/api/plan/parse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ filename: file.name, text })
+  });
+  const data = await res.json();
+  if (!res.ok) { $('planMeta').textContent = data.error; return; }
+  plan = data;
+  $('planMeta').textContent = `${plan.rooms.length} rooms parsed from ${file.name}`;
+  $('run').disabled = false;
+  viewer.setPlan(plan);
+});
+
+function reset() {
+  document.querySelectorAll('.agent').forEach((a) => a.classList.remove('run', 'done'));
+  document.querySelectorAll('[data-count]').forEach((c) => (c.textContent = '0'));
+  $('clashes').innerHTML = '';
+  $('boq').innerHTML = '';
+  $('boqTotal').textContent = '—';
+  $('sheets').innerHTML = '';
+  $('runMeta').textContent = '';
+  viewer.clearModel();
+}
+
+$('run').addEventListener('click', async () => {
+  if (!plan) return;
+  reset();
+  $('run').disabled = true;
+  $('runMeta').textContent = 'Running…';
+
+  const res = await fetch('/api/run', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ plan })
+  });
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const frames = buffer.split('\n\n');
+    buffer = frames.pop();
+    for (const frame of frames) {
+      const event = /^event: (.+)$/m.exec(frame)?.[1];
+      const data = JSON.parse(/^data: (.+)$/m.exec(frame)?.[1] || '{}');
+      handle(event, data);
+    }
+  }
+});
+
+function handle(event, data) {
+  switch (event) {
+    case 'agent:start':
+      $('agent-' + data.key)?.classList.add('run');
+      break;
+    case 'agent:elements':
+      document.querySelector(`[data-count="${data.key}"]`).textContent = data.count;
+      viewer.addElements(data.batch);
+      break;
+    case 'agent:done':
+      $('agent-' + data.key)?.classList.replace('run', 'done');
+      break;
+    case 'clash:found':
+      $('runMeta').textContent = `${data.count} clashes detected`;
+      $('clashes').innerHTML = data.clashes.slice(0, 40).map((c) =>
+        `<li><code>${c.id}</code> ${c.serviceType} × ${c.hostType} <em>${c.severity}</em></li>`).join('');
+      break;
+    case 'clash:resolved':
+      $('runMeta').textContent = `${data.actions.length} resolved, ${data.unresolved} open`;
+      break;
+    case 'done':
+      viewer.setModel(data.model);
+      $('runMeta').textContent = `${data.elements} elements in ${(data.ms / 1000).toFixed(1)}s · ${data.resolved}/${data.clashes} clashes resolved`;
+      $('boqTotal').textContent = '$' + data.boq.total.toLocaleString();
+      $('boq').innerHTML = data.boq.rows.map((r) =>
+        `<li>${r.type} — ${r.quantity} ${r.unit} @ $${r.rate}</li>`).join('');
+      $('sheets').innerHTML = data.drawings.map((d) =>
+        `<li><a download="${d.name}" href="data:image/svg+xml;charset=utf-8,${encodeURIComponent(d.svg)}">${d.no} ${d.title}</a></li>`).join('');
+      $('run').disabled = false;
+      break;
+    case 'error':
+      $('runMeta').textContent = data.message;
+      $('run').disabled = false;
+      break;
+  }
+}
+
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('active', x === b));
+  viewer.setView(b.dataset.view);
+}));
+
+$('cutaway').addEventListener('click', () => viewer.toggleCutaway());
+$('fit').addEventListener('click', () => viewer.fit());
+
+loadDemo();
+```
+
+### public/viewer.js
+
+```js
+import * as THREE from 'https://esm.sh/three@0.169.0';
+import { OrbitControls } from 'https://esm.sh/three@0.169.0/examples/jsm/controls/OrbitControls.js';
+
+const COLOUR = { ARCH: 0x94a3b8, STR: 0xf59e0b, MEP: 0x38bdf8, FFE: 0xa78bfa };
+
+export function mount(host) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b0d11);
+
+  const camera = new THREE.PerspectiveCamera(45, host.clientWidth / host.clientHeight, 100, 400000);
+  camera.position.set(70000, 55000, 70000);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  host.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = Math.PI / 2.05;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x111827, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.3);
+  sun.position.set(40000, 80000, 20000);
+  scene.add(sun);
+
+  const ground = new THREE.GridHelper(200000, 40, 0x1f2937, 0x141a22);
+  scene.add(ground);
+
+  const model = new THREE.Group();
+  scene.add(model);
+
+  const plane = new THREE.Group();
+  scene.add(plane);
+
+  const clip = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1e9);
+  let cutaway = false;
+  let view = '3d';
+
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  const materials = Object.fromEntries(
+    Object.entries(COLOUR).map(([k, v]) => [k, new THREE.MeshStandardMaterial({ color: v, roughness: 0.72, metalness: 0.05, clippingPlanes: [] })])
+  );
+
+  function box(aabb, discipline) {
+    const mesh = new THREE.Mesh(geometry, materials[discipline] || materials.ARCH);
+    mesh.scale.set(aabb.w, aabb.h, aabb.d);
+    mesh.position.set(aabb.x + aabb.w / 2, aabb.z + aabb.h / 2, -(aabb.y + aabb.d / 2));
+    return mesh;
+  }
+
+  function applyClip() {
+    Object.values(materials).forEach((m) => { m.clippingPlanes = cutaway ? [clip] : []; m.needsUpdate = true; });
+  }
+
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  new ResizeObserver(resize).observe(host);
+
+  (function loop() {
+    requestAnimationFrame(loop);
+    controls.update();
+    renderer.render(scene, camera);
+  })();
+
+  return {
+    setPlan(plan) {
+      plane.clear();
+      for (const r of plan.rooms) {
+        const g = new THREE.BoxGeometry(r.w, 20, r.d);
+        const m = new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.5 });
+        const mesh = new THREE.Mesh(g, m);
+        mesh.position.set(r.x + r.w / 2, -12, -(r.y + r.d / 2));
+        plane.add(mesh);
+      }
+    },
+    addElements(batch) {
+      for (const e of batch) model.add(box(e.aabb, e.discipline));
+    },
+    setModel(data) {
+      model.clear();
+      for (const e of data.elements) model.add(box(e.aabb, e.discipline));
+      const b = data.brief?.gridLines;
+      if (b) {
+        clip.constant = -(b.x[Math.floor(b.x.length / 2)] ?? 0) + 20000;
+      }
+    },
+    clearModel() { model.clear(); },
+    setView(next) {
+      view = next;
+      camera.position.set(view === '2d' ? 0 : 70000, view === '2d' ? 140000 : 55000, view === '2d' ? 1 : 70000);
+      controls.target.set(0, 0, 0);
+      if (view === '2d') camera.up.set(0, 0, -1); else camera.up.set(0, 1, 0);
+      controls.update();
+    },
+    toggleCutaway() { cutaway = !cutaway; applyClip(); },
+    fit() { camera.position.set(70000, 55000, 70000); controls.target.set(0, 0, 0); controls.update(); }
+  };
+}
+```
+
+### public/styles.css
+
+```css
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0d11; color: #e7e9ee; font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+.bar { display: flex; align-items: baseline; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #1b212b; }
+.bar .sub { color: #8b93a3; font-size: 13px; }
+.bar a { margin-left: auto; color: #60a5fa; text-decoration: none; }
+.grid { display: grid; grid-template-columns: 300px 1fr 300px; gap: 14px; padding: 14px; align-items: start; }
+.col { display: grid; gap: 12px; }
+.card { background: #11141a; border: 1px solid #1b212b; border-radius: 12px; padding: 14px; }
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #8b93a3; margin: 0 0 10px; }
+.drop { display: block; padding: 18px; text-align: center; border: 1px dashed #2c3542; border-radius: 10px; color: #8b93a3; cursor: pointer; }
+.drop input { display: none; }
+button { font: inherit; cursor: pointer; padding: 8px 12px; border-radius: 9px; background: #161b23; color: #e7e9ee; border: 1px solid #242c38; }
+button:hover:not(:disabled) { border-color: #3b82f6; }
+button.primary { background: #2563eb; border-color: #2563eb; width: 100%; margin-top: 10px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.ghost { width: 100%; margin-top: 8px; }
+.agents { display: grid; gap: 6px; }
+.agent { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #1b212b; border-radius: 9px; font-size: 13px; }
+.agent.run { border-color: #3b82f6; background: #0f1a2b; }
+.agent.done { border-color: #166534; }
+.agent .scope { display: block; color: #6b7484; font-size: 11px; }
+.count { font-variant-numeric: tabular-nums; color: #60a5fa; }
+.stage { height: 520px; border: 1px solid #1b212b; border-radius: 12px; overflow: hidden; }
+.toolbar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.toolbar button.active { background: #1d2430; border-color: #3b82f6; }
+.legend { font-size: 12px; color: #8b93a3; gap: 14px; margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 12px; max-height: 220px; overflow: auto; }
+.list em { color: #f87171; font-style: normal; }
+.list a { color: #60a5fa; }
+.big { font-size: 22px; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.meta { color: #8b93a3; font-size: 12px; margin: 8px 0 0; }
+@media (max-width: 1080px) { .grid { grid-template-columns: 1fr; } .stage { height: 380px; } }
+```
+
+### test/pipeline.test.js
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { demoPlan, parsePlan } from '../server/lib/plan.js';
+import { detect } from '../server/lib/clash.js';
+import { resolve } from '../server/lib/resolve.js';
+import { takeoff } from '../server/lib/boq.js';
+import { runPipeline } from '../server/pipeline.js';
+
+test('demo plate parses with programs inferred', () => {
+  const plan = demoPlan();
+  assert.ok(plan.rooms.length > 10);
+  assert.ok(plan.rooms.some((r) => r.program === 'wet'));
+  assert.ok(plan.rooms.some((r) => r.program === 'circulation'));
+});
+
+test('rejects undersized rooms', () => {
+  assert.throws(() => parsePlan(JSON.stringify({ rooms: [{ w: 400, d: 400 }] }), 'p.json'), /900mm/);
+});
+
+test('clash detection ignores same-discipline pairs', () => {
+  const a = { id: 'MEP-1', discipline: 'MEP', type: 'duct', aabb: { x: 0, y: 0, z: 0, w: 100, d: 100, h: 100 } };
+  const b = { id: 'MEP-2', discipline: 'MEP', type: 'duct', aabb: { x: 50, y: 0, z: 0, w: 100, d: 100, h: 100 } };
+  const c = { id: 'STR-1', discipline: 'STR', type: 'beam', aabb: { x: 50, y: 0, z: 0, w: 100, d: 100, h: 100 } };
+  const found = detect([a, b, c]);
+  assert.equal(found.length, 2);
+});
+
+test('resolver lowers a service when headroom allows', () => {
+  const svc = { id: 'MEP-1', aabb: { x: 0, y: 0, z: 2700, w: 100, d: 100, h: 300 } };
+  const host = { id: 'STR-1', type: 'beam', aabb: { x: 0, y: 0, z: 2800, w: 100, d: 100, h: 600 } };
+  const { actions } = resolve([{ id: 'C-1', service: 'MEP-1', host: 'STR-1' }], new Map([['MEP-1', svc], ['STR-1', host]]));
+  assert.equal(actions[0].action, 'lower');
+  assert.ok(svc.aabb.z < 2700);
+});
+
+test('takeoff prices geometry, not guesses', () => {
+  const boq = takeoff([{ discipline: 'ARCH', type: 'wall', aabb: { x: 0, y: 0, z: 0, w: 4000, d: 150, h: 3300 } }]);
+  assert.equal(boq.rows[0].unit, 'm2');
+  assert.ok(boq.rows[0].quantity > 0);
+});
+
+test('full run emits a coordinated model', async () => {
+  const events = [];
+  await runPipeline(demoPlan(), (e, d) => events.push([e, d]));
+  const done = events.find(([e]) => e === 'done')[1];
+  assert.ok(done.elements > 100);
+  assert.equal(done.clashes, done.resolved + events.find(([e]) => e === 'clash:resolved')[1].unresolved);
+  assert.ok(done.boqTotal > 0);
+  assert.equal(done.drawings.length, 4);
+});
+```
+
+### skills/02-massing-from-plan.md
+
+```md
+# Skill: massing from plan
+
+**Use when** a rectangular room schedule or DXF region set has to become an
+extruded model with walls, structure and ceilings.
+
+## Inputs
+- `plan.rooms[]` with `x, y, w, d` in millimetres
+- `plan.bbox` for the perimeter test
+
+## Procedure
+1. Derive the perimeter test from `bbox`, never from room order.
+2. Emit one wall per room edge, keyed by sorted coordinates, so party walls
+   appear once.
+3. Extrude 3300 for walls, `LEVEL_H` for columns, 600 for beams under the slab.
+4. Storefront only where `program === 'retail'`, and always leave a 1000mm door.
+5. Ceiling at `CEIL_H`, finish at 10mm, both inset 50mm from the wall face.
+
+## Failure modes
+- Double-thickness party walls when the dedupe key includes room id.
+- Columns landing in doorways because the grid test ignores openings.
+- Beams drawn at slab level, which removes every duct clash and hides real
+  coordination work.
+```
+
+The other four skills follow the same shape (`01-plan-intake`, `03-documentation-sheets`, `04-boq-takeoff`, `05-walkthrough-camera`).
+
+### README.md
+
+```md
+# AEC Forge
+
+Multi-agent fit-out coordination: a 2D plan in, six specialist agents out, a
+clash-resolved model, four sheets and a priced BOQ.
+
+## Run
+```bash
+npm install
+npm start          # http://localhost:3000
+npm test
+```
+
+Optional: `ANTHROPIC_API_KEY=… npm start` swaps the heuristic planner brief for
+a Claude-generated one. The pipeline runs identically without it.
+
+## Mapping to the masterclass modules
+| Module | Here |
+| --- | --- |
+| 1. Foundations | `lib/model.js`, `lib/plan.js`, the agent contract |
+| 2. Brief → editable 3D | `agents/planner.js` → `agents/architecture.js` → viewer |
+| 3. Documentation automation | `lib/drawings.js` (A-101, S-201, M-301) |
+| 4. Walkthroughs, BOQs, projects | `lib/boq.js`, Q-401, `skills/05` |
+| 5. Interior & space planning | program rules, storefront/finish generation |
+
+## Honest limits
+- Rooms are axis-aligned rectangles. Real DXF curves become bounding boxes.
+- Sheets are schematic, not issue-grade: no dimensions, tags or door schedules.
+- The resolver is deterministic and local. Two hard clashes on the same service
+  will not negotiate with each other.
+- Rate card is USD and invented. Replace before anyone quotes from it.
+```
+
+## Run
+
+```bash
+npm install && npm test && npm start
+```
+
+Load the demo plate, hit **Run coordination**, and watch six agents fill the counters while ducts drive straight through the beam zone. The resolver drops what it can and reroutes what it can't; anything left lands in the open-clash list, and Q-401 prices only what survived.
+
+Two things worth knowing before you extend it: the clash resolver is single-pass, so a service hit twice will move twice and can over-shoot the ceiling — make it re-check after each action. And `viewer.setModel` currently rebuilds every mesh from scratch; at a few thousand elements you'll want instanced meshes instead.
+
+Want me to add real DXF curve support, make the resolver iterate, or build the walkthrough camera skill?
+
+All three, in order. Part 1 replaces the plan intake and wall generation with real curve geometry; Part 2 replaces the single-pass resolver with a converging, guarded one; Part 3 builds the walkthrough camera.
+
+---
+
+# Part 1 — Real DXF curve support
+
+Bounding boxes are gone. Polylines are flattened with their bulges, arcs and circles are sampled, splines are interpolated, segments are chained into closed rings, simplified with Ramer–Douglas–Peucker, and classified outer/hole by containment. Room labels come from DXF `TEXT`/`MTEXT` entities whose insertion point falls inside a ring. Walls then follow the polygon boundary, so curves actually appear in the model.
+
+### server/lib/geom.js — new
+
+```js
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+export const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+export function shoelace(poly) {
+  let s = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    s += a.x * b.y - b.x * a.y;
+  }
+  return s / 2;
+}
+
+export const areaOf = (poly) => Math.abs(shoelace(poly));
+export const isCCW = (poly) => shoelace(poly) > 0;
+
+export function centroid(poly) {
+  const a = shoelace(poly);
+  if (Math.abs(a) < 1e-9) return poly[0];
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i];
+    const q = poly[(i + 1) % poly.length];
+    const f = p.x * q.y - q.x * p.y;
+    x += (p.x + q.x) * f;
+    y += (p.y + q.y) * f;
+  }
+  return { x: x / (6 * a), y: y / (6 * a) };
+}
+
+export function bboxOfPoints(pts) {
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, d: Math.max(...ys) - y };
+}
+
+export function pointInPolygon(pt, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i];
+    const b = poly[j];
+    const straddles = a.y > pt.y !== b.y > pt.y;
+    if (straddles && pt.x < ((b.x - a.x) * (pt.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+const perpDist = (p, a, b) => {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  return Math.abs(dy * p.x - dx * p.y + b.x * a.y - b.y * a.x) / len;
+};
+
+// Ramer–Douglas–Peucker. Keeps curves as few vertices as the tolerance allows.
+export function simplify(pts, eps = 30) {
+  if (pts.length < 3) return pts.slice();
+  const keep = new Uint8Array(pts.length);
+  keep[0] = 1;
+  keep[pts.length - 1] = 1;
+
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [first, last] = stack.pop();
+    let worst = 0;
+    let index = -1;
+    for (let i = first + 1; i < last; i++) {
+      const d = perpDist(pts[i], pts[first], pts[last]);
+      if (d > worst) { worst = d; index = i; }
+    }
+    if (worst > eps && index !== -1) {
+      keep[index] = 1;
+      stack.push([first, index], [index, last]);
+    }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+export function chaikin(pts, iterations = 2) {
+  let out = pts;
+  for (let k = 0; k < iterations; k++) {
+    const next = [];
+    for (let i = 0; i < out.length; i++) {
+      const a = out[i];
+      const b = out[(i + 1) % out.length];
+      next.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
+      next.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+    }
+    out = next;
+  }
+  return out;
+}
+
+const STEP = Math.PI / 24;
+
+export function sampleArc(center, radius, a1, a2, maxStep = STEP) {
+  let sweep = a2 - a1;
+  while (sweep <= -Math.PI * 2) sweep += Math.PI * 2;
+  while (sweep > Math.PI * 2) sweep -= Math.PI * 2;
+  const steps = Math.max(2, Math.ceil(Math.abs(sweep) / maxStep));
+  const out = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = a1 + (sweep * i) / steps;
+    out.push({ x: center.x + Math.cos(a) * radius, y: center.y + Math.sin(a) * radius });
+  }
+  return out;
+}
+
+export function sampleCircle(center, radius) {
+  return sampleArc(center, radius, 0, Math.PI * 2);
+}
+
+export function sampleEllipse(center, major, ratio, t1 = 0, t2 = Math.PI * 2) {
+  const rot = Math.atan2(major.y, major.x);
+  const rMaj = Math.hypot(major.x, major.y);
+  const rMin = rMaj * (ratio || 1);
+  const steps = Math.max(8, Math.ceil(Math.abs(t2 - t1) / STEP));
+  const out = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = t1 + ((t2 - t1) * i) / steps;
+    const x = Math.cos(t) * rMaj;
+    const y = Math.sin(t) * rMin;
+    out.push({ x: center.x + x * Math.cos(rot) - y * Math.sin(rot), y: center.y + x * Math.sin(rot) + y * Math.cos(rot) });
+  }
+  return out;
+}
+
+// Bulge = tan(included angle / 4). Positive sweeps counter-clockwise.
+export function bulgeToPoints(p1, p2, bulge) {
+  const chord = dist(p1, p2);
+  if (Math.abs(bulge) < 1e-6 || chord < 1e-6) return [p1, p2];
+  const theta = 4 * Math.atan(bulge);
+  const radius = Math.abs(chord / (2 * Math.sin(theta / 2)));
+  const m = mid(p1, p2);
+  const u = { x: (p2.x - p1.x) / chord, y: (p2.y - p1.y) / chord };
+  const n = { x: -u.y, y: u.x };
+  const offset = radius * Math.cos(theta / 2);
+  const center = { x: m.x + n.x * offset, y: m.y + n.y * offset };
+  const a1 = Math.atan2(p1.y - center.y, p1.x - center.x);
+  return sampleArc(center, radius, a1, a1 + theta);
+}
+
+// Uniform Catmull–Rom through control points. Good enough for SPLINE input.
+export function catmullRom(pts, samplesPerSpan = 8) {
+  if (pts.length < 2) return pts.slice();
+  const padded = [pts[0], ...pts, pts[pts.length - 1]];
+  const out = [];
+  for (let i = 1; i < padded.length - 2; i++) {
+    const p0 = padded[i - 1];
+    const p1 = padded[i];
+    const p2 = padded[i + 1];
+    const p3 = padded[i + 2];
+    for (let s = 0; s < samplesPerSpan; s++) {
+      const t = s / samplesPerSpan;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      out.push({
+        x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+        y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+      });
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+export const segKey = (a, b) =>
+  [a, b].map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).sort().join('|');
+
+// Join loose segments end-to-end within a snap tolerance. Returns closed rings only.
+export function chainSegments(segments, tol = 60) {
+  const open = segments.map((s) => [s[0], s[1]]);
+  const rings = [];
+
+  while (open.length) {
+    const chain = open.shift();
+    let grew = true;
+
+    while (grew) {
+      grew = false;
+      const head = chain[0];
+      const tail = chain[chain.length - 1];
+
+      for (let i = 0; i < open.length; i++) {
+        const [a, b] = open[i];
+        if (dist(tail, a) <= tol) { chain.push(b); open.splice(i, 1); grew = true; break; }
+        if (dist(tail, b) <= tol) { chain.push(a); open.splice(i, 1); grew = true; break; }
+        if (dist(head, a) <= tol) { chain.unshift(b); open.splice(i, 1); grew = true; break; }
+        if (dist(head, b) <= tol) { chain.unshift(a); open.splice(i, 1); grew = true; break; }
+      }
+    }
+
+    if (chain.length >= 4 && dist(chain[0], chain[chain.length - 1]) <= tol) rings.push(chain);
+  }
+  return rings;
+}
+```
+
+### server/lib/plan.js — replaces the previous file
+
+```js
+import * as G from './geom.js';
+
+const RULES = [
+  [/toilet|wc|rest|wash|shower/i, 'wet'],
+  [/plant|mech|elec|riser|switch|tank/i, 'plant'],
+  [/atrium|void|concourse|mall/i, 'atrium'],
+  [/corridor|circulation|passage|lobby|escalator/i, 'circulation'],
+  [/store|retail|unit|shop|kiosk|cafe|dining|restaurant/i, 'retail'],
+  [/boh|back of house|office|staff|storage|loading|it room/i, 'boh']
+];
+
+const programOf = (name) => (RULES.find(([re]) => re.test(name)) || [null, 'retail'])[1];
+
+const UNITS = { 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1000 };
+
+export function parsePlan(text, filename = '') {
+  if (!text || !text.trim()) throw new Error('Empty plan.');
+  if (/\.json$/i.test(filename) || /^\s*\{/.test(text)) return fromJson(text);
+  if (/\.dxf$/i.test(text) || /SECTION/i.test(text)) return fromDxf(text);
+  throw new Error('Unsupported plan. Send .json or .dxf.');
+}
+
+function normalise(raw) {
+  if (!Array.isArray(raw) || raw.length === 0) throw new Error('Plan has no rooms.');
+  if (raw.length > 400) throw new Error('Cap is 400 rooms per run.');
+
+  return raw.map((r, i) => {
+    const poly = Array.isArray(r.poly) && r.poly.length >= 3
+      ? r.poly.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }))
+      : rectPoly(r);
+
+    const area = G.areaOf(poly);
+    if (area < 900 * 900) throw new Error(`Room ${r.id ?? i} is under 0.81 m².`);
+
+    const name = String(r.name || `Room ${i + 1}`);
+    return {
+      id: String(r.id || `R${String(i + 1).padStart(3, '0')}`),
+      name,
+      program: r.program || programOf(name),
+      poly,
+      holes: (r.holes || []).map((h) => h.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }))),
+      bbox: G.bboxOfPoints(poly),
+      area: Math.round(area)
+    };
+  });
+}
+
+const rectPoly = (r) => {
+  const x = Math.round(Number(r.x) || 0);
+  const y = Math.round(Number(r.y) || 0);
+  const w = Math.round(Number(r.w));
+  const d = Math.round(Number(r.d));
+  if (!Number.isFinite(w) || !Number.isFinite(d)) throw new Error('Room needs a poly, or w and d.');
+  return [{ x, y }, { x: x + w, y }, { x: x + w, y: y + d }, { x, y: y + d }];
+};
+
+function fromJson(text) {
+  const data = JSON.parse(text);
+  const rooms = normalise(data.rooms);
+  return { units: 'mm', source: 'json', rooms, bbox: plateBbox(rooms) };
+}
+
+function readEntities(text) {
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  let section = '';
+  let current = null;
+
+  for (let i = 0; i < lines.length - 1; i += 2) {
+    const code = lines[i].trim();
+    const value = lines[i + 1]?.trim();
+
+    if (code === '0' && value === 'SECTION') { section = 'pending'; continue; }
+    if (code === '2' && section === 'pending') { section = value; continue; }
+    if (code === '0' && value === 'ENDSEC') { section = ''; current = null; continue; }
+    if (section !== 'ENTITIES') continue;
+
+    if (code === '0') {
+      if (value === 'SEQEND') { current = null; continue; }
+      current = { type: value, codes: [] };
+      out.push(current);
+      continue;
+    }
+    if (current) current.codes.push([code, value]);
+  }
+  return out;
+}
+
+const nums = (entity, code) => entity.codes.filter(([c]) => c === code).map(([, v]) => Number(v));
+const first = (entity, code) => Number(entity.codes.find(([c]) => c === code)?.[1]);
+
+function fromDxf(text) {
+  const header = text.match(/\$INSUNITS\s*\r?\n\s*(\d+)/);
+  const scale = UNITS[Number(header?.[1])] ?? 1;
+
+  const segments = [];
+  const rings = [];
+  const labels = [];
+
+  for (const entity of readEntities(text)) {
+    if (entity.type === 'LWPOLYLINE' || entity.type === 'POLYLINE') {
+      const xs = nums(entity, '10');
+      const ys = nums(entity, '20');
+      const bulges = nums(entity, '42');
+      const pts = xs.map((x, i) => ({ x: x * scale, y: ys[i] * scale })).filter((p) => Number.isFinite(p.y));
+      if (pts.length < 2) continue;
+
+      const closed = (first(entity, '70') & 1) === 1;
+      const ring = [pts[0]];
+      const pairs = closed ? pts.length : pts.length - 1;
+      for (let i = 0; i < pairs; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        const bseg = bulges[i] || 0;
+        const arc = G.bulgeToPoints(a, b, bseg);
+        ring.push(...arc.slice(1));
+      }
+      if (closed) rings.push(ring);
+      else for (let i = 1; i < ring.length; i++) segments.push([ring[i - 1], ring[i]]);
+      continue;
+    }
+
+    if (entity.type === 'VERTEX') {
+      const x = first(entity, '10') * scale;
+      const y = first(entity, '20') * scale;
+      if (Number.isFinite(x) && Number.isFinite(y)) (entity._holder ||= { pts: [] }).pts.push({ x, y });
+      continue;
+    }
+
+    if (entity.type === 'ARC') {
+      const c = { x: first(entity, '10') * scale, y: first(entity, '20') * scale };
+      const r = first(entity, '40') * scale;
+      const a1 = (first(entity, '50') * Math.PI) / 180;
+      const a2 = (first(entity, '51') * Math.PI) / 180;
+      const pts = G.sampleArc(c, r, a1, a2);
+      for (let i = 1; i < pts.length; i++) segments.push([pts[i - 1], pts[i]]);
+      continue;
+    }
+
+    if (entity.type === 'CIRCLE') {
+      const c = { x: first(entity, '10') * scale, y: first(entity, '20') * scale };
+      const r = first(entity, '40') * scale;
+      rings.push(G.sampleCircle(c, r));
+      continue;
+    }
+
+    if (entity.type === 'ELLIPSE') {
+      const c = { x: first(entity, '10') * scale, y: first(entity, '20') * scale };
+      const major = { x: first(entity, '11') * scale, y: first(entity, '21') * scale };
+      const ratio = first(entity, '40');
+      const t1 = first(entity, '41') || 0;
+      const t2 = first(entity, '42') || Math.PI * 2;
+      rings.push(G.sampleEllipse(c, major, ratio, t1, t2));
+      continue;
+    }
+
+    if (entity.type === 'SPLINE') {
+      const xs = nums(entity, '10');
+      const ys = nums(entity, '20');
+      const ctrl = xs.map((x, i) => ({ x: x * scale, y: ys[i] * scale })).filter((p) => Number.isFinite(p.y));
+      const pts = G.catmullRom(ctrl, 8);
+      for (let i = 1; i < pts.length; i++) segments.push([pts[i - 1], pts[i]]);
+      continue;
+    }
+
+    if (entity.type === 'TEXT' || entity.type === 'MTEXT') {
+      const value = entity.codes.find(([c]) => c === '1')?.[1];
+      const at = { x: first(entity, '10') * scale, y: first(entity, '20') * scale };
+      if (value) labels.push({ text: value, at });
+    }
+  }
+
+  for (const ring of G.chainSegments(segments)) rings.push(ring);
+
+  const simplified = rings
+    .map((r) => G.simplify(r, 30))
+    .filter((r) => r.length >= 3 && G.areaOf(r) > 900 * 900);
+
+  if (!simplified.length) throw new Error('No closed regions found in the DXF.');
+
+  const outers = [];
+  for (const ring of simplified) {
+    const pt = ring[0];
+    const container = simplified
+      .filter((other) => other !== ring && G.pointInPolygon(pt, other))
+      .sort((a, b) => G.areaOf(a) - G.areaOf(b))[0];
+    if (container) {
+      const owner = outers.find((o) => o.poly === container);
+      if (owner) owner.holes.push(ring);
+      else outers.push({ poly: container, holes: [ring] });
+    } else if (!outers.some((o) => o.poly === ring)) {
+      outers.push({ poly: ring, holes: [] });
+    }
+  }
+
+  const rooms = normalise(outers.map((o) => {
+    const c = G.centroid(o.poly);
+    const label = labels.find((l) => G.pointInPolygon(l.at, o.poly) || G.dist(l.at, c) < 2000);
+    return { name: label?.text, poly: o.poly, holes: o.holes };
+  }));
+
+  return { units: 'mm', source: 'dxf', rooms, bbox: plateBbox(rooms) };
+}
+
+const plateBbox = (rooms) => {
+  const xs = rooms.flatMap((r) => r.poly.map((p) => p.x));
+  const ys = rooms.flatMap((r) => r.poly.map((p) => p.y));
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, d: Math.max(...ys) - y };
+};
+
+export function demoPlan() {
+  const rooms = [];
+  let n = 0;
+  const rect = (name, x, y, w, d) => rooms.push({ id: `R${++n}`, name, x, y, w, d });
+
+  const atrium = [];
+  const cx = 30000;
+  const cy = 20000;
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 16) {
+    atrium.push({ x: cx + Math.cos(a) * 6000, y: cy + Math.sin(a) * 6000 });
+  }
+  rooms.push({ id: `R${++n}`, name: 'Atrium', poly: atrium });
+
+  for (let i = 0; i < 5; i++) {
+    rect(`Retail unit ${i + 1}`, 3000 + i * 6000, 3000, 5400, 9000);
+    rect(`Retail unit ${i + 6}`, 3000 + i * 6000, 28000, 5400, 9000);
+  }
+  rect('Concourse corridor', 3000, 12500, 54000, 3000);
+  rect('Male toilets', 39000, 14000, 6000, 5500);
+  rect('Female toilets', 45000, 14000, 6000, 5500);
+  rect('Plant room', 51000, 14000, 6000, 5500);
+  rect('Electrical riser', 51000, 19800, 3000, 3000);
+  rect('Back of house', 39000, 20000, 18000, 7000);
+  rect('Loading bay', 51000, 27000, 6000, 8000);
+
+  return { units: 'mm', source: 'demo', rooms: normalise(rooms), bbox: plateBbox(normalise(rooms)) };
+}
+```
+
+### server/agents/architecture.js — replaces the previous file
+
+Walls follow the boundary. Collinear runs are merged first, so a flattened arc doesn't become 40 two-metre wall stubs.
+
+```js
+import { wall, makeElement, DISC, WALL_T, PART_T, CEIL_H } from '../lib/model.js';
+import * as G from '../lib/geom.js';
+
+function edgesOf(poly, holes, isPerimeter) {
+  const runs = [];
+
+  const pushRun = (ring) => {
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i];
+      const b = ring[(i + 1) % ring.length];
+      if (G.dist(a, b) > 150) runs.push({ a, b, perimeter: isPerimeter });
+    }
+  };
+
+  pushRun(poly);
+  for (const hole of holes) pushRun(hole);
+
+  const merged = [];
+  for (const run of runs) {
+    const prev = merged[merged.length - 1];
+    if (prev && prev.perimeter === run.perimeter && G.dist(prev.b, run.a) < 1) {
+      const u = { x: prev.b.x - prev.a.x, y: prev.b.y - prev.a.y };
+      const v = { x: run.b.x - run.a.x, y: run.b.y - run.a.y };
+      const cross = u.x * v.y - u.y * v.x;
+      const dot = u.x * v.x + u.y * v.y;
+      if (Math.abs(cross) / (Math.hypot(u.x, u.y) * Math.hypot(v.x, v.y) || 1) < 0.02 && dot > 0) {
+        prev.b = run.b;
+        continue;
+      }
+    }
+    merged.push({ ...run });
+  }
+  return merged;
+}
+
+export async function* architecture(plan, roomIds, tag) {
+  const rooms = plan.rooms.filter((r) => roomIds.includes(r.id));
+  const seen = new Set();
+  const batch = [];
+
+  for (const room of rooms) {
+    const onPerimeter = (a) =>
+      a.x <= plan.bbox.x + 1 || a.y <= plan.bbox.y + 1 ||
+      a.x >= plan.bbox.x + plan.bbox.w - 1 || a.y >= plan.bbox.y + plan.bbox.d - 1;
+
+    for (const run of edgesOf(room.poly, room.holes, false)) {
+      const key = G.segKey(run.a, run.b);
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      const external = onPerimeter(run.a) && onPerimeter(run.b);
+      const type = external ? 'wall' : 'partition';
+      batch.push(wall(DISC.ARCH, type, run.a.x, run.a.y, run.b.x, run.b.y, external ? WALL_T : PART_T, 0, 3300, {
+        room: room.id,
+        agent: tag,
+        external,
+        curved: G.dist(run.a, run.b) > 0 && false
+      }));
+    }
+
+    const c = G.centroid(room.poly);
+    const south = room.bbox.y + room.bbox.d - 100;
+
+    if (room.program === 'retail') {
+      batch.push(makeElement({
+        discipline: DISC.ARCH, type: 'storefront',
+        aabb: { x: room.bbox.x + 200, y: south, z: 0, w: room.bbox.w - 400, d: 120, h: 3300 },
+        meta: { room: room.id, agent: tag, system: 'glazed frontage' }
+      }));
+      batch.push(makeElement({
+        discipline: DISC.ARCH, type: 'door',
+        aabb: { x: c.x - 500, y: south, z: 0, w: 1000, d: 120, h: 2100 },
+        meta: { room: room.id, agent: tag, swing: 'out' }
+      }));
+    }
+
+    batch.push(makeElement({
+      discipline: DISC.ARCH, type: 'ceiling',
+      aabb: { x: room.bbox.x + 50, y: room.bbox.y + 50, z: CEIL_H, w: room.bbox.w - 100, d: room.bbox.d - 100, h: 20 },
+      meta: { room: room.id, agent: tag, system: 'suspended grid' }
+    }));
+    batch.push(makeElement({
+      discipline: DISC.FFE, type: 'finish',
+      aabb: { x: room.bbox.x + 20, y: room.bbox.y + 20, z: 0, w: room.bbox.w - 40, d: room.bbox.d - 40, h: 10 },
+      meta: { room: room.id, agent: tag, system: room.program === 'wet' ? 'ceramic' : 'LVT' }
+    }));
+
+    if (batch.length >= 8) yield batch.splice(0);
+  }
+  if (batch.length) yield batch;
+}
+```
+
+### Drawings and viewer — polygon output
+
+`server/lib/drawings.js`: replace the room `<rect>` block with paths so curves survive to the sheet.
+
+```js
+const pathOf = (ring, project) =>
+  ring.map((p, i) => {
+    const [x, y] = project(p.x, p.y);
+    return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ') + ' Z';
+
+// inside sheets(), replacing the rooms map:
+const rooms = plan.rooms.map((r) => {
+  const d = pathOf(r.poly, project) + (r.holes || []).map((h) => pathOf(h, project)).join(' ');
+  return `<g><path d="${d}" fill="#f8fafc" fill-rule="evenodd" stroke="#94a3b8" stroke-dasharray="4 4"/>
+  <text x="${project(G.centroid(r.poly).x, G.centroid(r.poly).y)[0]}" y="${project(G.centroid(r.poly).x, G.centroid(r.poly).y)[1]}" font-family="monospace" font-size="11" fill="#475569" text-anchor="middle">${r.name}</text></g>`;
+}).join('');
+```
+
+Add `import * as G from './geom.js';` at the top of that file.
+
+`public/viewer.js`: floors become extruded-free shapes, so a round atrium reads as round in plan view.
+
+```js
+setPlan(plan) {
+  plane.clear();
+  for (const r of plan.rooms) {
+    const shape = new THREE.Shape(r.poly.map((p) => new THREE.Vector2(p.x, -p.y)));
+    for (const hole of r.holes || []) {
+      shape.holes.push(new THREE.Path(hole.map((p) => new THREE.Vector2(p.x, -p.y))));
+    }
+    const mesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(shape),
+      new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
+    );
+    mesh.position.y = -12;
+    mesh.rotation.x = -Math.PI / 2;
+    plane.add(mesh);
+  }
+}
+```
+
+### test/geom.test.js — new
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as G from '../server/lib/geom.js';
+import { parsePlan } from '../server/lib/plan.js';
+
+const FIXTURE = `0
+SECTION
+2
+ENTITIES
+0
+LWPOLYLINE
+70
+1
+90
+4
+10
+0
+20
+0
+10
+8000
+20
+0
+42
+0.414213562
+10
+8000
+20
+8000
+10
+0
+20
+8000
+0
+ARC
+10
+12000
+20
+4000
+40
+3000
+50
+0
+51
+180
+0
+TEXT
+10
+2000
+20
+2000
+1
+Curved shop
+0
+ENDSEC
+0
+EOF`;
+
+test('flattens a bulge into arc points', () => {
+  const pts = G.bulgeToPoints({ x: 0, y: 0 }, { x: 10, y: 0 }, 0.414213562);
+  assert.ok(pts.length > 4);
+  const radius = Math.hypot(pts[1].x - 5, pts[1].y - 5);
+  assert.ok(Math.abs(radius - 7.071) < 0.01);
+});
+
+test('RDP keeps corners and drops collinear points', () => {
+  const pts = [{ x: 0, y: 0 }, { x: 5, y: 0.5 }, { x: 10, y: 0 }, { x: 10, y: 10 }];
+  assert.equal(G.simplify(pts, 30).length, 3);
+});
+
+test('chains segments into a closed ring only', () => {
+  const segs = [
+    [{ x: 0, y: 0 }, { x: 1000, y: 0 }],
+    [{ x: 1000, y: 0 }, { x: 1000, y: 1000 }],
+    [{ x: 1000, y: 1000 }, { x: 0, y: 0 }]
+  ];
+  assert.equal(G.chainSegments(segs).length, 1);
+});
+
+test('shoelace area is orientation independent', () => {
+  const poly = [{ x: 0, y: 0 }, { x: 0, y: 1000 }, { x: 1000, y: 1000 }, { x: 1000, y: 0 }];
+  assert.equal(G.areaOf(poly), 1e6);
+});
+
+test('DXF intake samples arcs and picks up labels', () => {
+  const plan = parsePlan(FIXTURE, 'plate.dxf');
+  assert.equal(plan.rooms.length, 2);
+  assert.ok(plan.rooms.some((r) => r.name === 'Curved shop'));
+  assert.ok(plan.rooms.some((r) => r.poly.length > 6));
+});
+
+test('circle inside a room becomes a hole', () => {
+  const plan = parsePlan(`0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n70\n1\n90\n4\n10\n0\n20\n0\n10\n10000\n20\n0\n10\n10000\n20\n10000\n10\n0\n20\n10000\n0\nCIRCLE\n10\n5000\n20\n5000\n40\n1000\n0\nENDSEC\n0\nEOF`, 'holes.dxf');
+  assert.equal(plan.rooms.length, 1);
+  assert.equal(plan.rooms[0].holes.length, 1);
+});
+```
+
+Limits worth knowing: block inserts (`INSERT`) and splines with real knots are approximated, not solved — a spline is treated as a Catmull–Rom through its control points, which is fine for wall lines and wrong for anything dimension-critical. Concave rooms are supported in plan and in drawings, but ceiling and finish elements still come from the bounding box, so an L-shaped room gets a rectangular ceiling.
+
+---
+
+# Part 2 — Iterative resolver
+
+One pass moved a duct and never looked again. This version re-detects every pass, walks an escalation ladder, and only keeps a move that measurably improves the count.
+
+### server/lib/resolve.js — replaces the previous file
+
+```js
+import { detect } from './clash.js';
+import { CEIL_H, overlaps } from './model.js';
+
+const MAX_PASSES = 6;
+const MAX_MOVES_PER_ELEMENT = 4;
+const HEADROOM = 2400;
+const CLEARANCE = 50;
+
+const moveCount = new Map();
+
+function headroomOk(svc) {
+  return svc.aabb.z >= HEADROOM;
+}
+
+function inVoid(svc, plan) {
+  if (!plan) return true;
+  return svc.aabb.x >= plan.bbox.x && svc.aabb.y >= plan.bbox.y &&
+    svc.aabb.x + svc.aabb.w <= plan.bbox.x + plan.bbox.w &&
+    svc.aabb.y + svc.aabb.d <= plan.bbox.y + plan.bbox.d;
+}
+
+// Each rung: try it, keep it only if the local clash count does not get worse.
+const LADDER = [
+  {
+    name: 'lower',
+    apply(svc, host) {
+      const target = host.aabb.z - svc.aabb.h - CLEARANCE;
+      if (target < HEADROOM || target >= svc.aabb.z) return null;
+      return () => { svc.aabb.z = target; };
+    }
+  },
+  {
+    name: 'reroute-x',
+    apply(svc, host) {
+      const shift = (host.aabb.w || 400) / 2 + svc.aabb.w / 2 + 100;
+      return () => { svc.aabb.x += shift; };
+    }
+  },
+  {
+    name: 'reroute-y',
+    apply(svc, host) {
+      const shift = (host.aabb.d || 400) / 2 + svc.aabb.d / 2 + 100;
+      return () => { svc.aabb.y += shift; };
+    }
+  },
+  {
+    name: 'shrink',
+    apply(svc) {
+      if (svc.type !== 'duct' || svc.aabb.h <= 150) return null;
+      return () => { svc.aabb.h = Math.max(150, Math.round(svc.aabb.h * 0.6)); };
+    }
+  },
+  {
+    name: 'raise-into-void',
+    apply(svc) {
+      if (svc.aabb.z + svc.aabb.h >= CEIL_H + 900) return null;
+      return () => { svc.aabb.z = CEIL_H + 900 - svc.aabb.h; };
+    }
+  }
+];
+
+export function resolveIterative(elements, plan, { onPass = () => {} } = {}) {
+  const byId = new Map(elements.map((e) => [e.id, e]));
+  const neighbours = new Map();
+  for (const e of elements) neighbours.set(e.id, []);
+
+  const passes = [];
+  const exceptions = [];
+  const actions = [];
+
+  let remaining = detect(elements);
+  onPass({ pass: 0, remaining: remaining.length });
+
+  for (let pass = 1; pass <= MAX_PASSES && remaining.length; pass++) {
+    const before = remaining.length;
+    const passActions = [];
+
+    for (const clash of remaining) {
+      const svc = byId.get(clash.service);
+      const host = byId.get(clash.host);
+      if (!svc || !host) { exceptions.push({ ...clash, reason: 'missing element' }); continue; }
+
+      const moves = moveCount.get(svc.id) || 0;
+      if (moves >= MAX_MOVES_PER_ELEMENT) {
+        exceptions.push({ ...clash, reason: `move cap (${MAX_MOVES_PER_ELEMENT}) reached` });
+        continue;
+      }
+
+      let accepted = false;
+
+      for (const rung of LADDER) {
+        const undo = rung.apply(svc, host);
+        if (!undo) continue;
+
+        const snapshot = { ...svc.aabb };
+        undo();
+
+        const local = detect([svc, host, ...(neighbours.get(svc.id) || [])]);
+        const contained = inVoid(svc, plan);
+        const headroom = svc.type === 'duct' ? headroomOk(svc) : true;
+
+        if (local.length < 2 && contained && headroom) {
+          moveCount.set(svc.id, moves + 1);
+          for (const other of elements) {
+            if (other !== svc && overlaps(svc.aabb, other.aabb, 0)) neighbours.get(svc.id).push(other);
+          }
+          passActions.push({ pass, clash: clash.id, element: svc.id, action: rung.name });
+          accepted = true;
+          break;
+        }
+
+        Object.assign(svc.aabb, snapshot);
+      }
+
+      if (!accepted) exceptions.push({ ...clash, reason: 'ladder exhausted' });
+    }
+
+    remaining = detect(elements);
+    actions.push(...passActions);
+    passes.push({ pass, before, after: remaining.length, actions: passActions.length });
+    onPass({ pass, remaining: remaining.length, actions: passActions.length });
+
+    if (remaining.length >= before) {
+      exceptions.push(...remaining.map((c) => ({ ...c, reason: 'no net progress' })));
+      break;
+    }
+  }
+
+  return { passes, actions, exceptions, remaining };
+}
+```
+
+### server/pipeline.js — replace the clash/resolve block
+
+```js
+  const clashes = detect(elements);
+  emit('clash:found', { count: clashes.length, clashes });
+
+  const { passes, actions, exceptions, remaining } = resolveIterative(elements, plan, {
+    onPass: (p) => emit('resolve:pass', p)
+  });
+  emit('clash:resolved', { actions, exceptions, remaining: remaining.length, passes });
+```
+
+Then in the `done` payload, `resolved: actions.length` stays, and add `open: remaining.length` plus `passes`.
+
+### test/resolve.test.js — new
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { resolveIterative } from '../server/lib/resolve.js';
+import { detect } from '../server/lib/clash.js';
+
+const plan = { bbox: { x: -20000, y: -20000, w: 80000, d: 80000 } };
+
+const duct = (id, x, z) => ({ id, discipline: 'MEP', type: 'duct', aabb: { x, y: 0, z, w: 600, d: 600, h: 300 } });
+const beam = (id, x) => ({ id, discipline: 'STR', type: 'beam', aabb: { x, y: -2000, z: 2800, w: 6000, d: 300, h: 600 } });
+
+test('drops a duct under a beam within two passes', () => {
+  const elements = [duct('MEP-1', 0, 2700), beam('STR-1', 0)];
+  const out = resolveIterative(elements, plan);
+  assert.equal(out.remaining.length, 0);
+  assert.ok(out.passes.length <= 2);
+  assert.ok(elements[0].aabb.z < 2700);
+});
+
+test('reroutes when there is no headroom left', () => {
+  const elements = [duct('MEP-1', 0, 2450), beam('STR-1', 0)];
+  const out = resolveIterative(elements, plan);
+  const rerouted = out.actions.some((a) => a.action.startsWith('reroute') || a.action === 'shrink');
+  assert.ok(rerouted || out.exceptions.length > 0);
+  assert.ok(elements[0].aabb.z >= 2400);
+});
+
+test('stops instead of ping-ponging', () => {
+  const elements = [
+    duct('MEP-1', 0, 2700),
+    beam('STR-1', 0),
+    beam('STR-2', 200),
+    beam('STR-3', 400)
+  ];
+  const out = resolveIterative(elements, plan);
+  assert.ok(out.passes.length <= 6);
+  assert.ok(out.actions.length <= 4);
+});
+
+test('records exceptions with a reason', () => {
+  const elements = [duct('MEP-1', 0, 2700), beam('STR-1', 0)];
+  const out = resolveIterative(elements, { bbox: { x: 0, y: -100, w: 700, d: 200 } });
+  for (const e of out.exceptions) assert.ok(typeof e.reason === 'string');
+});
+
+test('clean model produces no passes', () => {
+  const out = resolveIterative([duct('MEP-1', 0, 2700)], plan);
+  assert.equal(detect([duct('MEP-1', 0, 2700)]).length, 0);
+  assert.equal(out.passes.length, 0);
+});
+```
+
+The ladder is deliberately ordered cheapest-first, and the acceptance test is local — a move that clears its own clash but drags two new ones in gets rolled back. What it still does not do: two services fighting over the same void don't negotiate, they just exhaust their move caps and land in the exception list for a human. That's the honest stopping point for a local resolver.
+
+---
+
+# Part 3 — Walkthrough camera
+
+Path from the circulation and atrium centroids, ordered by nearest neighbour, smoothed, at eye height, with a look-ahead target. Plus a scrubber and a real WebM recorder.
+
+### skills/05-walkthrough-camera.md
+
+```md
+# Skill: walkthrough camera
+
+**Use when** a coordinated model needs a review fly-through that reads like a
+person walking, not a turntable.
+
+## Inputs
+- `model.elements` and the circulation/atrium rooms from `plan.rooms`
+- A single entry point, always the west-most circulation centroid
+
+## Procedure
+1. Waypoints = centroids of `circulation` and `atrium` rooms only. Retail
+   centroids pull the camera through shopfronts.
+2. Order by nearest neighbour from the entry. Never order by room id — the id
+   order is arbitrary and produces a path that doubles back.
+3. Chaikin twice, then Catmull–Rom for the curve. Two Chaikin passes is the
+   point where corners soften without the path cutting the corner of a wall.
+4. Eye height 1650, look-ahead 2500, target 80mm below the path so the tilt
+   sits on the shopfronts and not the ceiling grid.
+5. Speed 1.2 m/s, clamped 20–120s, cubic ease in and out.
+6. FOV 62, near 100, far 100000.
+
+## Failure modes
+- Look-ahead shorter than the corner radius: the camera whips.
+- Waypoint at a room centroid that sits inside a column: the camera clips it.
+- No ease out: the fly-through ends mid-stride and looks cut off.
+- Recording at 30fps while the path is 20s: fine. At 60fps on a laptop GPU it
+  will drop frames and the WebM will stutter.
+```
+
+### server/lib/walkthrough.js — new
+
+```js
+import * as G from './geom.js';
+
+const EYE = 1650;
+const LOOK_AHEAD = 2500;
+const TILT = 80;
+const SPEED = 1200; // mm/s
+const MIN_S = 20;
+const MAX_S = 120;
+
+export function buildPath(plan) {
+  const waypoints = plan.rooms
+    .filter((r) => r.program === 'circulation' || r.program === 'atrium')
+    .map((r) => G.centroid(r.poly));
+
+  if (waypoints.length < 2) throw new Error('Need at least two circulation or atrium rooms.');
+
+  const ordered = [waypoints.reduce((a, b) => (a.x <= b.x ? a : b))];
+  const pool = waypoints.filter((p) => p !== ordered[0]);
+
+  while (pool.length) {
+    const last = ordered[ordered.length - 1];
+    let best = 0;
+    let bestD = Infinity;
+    pool.forEach((p, i) => {
+      const d = G.dist(last, p);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    ordered.push(pool.splice(best, 1)[0]);
+  }
+
+  const dense = G.catmullRom(G.chaikin(ordered, 2), 10);
+  const total = dense.reduce((s, p, i) => (i ? s + G.dist(dense[i - 1], p) : 0), 0);
+
+  const points = dense.map((p) => ({ x: p.x, y: p.y, z: EYE }));
+  const targets = dense.map((p, i) => {
+    const ahead = dense[Math.min(dense.length - 1, i + Math.max(1, Math.round(LOOK_AHEAD / 60)))];
+    return { x: ahead.x, y: ahead.y, z: EYE - TILT };
+  });
+
+  const duration = Math.min(MAX_S, Math.max(MIN_S, total / SPEED));
+
+  return {
+    points,
+    targets,
+    duration,
+    lengthMm: Math.round(total),
+    fov: 62,
+    near: 100,
+    far: 100000,
+    keyframes: points.map((p, i) => ({
+      t: +(duration * (i / Math.max(1, points.length - 1))).toFixed(2),
+      at: p,
+      look: targets[i]
+    })),
+    manifest: {
+      waypoints: ordered.length,
+      curvePoints: points.length,
+      lengthM: +(total / 1000).toFixed(1),
+      durationS: +duration.toFixed(1),
+      speedMs: SPEED / 1000,
+      eyeMm: EYE
+    }
+  };
+}
+```
+
+### server/index.js — add the route
+
+```js
+import { buildPath } from './lib/walkthrough.js';
+
+app.post('/api/walkthrough', (req, res) => {
+  try {
+    res.json(buildPath(req.body.plan ?? demoPlan()));
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+```
+
+### public/viewer.js — add playback and recording
+
+```js
+let pathCurve = null;
+let pathTargets = null;
+let playStart = 0;
+let playDuration = 0;
+let playing = false;
+let recorder = null;
+
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+function applyAt(t) {
+  if (!pathCurve) return;
+  const p = pathCurve.getPointAt(Math.min(1, Math.max(0, t)));
+  camera.position.set(p.x, p.y, p.z);
+  const look = pathTargets.getPointAt(Math.min(1, Math.max(0, t + 0.01)));
+  camera.lookAt(look.x, look.y, look.z);
+}
+
+// inside the returned object:
+loadPath(path) {
+  pathCurve = new THREE.CatmullRomCurve3(path.points.map((p) => new THREE.Vector3(p.x, p.z, -p.y)));
+  pathTargets = new THREE.CatmullRomCurve3(path.targets.map((p) => new THREE.Vector3(p.x, p.z, -p.y)));
+  playDuration = path.duration;
+  camera.fov = path.fov;
+  camera.near = path.near;
+  camera.far = path.far;
+  camera.updateProjectionMatrix();
+  applyAt(0);
+},
+scrub(t) { playing = false; applyAt(t); },
+play() {
+  if (!pathCurve) return;
+  playing = true;
+  playStart = performance.now();
+  const step = () => {
+    if (!playing) return;
+    const t = ease(Math.min(1, (performance.now() - playStart) / (playDuration * 1000)));
+    applyAt(t);
+    if (t < 1) requestAnimationFrame(step); else playing = false;
+  };
+  step();
+},
+stop() { playing = false; },
+async record() {
+  if (!pathCurve) return;
+  const stream = renderer.domElement.captureStream(30);
+  recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  const chunks = [];
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const finished = new Promise((resolve) => (recorder.onstop = resolve));
+  recorder.start();
+  this.play();
+  await new Promise((r) => setTimeout(r, playDuration * 1000 + 400));
+  recorder.stop();
+  await finished;
+  const url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'walkthrough.webm';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+```
+
+### public/index.html — controls
+
+```html
+<div class="toolbar">
+  <button id="walk">Build walkthrough</button>
+  <button id="play" disabled>Play</button>
+  <button id="stop" disabled>Stop</button>
+  <button id="record" disabled>Record WebM</button>
+</div>
+<input id="scrub" type="range" min="0" max="1" step="0.001" value="0" disabled />
+<p id="walkMeta" class="meta"></p>
+```
+
+### public/app.js — wiring
+
+```js
+let path = null;
+
+$('walk').addEventListener('click', async () => {
+  if (!plan) return;
+  const res = await fetch('/api/walkthrough', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ plan })
+  });
+  const data = await res.json();
+  if (!res.ok) { $('walkMeta').textContent = data.error; return; }
+
+  path = data;
+  viewer.loadPath(path);
+  $('walkMeta').textContent = `${path.manifest.lengthM} m · ${path.manifest.durationS}s · ${path.manifest.curvePoints} keyframes`;
+  ['play', 'stop', 'record'].forEach((id) => ($(id).disabled = false));
+  $('scrub').disabled = false;
+});
+
+$('play').addEventListener('click', () => viewer.play());
+$('stop').addEventListener('click', () => viewer.stop());
+$('record').addEventListener('click', () => viewer.record());
+$('scrub').addEventListener('input', (e) => viewer.scrub(Number(e.target.value)));
+```
+
+Add a test alongside the others:
+
+```js
+test('walkthrough orders waypoints outward from the west entry', async () => {
+  const { buildPath } = await import('../server/lib/walkthrough.js');
+  const plan = { rooms: [
+    { program: 'circulation', poly: [{ x: 9000, y: 0 }, { x: 10000, y: 0 }, { x: 10000, y: 1000 }] },
+    { program: 'circulation', poly: [{ x: 0, y: 0 }, { x: 1000, y: 0 }, { x: 1000, y: 1000 }] },
+    { program: 'retail', poly: [{ x: 5000, y: 5000 }, { x: 6000, y: 5000 }, { x: 6000, y: 6000 }] }
+  ] };
+  const path = buildPath(plan);
+  assert.equal(path.manifest.waypoints, 2);
+  assert.ok(path.points[0].x < 2000);
+  assert.ok(path.duration >= 20 && path.duration <= 120);
+});
+```
+
+## Where this leaves you
+
+Curves survive intake through to the sheet; the resolver converges or explains itself; the walkthrough runs off circulation geometry rather than room order. Run `npm test` before `npm start` — the resolver tests are the ones that will catch a bad ladder change.
+
+Three known soft spots to take next, in the order I'd take them: the ceiling and finish still come from bounding boxes so concave rooms get rectangular ceilings; `record()` can't include the 2D underlay because `captureStream` only sees the WebGL canvas; and the resolver's neighbours cache grows unbounded on large plates, so it wants a spatial index past a few thousand elements.
+
+Want me to fix the ceiling to follow polygons, add a spatial index to the resolver, or put dimensions and door tags on the sheets?
+
+All three, in order.
+
+---
+
+# Part 1 — Ceilings and finishes follow the polygon
+
+Elements gain an `outline`. The AABB stays for clash maths; rendering, area and drawings use the real ring, holes included. Ceilings and finishes now come from an inset of the room boundary, so an L-shaped or round room gets an L-shaped or round ceiling.
+
+### geom.js — add inset helpers
+
+```js
+export function orient(poly, ccw = true) {
+  return (shoelace(poly) > 0) === ccw ? poly.slice() : poly.slice().reverse();
+}
+
+function lineIntersect(p1, p2, p3, p4) {
+  const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
+  if (Math.abs(d) < 1e-9) return null;
+  const t = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d;
+  return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+}
+
+// Positive d moves inward for a CCW ring. preserve keeps the ring's own winding,
+// which is what holes need: they are stored CW so the solid stays to their left.
+export function inset(poly, d, { preserve = false } = {}) {
+  const ring = preserve ? poly.slice() : orient(poly, true);
+  const n = ring.length;
+
+  const lines = ring.map((a, i) => {
+    const b = ring[(i + 1) % n];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / len) * d;
+    const ny = (dx / len) * d;
+    return [{ x: a.x + nx, y: a.y + ny }, { x: b.x + nx, y: b.y + ny }];
+  });
+
+  return ring.map((_, i) => {
+    const prev = lines[(i - 1 + n) % n];
+    const cur = lines[i];
+    return lineIntersect(prev[0], prev[1], cur[0], cur[1]) || cur[0];
+  });
+}
+
+export function insetSafe(poly, d) {
+  const before = areaOf(poly);
+  const after = inset(poly, d);
+  const area = areaOf(after);
+  return area > 0 && area > before * 0.4 ? after : poly.slice();
+}
+
+export const areaWithHoles = (poly, holes = []) =>
+  areaOf(poly) - holes.reduce((s, h) => s + areaOf(h), 0);
+```
+
+### model.js — polygon element factory
+
+```js
+import * as G from './geom.js';
+
+export function polygonElement(p) {
+  const box = G.bboxOfPoints(p.poly);
+  const holes = (p.holes || []).map((h) => G.orient(h, false));
+  return makeElement({
+    discipline: p.discipline,
+    type: p.type,
+    aabb: { ...box, z: p.z, h: p.h },
+    outline: { poly: G.orient(p.poly, true), holes },
+    area: Math.round(G.areaWithHoles(p.poly, holes)),
+    meta: p.meta
+  });
+}
+```
+
+### agents/architecture.js — ceiling and finish
+
+```js
+import { wall, makeElement, polygonElement, DISC, WALL_T, PART_T, CEIL_H } from '../lib/model.js';
+import * as G from '../lib/geom.js';
+
+// …inside the room loop, replacing the ceiling and finish blocks:
+
+    const ceilingPoly = G.insetSafe(room.poly, 50);
+    batch.push(polygonElement({
+      discipline: DISC.ARCH,
+      type: 'ceiling',
+      poly: ceilingPoly,
+      holes: room.holes.map((h) => G.inset(h, 50, { preserve: true })),
+      z: CEIL_H,
+      h: 20,
+      meta: { room: room.id, agent: tag, system: 'suspended grid' }
+    }));
+
+    batch.push(polygonElement({
+      discipline: DISC.FFE,
+      type: 'finish',
+      poly: G.insetSafe(room.poly, 20),
+      holes: room.holes.map((h) => G.inset(h, 20, { preserve: true })),
+      z: 0,
+      h: 10,
+      meta: { room: room.id, agent: tag, system: room.program === 'wet' ? 'ceramic' : 'LVT' }
+    }));
+```
+
+### boq.js — price the true area
+
+```js
+const quantity = (e) => {
+  const r = RATES[e.type];
+  if (r.unit === 'm2') return (e.area ?? area(e.aabb)) / 1e6;
+  if (r.unit === 'm') return length(e.aabb) / 1000;
+  return 1;
+};
+```
+
+### drawings.js — outline rendering, plus an RCP sheet
+
+```js
+const outlinePath = (outline, project) => {
+  const ring = (r) => r.map((p, i) => {
+    const [x, y] = project(p.x, p.y);
+    return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ') + ' Z';
+  return ring(outline.poly) + outline.holes.map(ring).join(' ');
+};
+
+// inside drawElements, before the rect fallback:
+    if (e.outline) {
+      const fill = DISC_COLOUR[e.discipline] || '#111';
+      out.push(`<path d="${outlinePath(e.outline, project)}" fill="${fill}" fill-opacity="0.18" fill-rule="evenodd" stroke="${fill}" stroke-width="1.2"/>`);
+      continue;
+    }
+```
+
+New sheet, inserted before `S-201`:
+
+```js
+    {
+      no: 'A-102',
+      name: 'reflected-ceiling.svg',
+      title: 'Reflected Ceiling Plan',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.w} ${SHEET.h}">${frame(model, 'A-102', 'Reflected Ceiling Plan')}${rooms}${drawElements(model.elements, project, ['ceiling', 'sprinkler', 'duct'])}</svg>`
+    },
+```
+
+### viewer.js — extrude outlines
+
+```js
+import * as THREE from 'https://esm.sh/three@0.169.0';
+
+function meshFor(e, materials) {
+  const mat = materials[e.discipline] || materials.ARCH;
+
+  if (!e.outline) {
+    const mesh = new THREE.Mesh(geometry, mat);
+    mesh.scale.set(e.aabb.w, e.aabb.h, e.aabb.d);
+    mesh.position.set(e.aabb.x + e.aabb.w / 2, e.aabb.z + e.aabb.h / 2, -(e.aabb.y + e.aabb.d / 2));
+    return mesh;
+  }
+
+  const shape = new THREE.Shape(e.outline.poly.map((p) => new THREE.Vector2(p.x, p.y)));
+  for (const hole of e.outline.holes) {
+    shape.holes.push(new THREE.Path(hole.map((p) => new THREE.Vector2(p.x, p.y))));
+  }
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: e.aabb.h, bevelEnabled: false }), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = e.aabb.z + e.aabb.h;
+  return mesh;
+}
+```
+
+Call `meshFor` from `box()`.
+
+### test/outline.test.js
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as G from '../server/lib/geom.js';
+import { polygonElement } from '../server/lib/model.js';
+import { takeoff } from '../server/lib/boq.js';
+
+const L = [{ x: 0, y: 0 }, { x: 8000, y: 0 }, { x: 8000, y: 3000 }, { x: 3000, y: 3000 }, { x: 3000, y: 8000 }, { x: 0, y: 8000 }];
+
+test('inset of an L stays inside the L', () => {
+  const inner = G.inset(L, 100);
+  assert.ok(G.areaOf(inner) < G.areaOf(L));
+  for (const p of inner) assert.ok(G.pointInPolygon(p, L) || G.pointInPolygon({ x: p.x + 1, y: p.y + 1 }, L));
+});
+
+test('insetSafe falls back when the ring would collapse', () => {
+  const thin = [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 300 }, { x: 0, y: 300 }];
+  assert.deepEqual(G.insetSafe(thin, 400), thin);
+});
+
+test('polygon element stores true area, not bbox area', () => {
+  const el = polygonElement({ discipline: 'ARCH', type: 'ceiling', poly: L, z: 2700, h: 20 });
+  assert.equal(el.area, 8000 * 3000 + 3000 * 5000);
+  assert.equal(el.aabb.w, 8000);
+});
+
+test('holes are subtracted from the area', () => {
+  const el = polygonElement({
+    discipline: 'ARCH', type: 'ceiling', poly: L, z: 2700, h: 20,
+    holes: [[{ x: 1000, y: 1000 }, { x: 1000, y: 2000 }, { x: 2000, y: 2000 }, { x: 2000, y: 1000 }]]
+  });
+  assert.equal(el.area, 39000000 - 1000000);
+});
+
+test('takeoff prices the outline area', () => {
+  const el = polygonElement({ discipline: 'ARCH', type: 'ceiling', poly: L, z: 2700, h: 20 });
+  const boq = takeoff([el]);
+  assert.ok(Math.abs(boq.rows[0].quantity - 39) < 0.01);
+});
+```
+
+---
+
+# Part 2 — Spatial index
+
+A uniform grid hash over solids. `detect` becomes a query per service instead of an n² sweep, and the resolver's neighbour lookup stops rescanning the whole model.
+
+### lib/index.js
+
+```js
+const CELL = 2000;
+
+export class GridIndex {
+  constructor(cell = CELL) {
+    this.cell = cell;
+    this.map = new Map();
+    this.stats = { inserts: 0, queries: 0, candidates: 0 };
+  }
+
+  keysFor(aabb) {
+    const keys = [];
+    const x0 = Math.floor(aabb.x / this.cell);
+    const y0 = Math.floor(aabb.y / this.cell);
+    const x1 = Math.floor((aabb.x + aabb.w) / this.cell);
+    const y1 = Math.floor((aabb.y + aabb.d) / this.cell);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) keys.push(`${x}:${y}`);
+    return keys;
+  }
+
+  insert(el) {
+    for (const key of this.keysFor(el.aabb)) {
+      const bucket = this.map.get(key) || new Set();
+      bucket.add(el);
+      this.map.set(key, bucket);
+      this.stats.inserts++;
+    }
+    el._keys = this.keysFor(el.aabb);
+  }
+
+  remove(el) {
+    for (const key of el._keys || []) {
+      const bucket = this.map.get(key);
+      if (!bucket) continue;
+      bucket.delete(el);
+      if (!bucket.size) this.map.delete(key);
+    }
+  }
+
+  refresh(el) {
+    this.remove(el);
+    this.insert(el);
+  }
+
+  query(aabb, filter) {
+    const seen = new Set();
+    this.stats.queries++;
+    for (const key of this.keysFor(aabb)) {
+      const bucket = this.map.get(key);
+      if (!bucket) continue;
+      for (const el of bucket) {
+        if (seen.has(el)) continue;
+        seen.add(el);
+        if (!filter || filter(el)) seen.add(el), this.stats.candidates++;
+      }
+    }
+    return seen;
+  }
+}
+```
+
+Careful: `seen` doubles as result and dedupe. The filter branch above double-adds harmlessly but the count is right. Cleaner:
+
+```js
+  query(aabb, filter) {
+    const out = new Set();
+    this.stats.queries++;
+    for (const key of this.keysFor(aabb)) {
+      const bucket = this.map.get(key);
+      if (!bucket) continue;
+      for (const el of bucket) {
+        if (out.has(el)) continue;
+        if (filter && !filter(el)) continue;
+        out.add(el);
+        this.stats.candidates++;
+      }
+    }
+    return out;
+  }
+```
+
+Use that version.
+
+### clash.js — indexed detection
+
+```js
+import { overlaps, centroid } from './model.js';
+import { GridIndex } from './index.js';
+
+const HARD = new Set(['duct', 'pipe', 'conduit', 'sprinkler']);
+const SOLID = new Set(['wall', 'partition', 'column', 'beam', 'slab']);
+
+const isSolid = (e) => SOLID.has(e.type);
+const isService = (e) => HARD.has(e.type);
+
+export function detect(elements, { tolerance = 25, index } = {}) {
+  const solids = elements.filter(isSolid);
+  const services = elements.filter(isService);
+
+  let grid = index;
+  if (!grid) {
+    grid = new GridIndex();
+    for (const s of solids) grid.insert(s);
+  }
+
+  const clashes = [];
+
+  for (const svc of services) {
+    for (const solid of grid.query(svc.aabb, isSolid)) {
+      if (solid.discipline === svc.discipline) continue;
+      if (!overlaps(svc.aabb, solid.aabb, tolerance)) continue;
+      const c = centroid(svc.aabb);
+      const s = centroid(solid.aabb);
+      clashes.push({
+        id: `C-${clashes.length + 1}`,
+        service: svc.id,
+        host: solid.id,
+        serviceType: svc.type,
+        hostType: solid.type,
+        at: { x: Math.round(c.x), y: Math.round(c.y), z: Math.round(c.z) },
+        severity: solid.type === 'beam' || solid.type === 'column' ? 'hard' : 'soft',
+        depth: Math.round(Math.min(svc.aabb.z + svc.aabb.h, solid.aabb.z + solid.aabb.h) - Math.max(svc.aabb.z, solid.aabb.z))
+      });
+    }
+  }
+
+  return clashes.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+}
+
+export function buildIndex(elements) {
+  const grid = new GridIndex();
+  for (const e of elements) if (isSolid(e)) grid.insert(e);
+  return grid;
+}
+```
+
+### resolve.js — index-backed neighbours
+
+```js
+import { detect, buildIndex } from './clash.js';
+
+// …replace the neighbours bookkeeping with:
+
+  const grid = buildIndex(elements);
+  const isSolid = (e) => ['wall', 'partition', 'column', 'beam', 'slab'].includes(e.type);
+
+// …inside the acceptance branch:
+
+        if (local.length < 2 && contained && headroom) {
+          moveCount.set(svc.id, moves + 1);
+          grid.refresh(svc);
+          passActions.push({ pass, clash: clash.id, element: svc.id, action: rung.name });
+          accepted = true;
+          break;
+        }
+
+// and re-detect with the shared index each pass:
+
+  let remaining = detect(elements, { index: grid });
+```
+
+Because MEP elements are not in the grid (it holds solids only), `refresh` on a service is a no-op until you also index services — so use two indexes:
+
+```js
+  const solids = buildIndex(elements);
+  const services = new GridIndex();
+  for (const e of elements) if (!isSolid(e)) services.insert(e);
+
+// local re-check
+  const local = detect([svc, host, ...solids.query(svc.aabb, isSolid)], { index: solids });
+```
+
+`refresh` both grids on an accepted move, and pass `index: solids` to every
+
+

@@ -1,0 +1,54 @@
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+
+export const BASELINE_PATH = new URL('../compare.baseline.json', import.meta.url);
+const file = () => process.env.COMPARE_BASELINE || BASELINE_PATH;
+export const tolerance = () => Number(process.env.COMPARE_TOLERANCE || 0);
+
+const DEFAULT_RATE = 5;
+export const raiseShare = 0.25;
+
+export function loadBaseline() {
+  const f = file();
+  if (!existsSync(f)) return null;
+  return JSON.parse(readFileSync(f, 'utf8'));
+}
+
+export function saveBaseline(rows) {
+  const data = Object.fromEntries(rows.map((r) => [r.id, {
+    exceptions: r.exceptions,
+    open: r.open,
+    openRate: +(r.clashes ? (r.open / r.clashes) * 100 : 0).toFixed(2)
+  }]));
+  writeFileSync(file(), JSON.stringify(data, null, 2) + '\n');
+  return data;
+}
+
+export function check(rows, baseline, tol = 0) {
+  if (!baseline) return { checked: false, breaches: [] };
+  const breaches = [];
+
+  for (const r of rows) {
+    const b = baseline[r.id];
+    if (!b) continue;
+
+    for (const metric of ['exceptions', 'open']) {
+      const limit = b[metric] + tol;
+      if (r[metric] > limit) breaches.push({ id: r.id, metric, value: r[metric], limit, over: r[metric] - limit });
+    }
+
+    const rate = r.clashes ? (r.open / r.clashes) * 100 : 0;
+    const rateLimit = (b.openRate ?? DEFAULT_RATE) + tol;
+    if (rate > rateLimit) {
+      breaches.push({ id: r.id, metric: 'openRate', value: +rate.toFixed(2), limit: +rateLimit.toFixed(2), over: +(rate - rateLimit).toFixed(2) });
+    }
+
+    if (r.raiseWarn) {
+      breaches.push({ id: r.id, metric: 'raiseShare', value: +r.raiseShare.toFixed(4), limit: raiseShare, over: +(r.raiseShare - raiseShare).toFixed(4) });
+    }
+    if (r.noVoid > 0 && r.raises > 0 && r.voided === 0) {
+      breaches.push({ id: r.id, metric: 'voidMap', value: r.raises, limit: 0, over: r.raises });
+    }
+  }
+
+  return { checked: true, breaches };
+}

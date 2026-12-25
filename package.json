@@ -1,0 +1,17 @@
+{
+  "name": "aec-forge",
+  "private": true,
+  "version": "0.6.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/",
+    "compare": "node scripts/compare.js",
+    "compare:update": "node scripts/compare.js --update",
+    "compare:history": "node scripts/compare.js --history",
+    "compare:seed": "node scripts/seed-history.js"
+  },
+  "dependencies": { "express": "^4.19.2" }
+}
