@@ -227,29 +227,49 @@
       <h3>2.1 Plate to rooms</h3>
       <p>Derive the floor plate, the grid and the bounding box from the rooms, never by hand.</p>
       <div class="player" data-audio="2-1-plate-to-rooms" data-src="/audio/2-1-plate-to-rooms.wav"></div>
-      <p class="try"><b>Try it:</b> Run the demo plate and inspect the 3D view — floors, perimeter walls, party walls.</p>
-      <p class="watch"><b>Watch for:</b> A doubled party wall means the dedupe key picked up the room id; it must be sorted coordinates only.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — turn the 2D plate into discrete rooms with programs and a derived bounding box, and read the first massing the moment the agents run.</p>
+        <p><b>Explanation</b> — intake has already normalised the plan into rooms; massing derives the floor plate, the perimeter and the party walls from those rooms. The perimeter test comes from the bounding box, never from room order, and one wall is emitted per room edge keyed by sorted coordinates, so a shared edge appears once instead of twice. Walls are 150 thick and lift to the ceiling height for the level, and each room keeps the program intake gave it.</p>
+        <p class="try"><b>Try it:</b> Run the demo plate and inspect the 3D view — floors, perimeter walls, party walls.</p>
+        <p class="watch"><b>Watch for:</b> A doubled party wall means the dedupe key picked up the room id; it must be sorted coordinates only.</p>
+        <p><b>Checkpoint</b> — the demo view shows one wall per shared edge (no doubled party walls) and the room count matches what intake returned.</p>
+      </div>
     </article>
     <article class="lesson" id="2-2-grid-and-columns" data-lesson="2-2-grid-and-columns">
       <h3>2.2 Grid and columns</h3>
       <p>Place columns on the grid and index the model so a clash search stays fast.</p>
       <div class="player" data-audio="2-2-grid-and-columns" data-src="/audio/2-2-grid-and-columns.wav"></div>
-      <p class="try"><b>Try it:</b> Read <code>grid.stats</code> on the <code>clash:found</code> event — candidates stay bounded on the mall plate.</p>
-      <p class="watch"><b>Watch for:</b> Watch for columns landing in doorways and storefronts outside a retail program.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — place columns on a structural grid and index the solids spatially so a clash search stays bounded even on the largest plate.</p>
+        <p><b>Explanation</b> — the grid defaults to 6000 centres (a fixture may declare its own — the mall uses 8000), columns are 450 square and rise the level height, and every solid is bucketed into a spatial index so detection only tests nearby candidates. That candidate count is what <code>clash:found</code> reports, and it stays small because the index prunes by bounding box before any real test runs.</p>
+        <p class="try"><b>Try it:</b> Read <code>grid.stats</code> on the <code>clash:found</code> event — candidates stay bounded on the mall plate.</p>
+        <p class="watch"><b>Watch for:</b> Watch for columns landing in doorways and storefronts outside a retail program.</p>
+        <p><b>Checkpoint</b> — <code>clash:found</code> reports a bounded candidate count, and S-201 shows no column sitting inside a doorway.</p>
+      </div>
     </article>
     <article class="lesson" id="2-3-massing-extrusion" data-lesson="2-3-massing-extrusion">
       <h3>2.3 Massing extrusion</h3>
       <p>Extrude walls, columns and beams into an editable model, beams 600 deep under the slab.</p>
       <div class="player" data-audio="2-3-massing-extrusion" data-src="/audio/2-3-massing-extrusion.wav"></div>
-      <p class="try"><b>Try it:</b> Compare beam positions on S-201 against the ceiling void on A-102.</p>
-      <p class="watch"><b>Watch for:</b> A beam drawn at slab level silently removes every duct clash beneath it — beams sit 600 deep under the slab.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — extrude the 2D massing into an editable 3D model — walls, columns and beams — and know the heights that make it a real section.</p>
+        <p><b>Explanation</b> — walls lift storey by storey (level height 3600, wall thickness 150), columns are 450 square up the level, and beams are drawn 600 deep under the slab so a ceiling void is left above them. That void is where services are meant to route, so the beam depth is not cosmetic: set it wrong and you either hide clashes or invent them. Every element stays editable because each carries its own id, level and discipline.</p>
+        <p class="try"><b>Try it:</b> Compare beam positions on S-201 against the ceiling void on A-102.</p>
+        <p class="watch"><b>Watch for:</b> A beam drawn at slab level silently removes every duct clash beneath it — beams sit 600 deep under the slab.</p>
+        <p><b>Checkpoint</b> — S-201 shows framing beams below the slab line and A-102 shows the void they leave above them.</p>
+      </div>
     </article>
     <article class="lesson" id="2-4-determinism-and-seeds" data-lesson="2-4-determinism-and-seeds">
       <h3>2.4 Determinism and seeds</h3>
       <p>Coordinate six agents on one model through the ladder resolver, deterministically.</p>
       <div class="player" data-audio="2-4-determinism-and-seeds" data-src="/audio/2-4-determinism-and-seeds.wav"></div>
-      <p class="try"><b>Try it:</b> Run the same fixture twice and diff the two <code>done</code> payloads — the seed must match.</p>
-      <p class="watch"><b>Watch for:</b> <code>ms</code> and the run id differ by design; compare everything else.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — understand why the same plan always produces the same model, and use that to compare runs instead of eyeballing them.</p>
+        <p><b>Explanation</b> — each run is seeded from the plan, so room order, agent output and the resolver's choices are reproducible; only <code>ms</code> and the run id differ between two runs of the same plate. That is what makes <code>npm run compare</code> meaningful — a diff of two <code>done</code> payloads is a real signal, not noise. The resolver is bounded (at most six passes, with a per-element move budget), so a run always terminates.</p>
+        <p class="try"><b>Try it:</b> Run the same fixture twice and diff the two <code>done</code> payloads — the seed must match.</p>
+        <p class="watch"><b>Watch for:</b> <code>ms</code> and the run id differ by design; compare everything else.</p>
+        <p><b>Checkpoint</b> — two runs of one fixture agree on every <code>done</code> field except <code>ms</code> and the run id.</p>
+      </div>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -274,29 +294,49 @@
       <h3>3.1 Sheet set and title blocks</h3>
       <p>Ten titled sheets, each a pure function of the model, so a sheet cannot drift from the geometry it draws.</p>
       <div class="player" data-audio="3-1-sheet-set-and-title-blocks" data-src="/audio/3-1-sheet-set-and-title-blocks.wav"></div>
-      <p class="try"><b>Try it:</b> Download <code>/sheets.pdf</code> and count the pages — ten sheets, one per number.</p>
-      <p class="watch"><b>Watch for:</b> Every sheet is a pure function of the model; a sheet disagreeing with the geometry is a bug, not a style choice.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — know the ten sheets, what each one draws, and why a sheet is a pure function of the model rather than a drawing someone keeps in step by hand.</p>
+        <p><b>Explanation</b> — a run emits ten titled sheets: C-001 coordination, A-101 general arrangement, A-102 reflected ceiling, S-201 framing, M-301 services, D-501 doors, W-701 windows, F-601 finishes, E-801 equipment and Q-401 the bill. Each is generated from the model on demand and carries a title block with its number, level and revision, so a sheet can never drift from the geometry it draws. They come out as one PDF as well as individually.</p>
+        <p class="try"><b>Try it:</b> Download <code>/sheets.pdf</code> and count the pages — ten sheets, one per number.</p>
+        <p class="watch"><b>Watch for:</b> Every sheet is a pure function of the model; a sheet disagreeing with the geometry is a bug, not a style choice.</p>
+        <p><b>Checkpoint</b> — <code>/sheets.pdf</code> has ten pages and each title block names the right sheet number and level.</p>
+      </div>
     </article>
     <article class="lesson" id="3-2-dimensions-and-tags" data-lesson="3-2-dimensions-and-tags">
       <h3>3.2 Dimensions and tags</h3>
       <p>Chain dimensions measured in model space and drawn on the sheet, skipping segments under 700 mm.</p>
       <div class="player" data-audio="3-2-dimensions-and-tags" data-src="/audio/3-2-dimensions-and-tags.wav"></div>
-      <p class="try"><b>Try it:</b> Open A-101 and check the dimension chain closes; segments under 700 mm are skipped.</p>
-      <p class="watch"><b>Watch for:</b> Text never scales with the drawing — the "do not scale" note is literal.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — read a dimension chain that is measured in model space but drawn on the sheet, and know why short segments are dropped.</p>
+        <p><b>Explanation</b> — dimensions are projected from model coordinates into sheet space: each station is ticked and the model gap printed in millimetres, so the numbers are the real ones even though the drawing is scaled. A segment under 700 mm is skipped so the text does not collide, and the overall chain still has to close. Room and door tags ride in the same pass as the chain, so a tag is never orphaned from its dimension.</p>
+        <p class="try"><b>Try it:</b> Open A-101 and check the dimension chain closes; segments under 700 mm are skipped.</p>
+        <p class="watch"><b>Watch for:</b> Text never scales with the drawing — the "do not scale" note is literal.</p>
+        <p><b>Checkpoint</b> — A-101's chain closes, no segment under 700 mm is dimensioned, and every room carries a tag.</p>
+      </div>
     </article>
     <article class="lesson" id="3-3-door-schedules-and-swings" data-lesson="3-3-door-schedules-and-swings">
       <h3>3.3 Door schedules and swings</h3>
       <p>Tag doors once on the plan and read the same tags in the schedule, in one pass.</p>
       <div class="player" data-audio="3-3-door-schedules-and-swings" data-src="/audio/3-3-door-schedules-and-swings.wav"></div>
-      <p class="try"><b>Try it:</b> Compare door tag counts on A-101 against D-501 — they must match exactly.</p>
-      <p class="watch"><b>Watch for:</b> A door takes the stricter rating of the two rooms it separates.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — tag a door once on the plan and read the identical tags in the schedule, and know how a door's leaf width and rating are decided.</p>
+        <p><b>Explanation</b> — doors are numbered once, in model order, on A-101, and D-501 reads the same tags in the same pass; tag in the schedule instead and the two numbering runs drift apart. Leaf width follows the program (900 office, 1200 retail, 1000 plant), and a door takes the stricter fire rating of the two rooms it separates, so a door between an office and a circulation route carries the corridor's requirement. The swing is drawn opening into the smaller room.</p>
+        <p class="try"><b>Try it:</b> Compare door tag counts on A-101 against D-501 — they must match exactly.</p>
+        <p class="watch"><b>Watch for:</b> A door takes the stricter rating of the two rooms it separates.</p>
+        <p><b>Checkpoint</b> — A-101 and D-501 carry exactly the same door tags and each schedule row shows its leaf width and rating.</p>
+      </div>
     </article>
     <article class="lesson" id="3-4-furniture-from-program" data-lesson="3-4-furniture-from-program">
       <h3>3.4 Furniture from program</h3>
       <p>Furniture, partitions and door swing placed from room program, with a 900 mm clear strip.</p>
       <div class="player" data-audio="3-4-furniture-from-program" data-src="/audio/3-4-furniture-from-program.wav"></div>
-      <p class="try"><b>Try it:</b> Run <code>npm test -- test/interiors.test.js</code> — a circulation room must receive no kit.</p>
-      <p class="watch"><b>Watch for:</b> Furniture keeps a 900 mm strip clear and never sits inside a door swing.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — see interiors placed from room program rather than drawn by hand, with a circulation strip always kept clear.</p>
+        <p><b>Explanation</b> — each program has a kit: desk and chair runs for office, gondola rows for retail, counter and sink for wet, rack rows for plant, shelving for storage. Kits lay out against the long edge of the room polygon with a 900 mm circulation strip kept clear, and partitions go between rooms whose programs differ. A circulation room receives no kit at all, because it exists to be walked through.</p>
+        <p class="try"><b>Try it:</b> Run <code>npm test -- test/interiors.test.js</code> — a circulation room must receive no kit.</p>
+        <p class="watch"><b>Watch for:</b> Furniture keeps a 900 mm strip clear and never sits inside a door swing.</p>
+        <p><b>Checkpoint</b> — <code>test/interiors.test.js</code> is green: no kit in circulation and no furniture inside a swing.</p>
+      </div>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -321,15 +361,25 @@
       <h3>4.1 Measuring and pricing</h3>
       <p>Take off from the resolved model and price the bill once, by multiplier, contingency at ten percent.</p>
       <div class="player" data-audio="4-1-measuring-and-pricing" data-src="/audio/4-1-measuring-and-pricing.wav"></div>
-      <p class="try"><b>Try it:</b> Download <code>/boq.csv</code> and reconcile its total line to <code>done.boqTotal</code>.</p>
-      <p class="watch"><b>Watch for:</b> Take off from the resolved model — a pre-resolution bill charges for ducts that are about to move.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — take off quantities from the resolved model and price them once, by rate multiplier, with contingency kept as its own visible line.</p>
+        <p><b>Explanation</b> — quantities are measured from the resolved model, never the pre-clash one: rerouted ducts have different lengths and lowered beams different volumes, so a bill priced before resolution charges for work that is about to move. Every row carries a code, a description, a quantity and a rate, and no row is a lump sum. Rates are applied once and contingency is ten percent of subtotal, on its own line so you can see it.</p>
+        <p class="try"><b>Try it:</b> Download <code>/boq.csv</code> and reconcile its total line to <code>done.boqTotal</code>.</p>
+        <p class="watch"><b>Watch for:</b> Take off from the resolved model — a pre-resolution bill charges for ducts that are about to move.</p>
+        <p><b>Checkpoint</b> — <code>/boq.csv</code> totals equal <code>done.boqTotal</code> and contingency is exactly ten percent of subtotal.</p>
+      </div>
     </article>
     <article class="lesson" id="4-2-revisions-and-issue-sets" data-lesson="4-2-revisions-and-issue-sets">
       <h3>4.2 Revisions and issue sets</h3>
       <p>Automate the whole run end to end over the streamed pipeline and read the issue set it produces.</p>
       <div class="player" data-audio="4-2-revisions-and-issue-sets" data-src="/audio/4-2-revisions-and-issue-sets.wav"></div>
-      <p class="try"><b>Try it:</b> Re-run a fixture and check the revision letter on the reissued sheets.</p>
-      <p class="watch"><b>Watch for:</b> A reissued sheet keeps its superseded copy and prints a revision cloud.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — run the whole pipeline end to end over the stream and read the issue set it produces.</p>
+        <p><b>Explanation</b> — an automated pass takes a fixture from plan to sheets and bill in one run, streaming stage events you can follow live. Reissue a plate and the sheets that changed carry a revision letter and a revision cloud while the superseded copy is retained, so an issue set always shows what moved. The <code>done</code> payload is the receipt: elements, clashes, resolved, open, reverted, passes, <code>boqTotal</code> and the sheet list.</p>
+        <p class="try"><b>Try it:</b> Re-run a fixture and check the revision letter on the reissued sheets.</p>
+        <p class="watch"><b>Watch for:</b> A reissued sheet keeps its superseded copy and prints a revision cloud.</p>
+        <p><b>Checkpoint</b> — a re-run bumps the revision on the sheets that changed and leaves the rest at their previous revision.</p>
+      </div>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -353,15 +403,25 @@
       <h3>5.1 Camera path from circulation</h3>
       <p>The camera walks the circulation, not a spline you drew.</p>
       <div class="player" data-audio="5-1-camera-path-from-circulation" data-src="/audio/5-1-camera-path-from-circulation.wav"></div>
-      <p class="try"><b>Try it:</b> <code>POST /walkthrough</code> with the demo plan, then press play in the viewer.</p>
-      <p class="watch"><b>Watch for:</b> Waypoints come from circulation and atrium centroids only — retail centroids pull the camera through shopfronts.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — build a walkthrough path from circulation rather than a hand-drawn spline, and know which centroids are allowed.</p>
+        <p><b>Explanation</b> — waypoints are the centroids of circulation and atrium rooms only; retail centroids pull the camera through shopfronts, which looks wrong in a review. They are ordered nearest-neighbour from the west entry so the path does not double back, then smoothed with two Chaikin passes and a Catmull-Rom through the result. Two passes is the point where corners soften without the path cutting the corner of a wall.</p>
+        <p class="try"><b>Try it:</b> <code>POST /walkthrough</code> with the demo plan, then press play in the viewer.</p>
+        <p class="watch"><b>Watch for:</b> Waypoints come from circulation and atrium centroids only — retail centroids pull the camera through shopfronts.</p>
+        <p><b>Checkpoint</b> — <code>POST /walkthrough</code> returns a path whose waypoints are circulation/atrium centroids in a nearest-neighbour order from the west entry.</p>
+      </div>
     </article>
     <article class="lesson" id="5-2-eye-height-and-dwell" data-lesson="5-2-eye-height-and-dwell">
       <h3>5.2 Eye height and dwell</h3>
       <p>Eye height 1650, look-ahead 2500, a dwell at every room, speed 1.2 metres a second.</p>
       <div class="player" data-audio="5-2-eye-height-and-dwell" data-src="/audio/5-2-eye-height-and-dwell.wav"></div>
-      <p class="try"><b>Try it:</b> Read the walk manifest — dwells count interior waypoints, eye is 1650 or 1780 by program.</p>
-      <p class="watch"><b>Watch for:</b> The tour orders waypoints nearest-neighbour from the west entry; ordering by room id doubles back.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — read the walk manifest and understand the camera's eye height, look-ahead, dwells and speed.</p>
+        <p><b>Explanation</b> — eye height is 1650 (1780 where the program is atrium), look-ahead is 2500, and the look target sits 80 mm below the path so the tilt lands on the shopfronts rather than the ceiling grid. Speed is 1.2 metres a second, clamped between 20 and 120 seconds, with cubic ease in and out so the fly-through does not end mid-stride. The manifest counts dwells as the interior waypoints — entry and exit are not dwells.</p>
+        <p class="try"><b>Try it:</b> Read the walk manifest — dwells count interior waypoints, eye is 1650 or 1780 by program.</p>
+        <p class="watch"><b>Watch for:</b> The tour orders waypoints nearest-neighbour from the west entry; ordering by room id doubles back.</p>
+        <p><b>Checkpoint</b> — the manifest reports the right dwell count, eye height by program, and a duration inside the 20–120 second clamp.</p>
+      </div>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -386,22 +446,37 @@
       <h3>6.1 Program to zoning</h3>
       <p>Program decides zoning: kits against the long edge, circulation rooms left clear.</p>
       <div class="player" data-audio="6-1-program-to-zoning" data-src="/audio/6-1-program-to-zoning.wav"></div>
-      <p class="try"><b>Try it:</b> Change one room's <code>program</code> in the plan JSON, re-run, and watch its kit change.</p>
-      <p class="watch"><b>Watch for:</b> A circulation room gets no furniture at all — program decides everything downstream.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — change a room's program and watch the zoning, kit and partition follow, with circulation left clear.</p>
+        <p><b>Explanation</b> — program is the single input that decides everything downstream: the kit that furnishes the room, whether a partition is inserted on a shared edge, and the door leaf width. Kits lay out against the long edge of the polygon with a 900 mm circulation strip kept clear, and a circulation room is never furnished. Because the program comes from intake, fixing it in the plan is the only reliable way to fix the room.</p>
+        <p class="try"><b>Try it:</b> Change one room's <code>program</code> in the plan JSON, re-run, and watch its kit change.</p>
+        <p class="watch"><b>Watch for:</b> A circulation room gets no furniture at all — program decides everything downstream.</p>
+        <p><b>Checkpoint</b> — changing one room's program changes its kit on the next run and leaves the neighbours' geometry alone.</p>
+      </div>
     </article>
     <article class="lesson" id="6-2-swing-clearance-rules" data-lesson="6-2-swing-clearance-rules">
       <h3>6.2 Swing clearance rules</h3>
       <p>A door rates off both rooms and takes the stricter side.</p>
       <div class="player" data-audio="6-2-swing-clearance-rules" data-src="/audio/6-2-swing-clearance-rules.wav"></div>
-      <p class="try"><b>Try it:</b> Run the door-swing assertions in <code>test/interiors.test.js</code>.</p>
-      <p class="watch"><b>Watch for:</b> Fire rating derives on D-501 from the stricter side of the partition, not here.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — place door swing from the smaller room and keep the swept quadrant clear of furniture.</p>
+        <p><b>Explanation</b> — a door opens into the smaller room, and its swept quadrant is registered as a clearance so furniture never lands inside a swing. Leaf width follows the program (900 office, 1200 retail, 1000 plant); the fire rating is derived later on D-501 from the stricter side of the partition, not here. Doors are emitted after partitions settle, so the resolver never moves a partition out from under its own door.</p>
+        <p class="try"><b>Try it:</b> Run the door-swing assertions in <code>test/interiors.test.js</code>.</p>
+        <p class="watch"><b>Watch for:</b> Fire rating derives on D-501 from the stricter side of the partition, not here.</p>
+        <p><b>Checkpoint</b> — <code>test/interiors.test.js</code> proves no furniture sits inside a door swing on any fixture.</p>
+      </div>
     </article>
     <article class="lesson" id="6-3-redlines-to-model" data-lesson="6-3-redlines-to-model">
       <h3>6.3 Redlines to model</h3>
       <p>Redlines become partitions the resolver treats as solids.</p>
       <div class="player" data-audio="6-3-redlines-to-model" data-src="/audio/6-3-redlines-to-model.wav"></div>
-      <p class="try"><b>Try it:</b> Find the partitions the run emitted and confirm the resolver treats them as solids.</p>
-      <p class="watch"><b>Watch for:</b> Emit doors after partitions settle — or the resolver moves a partition out from under its own door.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — turn redline partitions into model solids the resolver can see, and know the ordering that keeps them honest.</p>
+        <p><b>Explanation</b> — a partition is a solid to the resolver, so it takes part in clash checks like a wall, which means a service routed through a new partition is found and moved. Partitions are inserted between rooms whose programs differ and omitted where either side is circulation. The order matters: partitions are drawn before doors, and services are resolved against the settled set, so nothing shifts a partition out from under its own door.</p>
+        <p class="try"><b>Try it:</b> Find the partitions the run emitted and confirm the resolver treats them as solids.</p>
+        <p class="watch"><b>Watch for:</b> Emit doors after partitions settle — or the resolver moves a partition out from under its own door.</p>
+        <p><b>Checkpoint</b> — every emitted partition appears in the resolved solid set and no service passes through one.</p>
+      </div>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>

@@ -2,7 +2,19 @@ import { makeStore, resumeDecision, keyAction, chapterAt } from './audio-progres
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function mountPlayer(host, { slug, src, transcript, seconds, chapters = [], sha, store = makeStore(localStorage) }) {
+export function mountPlayer(host, { slug, src, transcript, seconds = 0, chapters = [], sha, store = makeStore(localStorage) }) {
+  // No rendered track — a fresh clone ignores audio/, or a lesson has no script
+  // yet. Show the transcript and say so, rather than a Play button that plays
+  // nothing behind a silent 0:00 / 0:00.
+  if (!seconds) {
+    host.innerHTML = `
+      <div class="ap ap-none" role="group" aria-label="Lesson audio">
+        <p class="ap-none-msg">Audio for this lesson is not rendered in this checkout. Read the transcript below — it is the same script the narration reads.</p>
+        <details class="ap-transcript" open><summary>Transcript</summary><p>${transcript}</p></details>
+      </div>`;
+    return null;
+  }
+
   const saved = store.read(slug, sha);
   const decision = resumeDecision(saved, seconds);
 

@@ -3,3 +3,7 @@ runs/
 CODE JUNCTION/
 data/
 !data/.gitkeep
+
+# The release-asset bundle built by `npm run audio:hq` is uploaded, not committed.
+audio-hq.zip
+.audio-hq/

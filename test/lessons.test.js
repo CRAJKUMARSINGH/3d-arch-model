@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { splitSections } from '../server/lib/audio.js';
 
 const syllabus = readFileSync('public/syllabus.html', 'utf8');
@@ -36,6 +36,19 @@ test('every lesson carries a player and a transcript', () => {
     assert.ok(learn.includes(`/audio/${slug}.wav`), `${slug} has no audio src`);
   }
 });
+
+// The μ-law set ships committed (P-23), so a fresh clone has tracks. The skip is
+// only for a checkout where audio/ was pruned: when it is present, every lesson a
+// page plays must actually resolve to a rendered, hashed WAV in the manifest.
+test('every data-src a lesson points at has a rendered track',
+  { skip: existsSync('audio/manifest.json') ? false : 'audio not rendered in this checkout' }, () => {
+    const manifest = JSON.parse(readFileSync('audio/manifest.json', 'utf8'));
+    const rendered = new Set(manifest.lessons.map((l) => l.slug));
+    for (const [, slug] of learn.matchAll(/data-src="\/audio\/([a-z0-9-]+)\.wav"/g)) {
+      assert.ok(rendered.has(slug), `${slug} is played by a lesson but not in the rendered manifest`);
+      assert.ok(existsSync(`audio/${slug}.wav`), `${slug}.wav is linked but not on disk`);
+    }
+  });
 
 test('gating still holds: module 1 is preview, 2 to 6 are locked', () => {
   const mods = [...learn.matchAll(/<div class="mod" data-mod="(\d{2})" data-access="(preview|locked)">/g)];

@@ -8,6 +8,9 @@ const masterclass = read('public/masterclass.html');
 const syllabus = read('public/syllabus.html');
 const lessons = read('public/learn.html');
 const certificate = read('public/certificate.html');
+const indexPage = read('public/index.html');
+const compare = read('public/compare.html');
+const history = read('public/history.html');
 const examplesIndex = read('public/examples/index.html');
 const examplePages = ['1-massing', '2-documentation', '3-interiors', '4-walkthrough', '5-boq']
   .map((n) => read(`public/examples/${n}.html`));
@@ -206,8 +209,8 @@ test('every internal link in the site pages resolves to a known route', () => {
     '/skills/05-walkthrough-camera', '/skills/06-interior-automation',
     '/styles.css', '/examples/examples.css',
     '/examples/1-massing.html', '/examples/2-documentation.html', '/examples/3-interiors.html',
-    '/examples/4-walkthrough.html', '/examples/5-boq.html', '/compare-page', '/history']);
-  for (const page of [masterclass, syllabus, certificate, examplesIndex, ...examplePages]) {
+    '/examples/4-walkthrough.html', '/examples/5-boq.html', '/compare-page', '/history', '/walkthroughs']);
+  for (const page of [indexPage, lessons, masterclass, syllabus, certificate, compare, history, examplesIndex, ...examplePages]) {
     for (const [, href] of page.matchAll(/href="(\/[^"]*)"/g)) {
       const route = href.split(/[?#]/)[0];
       // A script may build its href from a template; only static routes resolve.
@@ -215,6 +218,35 @@ test('every internal link in the site pages resolves to a known route', () => {
       assert.ok(known.has(route), `unresolved internal link: ${href}`);
     }
   }
+});
+
+test('the certificate print button survives the preview swap', () => {
+  // The preview replaces <main>'s children, so a print control inside <main>
+  // would be destroyed and the reveal would throw — the bug the toolbar fixes.
+  const openMain = certificate.indexOf('\n<main>');
+  const button = certificate.indexOf('id="print"');
+  assert.ok(openMain > 0 && button > 0 && button < openMain, 'the print button must be declared outside <main>, which the preview replaces');
+  assert.ok(certificate.includes('id="toolbar"'), 'the print control must sit in a toolbar that outlives <main>');
+  assert.ok(certificate.includes("$('toolbar').hidden = false"), 'the preview must reveal the toolbar, not the button it replaced');
+});
+
+test('a stored unlock is revalidated at load, not trusted on its own', () => {
+  assert.ok(lessons.includes('fetch(`/enrol/${unlockedRef}`)'), 'the page must re-check the stored reference against the server at load');
+  assert.ok(lessons.includes('localStorage.removeItem(UKEY)'), 'a reference the server no longer knows must be dropped');
+  assert.ok(lessons.includes("unlockedRef = ''"), 'a failed revalidation must fall back to locked');
+});
+
+test('a blocked three.js CDN cannot take the whole app page down', () => {
+  const client = read('public/app.js');
+  assert.ok(!/from '\.\/viewer\.js'/.test(client), 'the 3D viewer must not be a static import that can break the module graph');
+  assert.ok(client.includes("await import('./viewer.js')"), 'the viewer must be loaded through a guarded dynamic import');
+  assert.ok(/catch\s*\{[\s\S]*viewer unavailable/.test(client), 'a failed viewer import must degrade to a message on the stage');
+});
+
+test('lesson audio degrades to a notice when no track is rendered', () => {
+  const player = read('public/audio-player.js');
+  assert.ok(player.includes('if (!seconds)'), 'the player must detect a missing or zero-length track');
+  assert.ok(player.includes('ap-none-msg'), 'a trackless lesson must say so, not mount a dead Play button');
 });
 
 test('the app page carries the coordination strip, the run timer and the sheet readout', () => {

@@ -1,4 +1,3 @@
-import { mount } from './viewer.js';
 import { mountCaptions } from './audio-player.js';
 
 const AGENTS = [
@@ -11,8 +10,27 @@ const AGENTS = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const viewer = mount($('viewer'));
 const KEY = 'aecforge:fixture';
+
+// The viewer is the only part of the page that needs the network: three.js is
+// pulled from a CDN through the import map. Load it lazily, so that if it fails —
+// offline, or a blocked CDN — every other part of the page (agent list, fixture
+// picker, run button, sheets, bill) still builds, and the stage says what is
+// missing instead of the whole module graph dying on one import.
+const NO_VIEWER = {
+  clearModel() {}, addElements() {}, setModel() {},
+  playPath() { return false; }, setLayers() {}, setClashes() {}
+};
+
+let viewer = NO_VIEWER;
+try {
+  const { mount } = await import('./viewer.js');
+  viewer = mount($('viewer'));
+} catch {
+  const stage = $('viewer');
+  if (stage) stage.innerHTML = '<p class="stage-off">3D viewer unavailable — the three.js CDN could not be reached. The pipeline, clashes, sheets, bill and history still run.</p>';
+}
+
 
 // B-23: a visitor who has asked the OS for less motion is not flown through the
 // model, and gets no narration over a flight that is not happening.

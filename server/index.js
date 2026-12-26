@@ -7,6 +7,7 @@ import { buildPath } from './lib/walkthrough.js';
 import { get as getFixture, list as listFixtures } from './lib/fixtures/index.js';
 import { WORKFLOWS } from './lib/workflows.js';
 import { createStore as createEnrolStore } from './lib/enrol.js';
+import { createProgressStore } from './lib/progress.js';
 import { render as renderCertificate } from './lib/certificate.js';
 import { compareAll } from '../scripts/compare.js';
 import { loadBaseline, saveBaseline, check, tolerance, assertBaselineWritable } from '../scripts/thresholds.js';
@@ -28,6 +29,10 @@ const app = express();
 // The offer says "last 3 seats left" — the counter and the certificate read
 // from this store until ops raises the cap.
 const enrol = createEnrolStore({ seats: 3, file: join(here, '..', 'data', 'enrolments.json') });
+
+// What a learner finished and where the audio stopped, keyed by the enrolment
+// reference, so a reload or a restart resumes their place.
+const progress = createProgressStore({ file: join(here, '..', 'data', 'progress.json') });
 
 // Runs are journaled per session, so a reconnect resumes the run it already
 // started instead of re-running it (and re-saving it) from the top.
@@ -195,6 +200,19 @@ app.get('/enrol/:ref', (req, res) => {
   const record = enrol.get(req.params.ref);
   if (!record) return res.status(404).json({ error: 'unknown enrolment' });
   res.json({ record });
+});
+
+// Learner progress keyed by the enrolment reference: modules finished and the
+// audio position per lesson. An unknown reference reads as the empty record.
+app.get('/progress/:ref', (req, res) => res.json(progress.get(req.params.ref)));
+
+app.post('/progress/:ref/complete', (req, res) => {
+  res.json(progress.complete(req.params.ref, req.body?.lessonId));
+});
+
+app.post('/progress/:ref/audio', (req, res) => {
+  progress.setAudioPos(req.params.ref, req.body?.lessonId, req.body?.seconds);
+  res.json({ ok: true });
 });
 
 app.get('/certificate/:ref', (req, res) => {

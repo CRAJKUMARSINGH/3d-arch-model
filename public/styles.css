@@ -22,6 +22,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .agent .scope { display: block; color: #6b7484; font-size: 11px; }
 .count { font-variant-numeric: tabular-nums; color: #60a5fa; }
 .stage { height: 520px; border: 1px solid #1b212b; border-radius: 12px; overflow: hidden; }
+.stage-off { display: flex; height: 100%; align-items: center; justify-content: center; margin: 0; padding: 0 28px; text-align: center; color: #8b93a3; font-size: 14px; }
 .strip { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .1em; color: #f87171; border: 1px solid #3a2328; border-radius: 99px; padding: 3px 10px; }
 .live i { width: 7px; height: 7px; border-radius: 99px; background: #f87171; }

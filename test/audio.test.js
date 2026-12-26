@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,9 +12,13 @@ import {
 import { encodeSample, decodeSample, encode as mulawEncode, decode as mulawDecode } from '../server/lib/mulaw.js';
 import { synthesise, estimateSeconds } from '../server/lib/speech.js';
 import { buildPath } from '../server/lib/walkthrough.js';
-import { get as getFixture } from '../server/lib/fixtures/index.js';
+import { get as getFixture, list as listFixtures } from '../server/lib/fixtures/index.js';
+import { unzip } from '../server/lib/zip.js';
 
 const renderScriptPath = fileURLToPath(new URL('../scripts/render-audio.js', import.meta.url));
+const audioCheckPath = fileURLToPath(new URL('../scripts/audio-check.js', import.meta.url));
+const packagerPath = fileURLToPath(new URL('../scripts/package-audio-hq.js', import.meta.url));
+const shippedManifest = fileURLToPath(new URL('../audio/manifest.json', import.meta.url));
 
 const md = readFileSync('skills/narration/lessons.md', 'utf8');
 const sections = splitSections(md);
@@ -138,4 +142,58 @@ test('a backwards or overlong cue is refused', () => {
   assert.throws(() => assertCues([{ at: 5, text: 'a' }, { at: 2, text: 'b' }], 30), /backwards/);
   assert.throws(() => assertCues([{ at: 40, text: 'a' }], 30), /past/);
   assert.throws(() => assertCues([{ at: 1, text: '' }], 30), /no line/);
+});
+
+// --- P-23: the committed audio set ships, so a fresh clone is playable offline ---
+
+test('the committed audio set is the offline μ-law render, one track per lesson and fixture',
+  { skip: existsSync(shippedManifest) ? false : 'audio/ is not committed in this checkout' }, () => {
+    const manifest = JSON.parse(readFileSync(shippedManifest, 'utf8'));
+    assert.equal(manifest.rendered, 'offline', 'the committed set must be an offline render');
+    assert.equal(manifest.codec, 'mulaw', 'the committed set must be μ-law, not a --pcm/--tts render');
+    assert.equal(manifest.lessons.length, 19);
+    for (const entry of manifest.lessons) {
+      const wav = join('audio', `${entry.slug}.wav`);
+      assert.ok(existsSync(wav), `missing ${wav}`);
+      assert.equal(sha256(readFileSync(wav)), entry.sha256, `${entry.slug} drifted from the committed manifest`);
+    }
+    for (const { id } of listFixtures()) {
+      assert.ok(manifest.walkthrough[id], `missing ${id} in the manifest walkthrough map`);
+      assert.ok(existsSync(join('audio', 'walkthrough', `${id}.wav`)), `missing audio/walkthrough/${id}.wav`);
+    }
+  });
+
+test('the committed set clears the audio:commit-check guard', () => {
+  const out = execFileSync(process.execPath, [audioCheckPath], { encoding: 'utf8' });
+  assert.match(out, /audio set OK: \d+ lessons, \d+ walkthroughs, codec mulaw/);
+});
+
+// --- P-29: the wide-band render bundled as a release asset, not committed ---
+
+test('the audio:hq packager builds a PCM bundle and clears its scratch dir', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aec-hq-'));
+  mkdirSync(join(dir, 'skills', 'narration'), { recursive: true });
+  // Two lessons are enough to exercise the packager without a full wide-band render.
+  writeFileSync(join(dir, 'skills', 'narration', 'lessons.md'),
+    '## 1-1-install-and-first-run\n\n'
+    + 'Welcome. In this lesson we install AEC Forge and produce the first model from the plate.\n\n'
+    + '## 5-1-camera-path-from-circulation\n\n'
+    + 'The camera walks the circulation, not a spline pushed through the plan.\n');
+  copyFileSync('skills/narration/walkthrough.md', join(dir, 'skills', 'narration', 'walkthrough.md'));
+
+  execFileSync(process.execPath, [packagerPath], { cwd: dir, stdio: 'pipe' });
+
+  assert.ok(existsSync(join(dir, 'audio-hq.zip')), 'the bundle was not written');
+  assert.ok(!existsSync(join(dir, '.audio-hq')), 'the scratch dir was left behind');
+
+  const entries = unzip(readFileSync(join(dir, 'audio-hq.zip')));
+  const names = entries.map((e) => e.name);
+  assert.ok(names.includes('audio/manifest.json'), 'no manifest in the bundle');
+  assert.ok(names.includes('audio/walkthrough/demo.wav'), 'no walkthrough in the bundle');
+  const manifest = JSON.parse(entries.find((e) => e.name === 'audio/manifest.json').data.toString('utf8'));
+  assert.equal(manifest.codec, 'pcm', 'the release bundle must be wide-band PCM');
+  assert.equal(manifest.lessons.length, 2);
+  for (const lesson of manifest.lessons) {
+    assert.ok(names.includes(`audio/${lesson.slug}.wav`), `missing ${lesson.slug}.wav in the bundle`);
+  }
 });

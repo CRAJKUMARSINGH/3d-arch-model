@@ -23,6 +23,9 @@ every machine.
 | `npm test` | The whole suite, no network |
 | `npm run compare` | Gate fixture regressions against `compare.baseline.json` |
 | `npm run compare:update` | Re-cut the baseline after a deliberate fixture change (main only) |
+| `npm run audio:render` | Render the lesson + walkthrough audio (μ-law 8 kHz; `--pcm` / `--tts` widen it) |
+| `npm run audio:commit-check` | Fail if the committed audio set is missing, partial or not the μ-law render |
+| `npm run audio:hq` | Build the wide-band PCM bundle (`audio-hq.zip`) for a release asset |
 | `npm run tag <version>` | Cut the annotated release tag once the block is signed (refuses a dirty tree) |
 | `npm run hooks:install` | Point git at `.githooks/` so the pre-push tag check runs — once per clone |
 
@@ -157,6 +160,11 @@ it as a release asset rather than in git:
 OPENAI_API_KEY=… npm run audio:render -- --tts --pcm
 # publish audio/ as a GitHub release asset alongside the tag
 ```
+
+`npm run audio:hq` builds that bundle from the offline renderer instead — wide-band
+PCM zipped as `audio-hq.zip`, ready for `gh release upload <tag> audio-hq.zip` (pass
+`--upload <tag>` to push it straight up). Either way the committed μ-law set stays the
+checkout default; `npm run audio:commit-check` refuses a partial or wrongly-encoded set.
 
 A listener on an older release falls back to the committed μ-law set automatically — the
 manifest carries `rendered` and `codec`, and the player reads whichever is present.
