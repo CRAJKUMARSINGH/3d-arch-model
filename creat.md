@@ -285,3 +285,103 @@ backfilling a name.
   `skills/narration/lessons.md` and the rendered manifest all agree on the
   01–06 module scheme; stale WAVs removed.
 - `npm test`: **355 pass / 0 fail**.
+
+### Static-audit remediation (#1–#12)
+Accepted scope: blocking correctness #2–#4, content/numbering #5–#8, test
+gaps #12, heavier items #1, #9, #11. Landed in four passes.
+
+- **#2** `public/certificate.html`: `#print` moved out of `<main>` into a
+  `#toolbar` outside it, revealed with `$('toolbar').hidden = false`, so the
+  server-rendered preview's `replaceChildren(sheet)` can no longer destroy the
+  button and trip the "Unknown reservation reference" catch.
+- **#3** new `server/lib/runstream.js` (`createRunHub`): frames are journalled
+  per `${sessionId}:${fixture}`, so a reconnect with `Last-Event-ID` replays only
+  the unseen tail — the pipeline and `saveRun` fire once, no duplicated geometry.
+  `/run` in `server/index.js` now goes through `hub.stream(...)`.
+- **#4** `public/learn.html`: the stored unlock is revalidated at load with
+  `GET /enrol/${unlockedRef}` and falls back to locked (clearing localStorage)
+  when the server no longer knows the reference.
+- **#5** lessons renumbered to the 01–06 module scheme (module 04 BOQ owns
+  4-1/4-2, module 05 walkthrough owns 5-1/5-2, module 06 interiors owns
+  6-1..6-3); `learn.html` ids/h3s, `syllabus.html` anchors, the narration
+  sections and the `test/audio.test.js` slugs moved in lockstep.
+- **#6** sheet-count copy swept to ten everywhere (`masterclass.html`,
+  `syllabus.html`, `examples/*`, `skills/*`, `workflows.js`); README § Sheets
+  and `test/pipeline.test.js` are the source of truth.
+- **#7** masterclass h1 underline groups re-paired: `Claude Code` / `ChatGPT
+  Codex` / `3 hours` / `Architecture and ID`.
+- **#8** gate copy now counts lessons (`[data-lesson]` = 19), not modules.
+- **#9** `public/audio-player.js`: a lesson with no rendered track now mounts a
+  transcript plus a visible "audio not rendered" notice instead of a silent
+  `0:00 / 0:00` with a dead Play button.
+- **#1** `public/app.js`: the three.js viewer loads through a guarded
+  `await import('./viewer.js')` with a no-op fallback and a `.stage-off` notice
+  (`public/styles.css`), so a blocked CDN can't take the agent list, fixture
+  picker or run button down with it.
+- **#11** `/compare` and `/compare/baseline` moved behind `requireSession`;
+  `stack` added to `compare.baseline.json` so the fourth row is enforced.
+- **#12** `test/site.test.js` link crawl extended to `index`, `learn`,
+  `compare` and `history` (plus `/walkthroughs` in the known set); new tests for
+  the certificate print button, the gate load-time revalidation, the three.js
+  fallback and the audio degrade. `test/lessons.test.js` asserts every
+  `data-src` resolves to a rendered, hashed track when `audio/` is present
+  (skipped on a fresh clone where `audio/` is legitimately absent).
+- Regenerated `audio/manifest.json` + WAVs from the renamed narration sections.
+- `npm test`: **360 pass / 0 fail**. Nothing committed this pass; local `main`
+  is still ahead of `origin/main`.
+
+### P-23 → P-29, adapted to the current tree
+
+The pasted patch set was written against an older layout, so each patch was
+reconciled to what is actually here rather than applied verbatim.
+
+- **P-23 — commit the offline audio set.** Already true (`audio/` tracked, 24
+  files). Added the guard that was missing: new `scripts/audio-check.js` plus
+  `npm run audio:commit-check`, which fails if the manifest is absent, partial or
+  not the μ-law render. New tests in `test/audio.test.js`: the committed set is
+  the offline μ-law render (19 lesson tracks hash-matched on disk, one
+  walkthrough per fixture) and the guard exits 0. `.gitignore` keeps the P-29
+  bundle out of git (`audio-hq.zip`, `.audio-hq/`).
+- **P-24 — teaching units per lesson.** Skipped: the patch's Objectives /
+  Exercise / Checkpoint blocks would rewrite the section bodies that the
+  narration-equality tests and the renderer read. Each lesson already carries a
+  spoken script, a Try-it line and a checkpoint on the page.
+- **P-25 — narrated walkthrough.** Already shipped, richer than the patch: the
+  dwells carry `program` + `eyeMm` + `level` + `z`, `captions.js` picks the line
+  from the program underfoot, and `public/app.js` (`armNarration`) plays the
+  fixture's track against its own cue sheet. The one real gap was the override
+  file: added `circulation` and `atrium` lines to `skills/narration/walkthrough.md`
+  in the existing pipe format (the patch's `food-court` program does not exist
+  here, so it was dropped). Inert for the four shipped fixtures — each walk has
+  two waypoints, so no interior circulation/atrium dwell — and a re-render
+  confirmed byte-identical audio.
+- **P-26 — persistent progress.** New `server/lib/progress.js` (factory store,
+  `data/progress.json`), three routes (`GET /progress/:ref`,
+  `POST /progress/:ref/complete`, `POST /progress/:ref/audio`) and a
+  `learn.html` push/pull keyed by the enrolment reference, so completion and
+  audio position survive a restart. Seven tests in `test/progress.test.js`.
+- **P-27 — module 0.** `learn.html` already had the orientation card; added the
+  matching block to `public/syllabus.html`. No `0-1` lesson and no `<li>`, so the
+  19-lesson / 5-module and `data-mod` invariants stay intact.
+- **P-28 — compare baseline.** Already done (`stack` is in `compare.baseline.json`).
+- **P-29 — higher-quality audio.** README already documented `--pcm`/`--tts`.
+  Added the missing helper: new `scripts/package-audio-hq.js` plus
+  `npm run audio:hq` renders the wide-band PCM set in a scratch dir and zips it
+  to `audio-hq.zip` (reusing `server/lib/zip.js`, honouring `--upload <tag>`); a
+  test builds the bundle in a tmpdir and checks the manifest is PCM.
+- `npm test`: **370 pass / 0 fail** (no skips). `npm run compare` within
+  baseline (tolerance 0). `npm run audio:commit-check`: OK. Still nothing
+  committed this pass.
+
+
+## 2026-12-26 — gw.txt 15-week written-first plan adopted
+
+- `CODE JUNCTION/gw.txt` + `link.txt` re-read: the LinkedIn-advertised course needs
+  lessons that stand alone in writing; audio is an enhancement only.
+- `ACTION PLAN v1.2.md` created — 15 weeks; weeks 1-5 give every one of the 19
+  lessons a full written unit (objectives/explanation/try-it/watch-for/checkpoint);
+  weeks 6-15 cover audio packaging, narrated walkthroughs, progress persistence,
+  catalogue parity, quizzes, diagrams, offer page, a11y, persona testing, release.
+- Week 1 shipped in `1fc6ea5`: Module 0 orientation card expanded into a written
+  unit; lessons 1-1..1-4 gained `.unit` blocks. Audio/manifest untouched.
+- `npm test` 370/370 green. Patch log appended to `CODE JUNCTION/gw.txt`.
