@@ -7,19 +7,23 @@
 <link rel="stylesheet" href="/examples/examples.css">
 </head>
 <body>
-<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav></header>
+<header>
+  <b>AEC Forge</b>
+  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav>
+</header>
 <main>
-  <h1>Workflow examples</h1>
-  <p class="lede">Five demonstrations, one per advertised workflow. Each one runs the real six-agent pipeline against a built-in fixture in your browser — nothing is pre-rendered.</p>
-
+  <h1>The five workflow examples</h1>
+  <p class="lede">Each page runs the real six-agent pipeline over SSE against a fixture and renders the artefact the offer promises. No mock data, no screenshots of someone else's model.</p>
   <ol class="wf-index">
-    <li><div><b><a href="/examples/1-massing.html">Plan to massing</a></b><span>A 2D plan becomes a 3D plate: rooms by program, structural grid, columns and beams.</span><a href="/skills/02-massing-from-plan">skill 02-massing-from-plan</a></div></li>
-    <li><div><b><a href="/examples/2-documentation.html">Documentation set</a></b><span>The six titled sheets, drawn live and downloadable as SVG.</span><a href="/skills/03-documentation-sheets">skill 03-documentation-sheets</a></div></li>
-    <li><div><b><a href="/examples/3-interiors.html">Interior automation</a></b><span>Furniture, partitions and doors placed from room program.</span><a href="/skills/06-interior-automation">skill 06-interior-automation</a></div></li>
-    <li><div><b><a href="/examples/4-walkthrough.html">Walkthrough camera</a></b><span>The corridor-driven camera path, plotted over the plate.</span><a href="/skills/05-walkthrough-camera">skill 05-walkthrough-camera</a></div></li>
-    <li><div><b><a href="/examples/5-boq.html">Project tasks</a></b><span>The measured bill and the Q-401 sheet it prints.</span><a href="/skills/04-boq-takeoff">skill 04-boq-takeoff</a></div></li>
+    <li><div><b><a href="/examples/1-massing.html">Plan to massing</a></b><span>A 2D plan becomes a 3D plate with rooms, columns and a grid. Skill <a href="/skills/02-massing-from-plan">02-massing-from-plan</a>.</span></div></li>
+    <li><div><b><a href="/examples/2-documentation.html">Documentation set</a></b><span>Six titled sheets with dimensions, tags, schedules and a measured bill. Skill <a href="/skills/03-documentation-sheets">03-documentation-sheets</a>.</span></div></li>
+    <li><div><b><a href="/examples/3-interiors.html">Interior automation</a></b><span>Furniture, partitions and door swing placed from room program. Skill <a href="/skills/06-interior-automation">06-interior-automation</a>.</span></div></li>
+    <li><div><b><a href="/examples/4-walkthrough.html">Walkthrough camera</a></b><span>A corridor-driven camera path through the resolved model. Skill <a href="/skills/05-walkthrough-camera">05-walkthrough-camera</a>.</span></div></li>
+    <li><div><b><a href="/examples/5-boq.html">Project tasks</a></b><span>The model prices itself: quantities from geometry, rates from the brief. Skill <a href="/skills/04-boq-takeoff">04-boq-takeoff</a>.</span></div></li>
   </ol>
+  <h2>Why these pages are the demo</h2>
+  <p class="notes">The offer sells workflows, not features. Every page above is the same pipeline the app runs on <a href="/">the main console</a> — pick a fixture, press run, read the artefact. If a page is ever empty, the pipeline is broken and the site is lying, so the suite asserts every artefact is non-empty from a cold load.</p>
 </main>
-<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<footer>AEC Forge — catalogue parity demo. Six agents, six sheets, one model.</footer>
 </body>
 </html>

@@ -31,7 +31,7 @@ export async function compareAll(ids = list().map((f) => f.id)) {
     const row = {
       id, label: plan.name, multiplier: done.boq.multiplier,
       elements: done.elements, clashes: done.clashes, resolved: done.resolved,
-      open: done.open, exceptions: done.exceptions.length, passes: done.passes,
+      open: done.open, reverted: done.reverted, exceptions: done.exceptions.length, passes: done.passes,
       total: done.boq.total, ms: done.ms,
       commit: describe()
     };

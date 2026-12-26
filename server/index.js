@@ -7,6 +7,7 @@ import { buildPath } from './lib/walkthrough.js';
 import { get as getFixture, list as listFixtures } from './lib/fixtures/index.js';
 import { WORKFLOWS } from './lib/workflows.js';
 import { createStore as createEnrolStore } from './lib/enrol.js';
+import { render as renderCertificate } from './lib/certificate.js';
 import { compareAll } from '../scripts/compare.js';
 import { loadBaseline, saveBaseline, check, tolerance } from '../scripts/thresholds.js';
 import { read as readHistory } from '../scripts/history.js';
@@ -78,6 +79,11 @@ app.get('/enrol/:ref', (req, res) => {
   res.json({ record });
 });
 
+app.get('/certificate/:ref', (req, res) => {
+  const record = enrol.get(req.params.ref);
+  if (!record) return res.status(404).type('html').send('<!doctype html><p>Unknown enrolment reference.</p>');
+  res.type('html').send(renderCertificate(record));
+});
 app.get('/skills/:name', (req, res) => {
   const name = req.params.name.replace(/\.md$/, '');
   if (!SKILLS.has(name)) return res.status(404).type('text').send('Unknown skill');

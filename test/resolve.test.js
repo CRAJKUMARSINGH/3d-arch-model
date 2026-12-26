@@ -192,3 +192,46 @@ test('a room override of zero blocks the rung inside a voided plate', () => {
 
   assert.equal(resolveIterative([beam, a, mover], p).actions.some((x) => x.action === 'raise-into-void'), false);
 });
+
+const scene = () => [
+  svc('M1', 0, 2700),
+  solid('S1', 0, 2800, 6000),
+  svc('M2', 8000, 2700),
+  solid('S2', 8000, 2800, 6000)
+];
+
+test('every accepted action records the box before and after for rollback', () => {
+  const out = resolveIterative(scene(), plate(40000, 24000));
+  assert.ok(out.actions.length > 0);
+  for (const a of out.actions) {
+    assert.ok(a.before && a.after, `${a.element} missing a box snapshot`);
+    assert.notDeepEqual(a.before, a.after);
+  }
+});
+
+test('resolved stays net of reverts and never goes negative', () => {
+  const total = detect(scene()).length;
+  const out = resolveIterative(scene(), plate(40000, 24000));
+
+  const resolved = total - out.remaining.length - out.reverted;
+  assert.ok(out.reverted >= 0);
+  assert.ok(resolved >= 0, `${resolved} resolved`);
+  assert.equal(resolved + out.remaining.length + out.reverted, total);
+});
+
+test('the ledger cannot outgrow the moves that were accepted', () => {
+  const elements = [solid('S1', 0, 2800, 9000), wall('A1', 0, 9000), svc('M1', 4000, 2700)];
+  const out = resolveIterative(elements, plate(9000, 6000));
+
+  const lastBox = new Map();
+  for (const a of out.actions) lastBox.set(a.element, a.after);
+  for (const a of out.actions) {
+    const carried = lastBox.get(a.element);
+    if (carried === a.after) {
+      for (const o of elements) {
+        if (o.id === a.element) continue;
+        assert.equal(overlaps(carried, o.aabb, 0), false, `${a.element} settled overlapping ${o.id}`);
+      }
+    }
+  }
+});

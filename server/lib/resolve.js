@@ -5,6 +5,7 @@ import { overlaps, CEIL_H } from './model.js';
 const MAX_PASSES = 6;
 const MAX_MOVES = 8;
 const MAX_ATTEMPTS = 2;
+const MAX_REVERTS = 4;
 const HEADROOM = 2400;
 const CLEARANCE = 50;
 
@@ -69,18 +70,28 @@ function blocked(svc, aabb, solids, services) {
 
 export function resolveIterative(elements, plan, { onPass = () => {} } = {}) {
   const solids = buildIndex(elements);
+  const serviceEls = elements.filter((e) => !isSolid(e));
   const services = new GridIndex();
-  for (const e of elements) if (!isSolid(e)) services.insert(e);
+  for (const e of serviceEls) services.insert(e);
 
   const byId = new Map(elements.map((e) => [e.id, e]));
   const moves = new Map();
   const attempts = new Map();
   const actions = [];
+  const ledger = [];
   const exceptions = new Map();
   const passes = [];
+  const revertedPairs = new Set();
 
   const voids = new Map((plan.rooms || []).map((r) => [r.id, r.void ?? plan.void ?? 0]));
   const voidFor = (svc) => voids.get(svc.meta?.room) ?? plan.void ?? 0;
+  const pairOf = (c) => `${c.service}|${c.host}`;
+
+  const stateHash = () => serviceEls
+    .map((e) => `${e.id}:${e.aabb.x},${e.aabb.y},${e.aabb.z},${e.aabb.w},${e.aabb.d},${e.aabb.h}`)
+    .sort()
+    .join('|');
+  const seen = new Set([stateHash()]);
 
   let remaining = detect(elements, { index: solids });
   onPass({ pass: 0, remaining: remaining.length, actions: 0 });
@@ -129,7 +140,13 @@ export function resolveIterative(elements, plan, { onPass = () => {} } = {}) {
           moves.set(svc.id, used + 1);
           services.refresh(svc);
           exceptions.delete(clash.id);
-          accepted.push({ pass, clash: clash.id, element: svc.id, action: rung.name });
+          const record = {
+            pass, clash: clash.id, element: svc.id, action: rung.name,
+            before: { ...snapshot }, after: { ...svc.aabb }
+          };
+          actions.push(record);
+          ledger.push({ record, svc, host: host.id });
+          accepted.push(record);
           taken = true;
           break;
         }
@@ -146,12 +163,37 @@ export function resolveIterative(elements, plan, { onPass = () => {} } = {}) {
       }
     }
 
-    remaining = detect(elements, { index: solids });
-    actions.push(...accepted);
-    passes.push({ pass, before, after: remaining.length, actions: accepted.length });
-    onPass({ pass, remaining: remaining.length, actions: accepted.length });
+    // Validate-then-commit: an accepted box may be invalidated by a later move.
+    // Revert any now-invalid action newest-first, restoring the exact prior aabb.
+    let reverted = 0;
+    let capped = false;
+    for (let i = ledger.length - 1; i >= 0; i--) {
+      const { record, svc, host } = ledger[i];
+      if (!blocked(svc, svc.aabb, solids, services)) continue;
+      if (reverted >= MAX_REVERTS) {
+        capped = true;
+        break;
+      }
+      Object.assign(svc.aabb, record.before);
+      services.refresh(svc);
+      ledger.splice(i, 1);
+      const ai = actions.indexOf(record);
+      if (ai >= 0) actions.splice(ai, 1);
+      revertedPairs.add(`${svc.id}|${host}`);
+      reverted++;
+    }
 
-    if (remaining.length >= before) {
+    remaining = detect(elements, { index: solids });
+
+    const progress = remaining.length < before;
+    const hash = stateHash();
+    const oscillating = seen.has(hash);
+    seen.add(hash);
+
+    passes.push({ pass, before, after: remaining.length, actions: accepted.length - reverted, reverted });
+    onPass({ pass, remaining: remaining.length, actions: accepted.length - reverted });
+
+    if (capped || !progress || oscillating) {
       for (const c of remaining) {
         if (!exceptions.has(c.id)) exceptions.set(c.id, { ...c, reason: 'no net progress' });
       }
@@ -159,8 +201,10 @@ export function resolveIterative(elements, plan, { onPass = () => {} } = {}) {
     }
   }
 
+  const reverted = remaining.filter((c) => revertedPairs.has(pairOf(c))).length;
+
   const sorted = [...exceptions.values()]
     .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 
-  return { passes, actions, exceptions: sorted, remaining, solids, services };
+  return { passes, actions, exceptions: sorted, remaining, reverted, solids, services };
 }

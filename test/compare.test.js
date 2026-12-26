@@ -8,7 +8,7 @@ test('all three plates complete and report comparable metrics', async () => {
   assert.deepEqual(rows.map((r) => r.id), ['demo', 'clinic', 'mall']);
   for (const r of rows) {
     assert.ok(r.elements > 0);
-    assert.equal(r.resolved + r.open, r.clashes);
+    assert.equal(r.resolved + r.open + r.reverted, r.clashes);
     assert.ok(r.exceptions >= 0);
     assert.ok(Number.isFinite(r.total));
   }

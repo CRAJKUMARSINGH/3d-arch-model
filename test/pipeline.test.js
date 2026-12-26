@@ -14,5 +14,5 @@ test('a full run completes and reports every stage', async () => {
   assert.ok(done.data.elements > 100);
   assert.ok(model.boq.total > 0);
   assert.ok(events.some((e) => e.type === 'resolve:pass'));
-  assert.equal(done.data.open + done.data.resolved, done.data.clashes);
+  assert.equal(done.data.open + done.data.resolved + done.data.reverted, done.data.clashes);
 });

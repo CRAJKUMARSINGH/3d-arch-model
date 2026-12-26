@@ -48,7 +48,7 @@ export async function runPipeline(plan, emit) {
   const clashes = detect(elements);
   emit('clash:found', { count: clashes.length, clashes });
 
-  const { passes, actions, exceptions, remaining } = resolveIterative(elements, plan, {
+  const { passes, actions, exceptions, remaining, reverted } = resolveIterative(elements, plan, {
     onPass: (p) => emit('resolve:pass', p)
   });
   emit('clash:resolved', { actions, exceptions, remaining: remaining.length, passes });
@@ -62,8 +62,9 @@ export async function runPipeline(plan, emit) {
     ms: Date.now() - started,
     elements: elements.length,
     clashes: clashes.length,
-    resolved: clashes.length - remaining.length,
+    resolved: clashes.length - remaining.length - reverted,
     open: remaining.length,
+    reverted,
     exceptions,
     passes: passes.length,
     boqTotal: boq.total,

@@ -3,35 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEC Forge — workflow 2 · documentation set</title>
+<title>AEC Forge — workflow example 2: documentation set</title>
 <link rel="stylesheet" href="/examples/examples.css">
 </head>
 <body>
-<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav></header>
+<header>
+  <b>AEC Forge</b>
+  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav>
+</header>
 <main>
-  <h1>Workflow 2 — Documentation set</h1>
-  <p class="lede">Six titled sheets, drawn from the resolved model the moment the run finishes. Dimensions are measured in model space, door tags cross-reference the schedule, and every sheet downloads as SVG.</p>
-
+  <h1>Workflow example 2 — documentation set</h1>
+  <p class="lede">Six titled sheets with dimensions, tags, schedules and a measured bill. Skill <a href="/skills/03-documentation-sheets">03-documentation-sheets</a>.</p>
   <div class="controls">
-    <select id="fixture"></select>
-    <button id="run" class="primary">Run this workflow</button>
+    <select id="fixture" aria-label="Fixture"></select>
+    <button id="run" class="primary" type="button">Run the six agents</button>
   </div>
-  <p id="meta" class="meta">Pick a plan and run.</p>
+  <p class="meta" id="meta">Pick a fixture and run.</p>
   <div id="out"></div>
-
   <h2>Why it works</h2>
   <ul class="notes">
-    <li>Each sheet is a pure function of the model, so a sheet can never disagree with the geometry it draws.</li>
-    <li>Door tags are written onto the elements once, on A-101, and the schedule reads them back — one numbering run, not two.</li>
-    <li>The bill is taken off after the resolver, so rerouted services are measured where they ended up.</li>
+    <li>Every sheet is generated from the resolved model — there is no second source of truth to drift from.</li>
+    <li>A-101 carries the dimension set, room tags and element tags; A-102 the ceiling; S-201 framing; M-301 services.</li>
+    <li>D-501 is the door schedule and Q-401 the measured bill, so documentation and cost agree by construction.</li>
+    <li>Each figure downloads as SVG — issue-set printing is backlog B-17 and is not claimed yet.</li>
   </ul>
-  <p class="lede">Skill <a href="/skills/03-documentation-sheets">03-documentation-sheets.md</a> · lesson module 3 at <a href="/learn">/learn</a>.</p>
 </main>
-<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<footer>AEC Forge — catalogue parity demo.</footer>
 <script type="module">
-import { sheetFigure, bind } from '/examples/shared.js';
-
-bind((done) => done.drawings.map(sheetFigure).join(''));
+  import { bind, sheetFigure } from '/examples/shared.js';
+  bind((done) => done.drawings.map(sheetFigure).join('\n'));
 </script>
 </body>
 </html>

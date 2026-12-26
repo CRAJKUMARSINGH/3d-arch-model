@@ -66,7 +66,7 @@ test('every internal link in the two pages resolves to a known route', () => {
     '/skills/05-walkthrough-camera', '/skills/06-interior-automation']);
   for (const page of [masterclass, syllabus]) {
     for (const [, href] of page.matchAll(/href="(\/[^"]*)"/g)) {
-      const route = href.split('?')[0].replace(/\.html$/, '.html');
+      const route = href.split('?')[0];
       assert.ok(known.has(route), `unresolved internal link: ${href}`);
     }
   }

@@ -20,7 +20,7 @@ A red gate stops the line. One branch per week, failing test first.
 | 2 | Workflow Example demos #1–#2 (live, over SSE) | ✅ done — `public/examples/1-…`,`2-…`, `test/examples.test.js` |
 | 3 | Workflow Example demos #3–#5 + extras | ✅ done — `public/examples/3-…`…`5-…` |
 | 4 | Learner layer — enrolment, certificate, portable progress | ✅ done — `server/lib/enrol.js`, `public/certificate.html`, `test/enrol.test.js` |
-| 5 | Resolver correctness — B-04 rollback (P0) | ⬜ next |
+| 5 | Resolver correctness — B-04 rollback (P0) | ✅ done — ledger + `done.reverted`, `test/resolve.test.js` (20) |
 | 6–13 | Backlog weeks (see §2) | ⬜ pending |
 | 14–15 | Hardening + `v1.0.0` release | ⬜ pending |
 
@@ -138,6 +138,12 @@ in 15 weeks.
   guarantee `resolved + open + reverted === clashes` on every fixture and prove oscillation terminates.
 - **Files:** [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js), [pipeline.js](file:///e:/Rajkumar/3d-arch-model/server/pipeline.js), [resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js).
 - **Gate:** `npm test -- test/resolve.test.js` + `npm run compare`; accounting identity asserted on all four fixtures.
+- **Shipped:** validate-then-commit revert ledger in [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js)
+  (each accepted action stores `before`/`after`; every pass re-runs `blocked()` over the ledger and reverts invalid
+  moves newest-first, capped at 4/pass, with a service-box state hash to break oscillation); `done` gains `reverted`
+  and `resolved` is net of it, so `resolved + open + reverted === clashes`; `npm run compare` within baseline.
+  Note: `reverted` is 0 on every current fixture — the ladder only ever commits boxes clear at tolerance 0, so
+  no prior clearance is invalidated today. The ledger is the structural guarantee for when hosts/routing move (B-09).
 
 ### Week 6 — Detection + rating correctness
 - **Deliverables:** **B-01** bucket `detect()` by discipline pair (log candidate count in `grid.stats`,
