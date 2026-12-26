@@ -31,6 +31,15 @@
   .mod .narr p:last-child { margin-bottom:0; }
   .mod .lesson .try, .mod .lesson .watch { font-size:13px; color:var(--mut); margin:8px 0 0; }
   .mod .lesson .try b, .mod .lesson .watch b { color:var(--acc); font-weight:600; }
+  .mod .quiz { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:14px 0 4px; font-size:13px; }
+  .mod .quiz .quiz-h { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); margin:0 0 8px; }
+  .mod .quiz fieldset { border:0; margin:0 0 8px; padding:0; }
+  .mod .quiz legend { font-weight:600; margin-bottom:4px; }
+  .mod .quiz label { display:block; font-weight:400; margin:2px 0; }
+  .mod .quiz label.picked-ok { color:#15803d; }
+  .mod .quiz label.picked-bad { color:#b91c1c; }
+  .mod .quiz button { font:inherit; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .mod .quiz .quiz-score { margin-left:10px; font-weight:600; color:var(--acc); }
   .run { background:#0f172a; color:#e2e8f0; border-radius:8px; padding:14px 16px; font-family:monospace; font-size:13px; overflow-x:auto; }
   .run b { color:#7dd3fc; font-weight:400; }
   .port { display:flex; gap:8px; align-items:center; margin:-16px 0 28px; }
@@ -214,6 +223,28 @@
     </div>
     <ul><li>Read <a href="/skills/01-plan-intake">01-plan-intake.md</a></li><li>Run <code>npm test -- test/plan.test.js</code></li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
+        <div class="quiz" data-quiz="01">
+      <p class="quiz-h">Module check — three questions</p>
+      <fieldset><legend>1. What does POST /plan/parse return for a valid plan?</legend>
+        <label><input type="radio" name="q01a" value="0" data-ok> rooms, programs and a derived bbox</label>
+        <label><input type="radio" name="q01a" value="1"> walls, elements and sheets</label>
+        <label><input type="radio" name="q01a" value="2"> a clash report</label>
+        <label><input type="radio" name="q01a" value="3"> the bill of quantities</label>
+      </fieldset>
+      <fieldset><legend>2. A room submitted with no program is</legend>
+        <label><input type="radio" name="q01b" value="0" data-ok> silently guessed from its name</label>
+        <label><input type="radio" name="q01b" value="1"> rejected — intake throws</label>
+        <label><input type="radio" name="q01b" value="2"> queued for review</label>
+        <label><input type="radio" name="q01b" value="3"> given a default kit</label>
+      </fieldset>
+      <fieldset><legend>3. The units every plan and model coordinate is expressed in</legend>
+        <label><input type="radio" name="q01c" value="0" data-ok> metres</label>
+        <label><input type="radio" name="q01c" value="1"> feet</label>
+        <label><input type="radio" name="q01c" value="2"> millimetres</label>
+        <label><input type="radio" name="q01c" value="3"> pixels</label>
+      </fieldset>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+    </div>
     <label><input type="checkbox" data-done="01"> Module complete</label>
     </div>
   </div>
@@ -281,6 +312,28 @@
     </div>
     <ul><li>Read <a href="/skills/02-massing-from-plan">02-massing-from-plan.md</a></li><li>Open the run and inspect the 3D view</li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
+        <div class="quiz" data-quiz="02">
+      <p class="quiz-h">Module check — three questions</p>
+      <fieldset><legend>1. How many specialist agents build the model?</legend>
+        <label><input type="radio" name="q02a" value="0" data-ok> four</label>
+        <label><input type="radio" name="q02a" value="1"> five</label>
+        <label><input type="radio" name="q02a" value="2"> six</label>
+        <label><input type="radio" name="q02a" value="3"> eight</label>
+      </fieldset>
+      <fieldset><legend>2. Clash detection pairs</legend>
+        <label><input type="radio" name="q02b" value="0" data-ok> every element against every element</label>
+        <label><input type="radio" name="q02b" value="1"> services against solids via a spatial index</label>
+        <label><input type="radio" name="q02b" value="2"> only ducts against beams</label>
+        <label><input type="radio" name="q02b" value="3"> columns against walls only</label>
+      </fieldset>
+      <fieldset><legend>3. The first rung of the resolver ladder is</legend>
+        <label><input type="radio" name="q02c" value="0" data-ok> reroute-x</label>
+        <label><input type="radio" name="q02c" value="1"> shrink</label>
+        <label><input type="radio" name="q02c" value="2"> raise-into-void</label>
+        <label><input type="radio" name="q02c" value="3"> lower</label>
+      </fieldset>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+    </div>
     <label><input type="checkbox" data-done="02"> Module complete</label>
     </div>
   </div>
@@ -348,6 +401,28 @@
     </div>
     <ul><li>Read <a href="/skills/03-documentation-sheets">03-documentation-sheets.md</a></li><li>Open A-101 and D-501, check the tags match</li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
+        <div class="quiz" data-quiz="03">
+      <p class="quiz-h">Module check — three questions</p>
+      <fieldset><legend>1. A run emits how many titled sheets?</legend>
+        <label><input type="radio" name="q03a" value="0" data-ok> six</label>
+        <label><input type="radio" name="q03a" value="1"> eight</label>
+        <label><input type="radio" name="q03a" value="2"> ten</label>
+        <label><input type="radio" name="q03a" value="3"> twelve</label>
+      </fieldset>
+      <fieldset><legend>2. A sheet is best described as</legend>
+        <label><input type="radio" name="q03b" value="0" data-ok> a drawing someone keeps in step by hand</label>
+        <label><input type="radio" name="q03b" value="1"> a pure function of the model</label>
+        <label><input type="radio" name="q03b" value="2"> a static PDF asset</label>
+        <label><input type="radio" name="q03b" value="3"> a screenshot of the viewer</label>
+      </fieldset>
+      <fieldset><legend>3. Dimension chains skip segments shorter than</legend>
+        <label><input type="radio" name="q03c" value="0" data-ok> 300 mm</label>
+        <label><input type="radio" name="q03c" value="1"> 500 mm</label>
+        <label><input type="radio" name="q03c" value="2"> 700 mm</label>
+        <label><input type="radio" name="q03c" value="3"> 1000 mm</label>
+      </fieldset>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+    </div>
     <label><input type="checkbox" data-done="03"> Module complete</label>
     </div>
   </div>
@@ -390,6 +465,28 @@
     </div>
     <ul><li>Read <a href="/skills/04-boq-takeoff">04-boq-takeoff.md</a></li><li>Run <code>npm test -- test/boq.test.js</code></li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
+        <div class="quiz" data-quiz="04">
+      <p class="quiz-h">Module check — three questions</p>
+      <fieldset><legend>1. The bill of quantities is taken off from</legend>
+        <label><input type="radio" name="q04a" value="0" data-ok> the pre-clash model</label>
+        <label><input type="radio" name="q04a" value="1"> the resolved model</label>
+        <label><input type="radio" name="q04a" value="2"> the intake rooms</label>
+        <label><input type="radio" name="q04a" value="3"> the sheet set</label>
+      </fieldset>
+      <fieldset><legend>2. Contingency appears on the bill as</legend>
+        <label><input type="radio" name="q04b" value="0" data-ok> a markup inside each rate</label>
+        <label><input type="radio" name="q04b" value="1"> its own line at ten percent of subtotal</label>
+        <label><input type="radio" name="q04b" value="2"> a hidden rounding term</label>
+        <label><input type="radio" name="q04b" value="3"> ten lump-sum rows</label>
+      </fieldset>
+      <fieldset><legend>3. Rates are applied</legend>
+        <label><input type="radio" name="q04c" value="0" data-ok> twice, once per pass</label>
+        <label><input type="radio" name="q04c" value="1"> once, by multiplier</label>
+        <label><input type="radio" name="q04c" value="2"> only to materials</label>
+        <label><input type="radio" name="q04c" value="3"> only to labour</label>
+      </fieldset>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+    </div>
     <label><input type="checkbox" data-done="04"> Module complete</label>
     </div>
   </div>
@@ -433,6 +530,28 @@
     </div>
     <ul><li>Read <a href="/skills/05-walkthrough-camera">05-walkthrough-camera.md</a></li><li>Run the viewer, press play</li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
+        <div class="quiz" data-quiz="05">
+      <p class="quiz-h">Module check — three questions</p>
+      <fieldset><legend>1. Walkthrough waypoints come from</legend>
+        <label><input type="radio" name="q05a" value="0" data-ok> every room centroid</label>
+        <label><input type="radio" name="q05a" value="1"> circulation and atrium centroids only</label>
+        <label><input type="radio" name="q05a" value="2"> the grid intersections</label>
+        <label><input type="radio" name="q05a" value="3"> the clash list</label>
+      </fieldset>
+      <fieldset><legend>2. Eye height is</legend>
+        <label><input type="radio" name="q05b" value="0" data-ok> 1500 mm everywhere</label>
+        <label><input type="radio" name="q05b" value="1"> 1650 mm, or 1780 mm for atrium</label>
+        <label><input type="radio" name="q05b" value="2"> 1800 mm everywhere</label>
+        <label><input type="radio" name="q05b" value="3"> eye-level glass height</label>
+      </fieldset>
+      <fieldset><legend>3. A dwell is taken</legend>
+        <label><input type="radio" name="q05c" value="0" data-ok> at every waypoint including entry and exit</label>
+        <label><input type="radio" name="q05c" value="1"> at interior waypoints only</label>
+        <label><input type="radio" name="q05c" value="2"> only at clashes</label>
+        <label><input type="radio" name="q05c" value="3"> never — the camera moves constantly</label>
+      </fieldset>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+    </div>
     <label><input type="checkbox" data-done="05"> Module complete</label>
     </div>
   </div>
@@ -489,6 +608,28 @@
     </div>
     <ul><li>Read <a href="/skills/06-interior-automation">06-interior-automation.md</a></li><li>Run <code>npm test -- test/interiors.test.js</code></li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
+        <div class="quiz" data-quiz="06">
+      <p class="quiz-h">Module check — three questions</p>
+      <fieldset><legend>1. A circulation room receives</legend>
+        <label><input type="radio" name="q06a" value="0" data-ok> the storage kit</label>
+        <label><input type="radio" name="q06a" value="1"> the office kit</label>
+        <label><input type="radio" name="q06a" value="2"> no furniture kit at all</label>
+        <label><input type="radio" name="q06a" value="3"> a partition on every edge</label>
+      </fieldset>
+      <fieldset><legend>2. Furniture must keep clear</legend>
+        <label><input type="radio" name="q06b" value="0" data-ok> a 600 mm strip</label>
+        <label><input type="radio" name="q06b" value="1"> a 900 mm circulation strip</label>
+        <label><input type="radio" name="q06b" value="2"> a 1200 mm aisle</label>
+        <label><input type="radio" name="q06b" value="3"> no strip is required</label>
+      </fieldset>
+      <fieldset><legend>3. A door between two rooms takes</legend>
+        <label><input type="radio" name="q06c" value="0" data-ok> the leaf width of the larger room</label>
+        <label><input type="radio" name="q06c" value="1"> the stricter fire rating of the two rooms</label>
+        <label><input type="radio" name="q06c" value="2"> the rating of the room it opens into</label>
+        <label><input type="radio" name="q06c" value="3"> no rating at all</label>
+      </fieldset>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+    </div>
     <label><input type="checkbox" data-done="06"> Module complete</label>
     </div>
   </div>
@@ -702,10 +843,18 @@
     try {
       const res = await fetch(`/progress/${ref}`);
       if (!res.ok) return;
-      const { completed = [] } = await res.json();
+      const { completed = [], quizzes = {} } = await res.json();
       const valid = new Set(boxes.map((b) => b.dataset.done));
       completed.forEach((m) => { if (valid.has(m)) state.add(m); });
+      Object.entries(quizzes).forEach(([m, sc]) => {
+        if (typeof sc === 'number') quizState[m] = Math.max(quizState[m] ?? 0, sc);
+      });
       localStorage.setItem(KEY, JSON.stringify([...state]));
+      localStorage.setItem(QUIZ_KEY, JSON.stringify(quizState));
+      document.querySelectorAll('.quiz').forEach((q) => {
+        const el = q.querySelector('[data-quiz-score]');
+        if (quizState[q.dataset.quiz] != null) el.textContent = `Best ${Math.round(quizState[q.dataset.quiz] * 100)}%`;
+      });
       paintProgress();
     } catch { /* keep whatever is local */ }
   }
@@ -714,6 +863,7 @@
   document.getElementById('exportProgress').addEventListener('click', () => {
     const payload = JSON.stringify({ app: 'aecforge', modules: [...state] }, null, 2);
     const doc = makeStore(localStorage).merge(JSON.parse(payload));
+    doc.quiz = quizState;
     const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -731,7 +881,11 @@
       const mods = Array.isArray(doc.modules) ? doc.modules.map(String) : [];
       const valid = new Set(boxes.map((b) => b.dataset.done));
       mods.forEach((m) => { if (valid.has(m)) state.add(m); });
+      Object.entries(doc.quiz || {}).forEach(([m, sc]) => {
+        if (typeof sc === 'number') quizState[m] = Math.max(quizState[m] ?? 0, sc);
+      });
       localStorage.setItem(KEY, JSON.stringify([...state]));
+      localStorage.setItem(QUIZ_KEY, JSON.stringify(quizState));
       const store = makeStore(localStorage);
       for (const [slug, entry] of Object.entries(doc.audio || {})) {
         if (entry && typeof entry.at === 'number') store.write(slug, entry.sha, entry.at, !!entry.done);
@@ -741,6 +895,51 @@
       alert('That file is not an AEC Forge progress export.');
     }
     e.target.value = '';
+  });
+
+  // --- module quizzes: scored client-side, best score kept per module ---
+  const QUIZ_KEY = 'aecforge:quiz';
+  const quizState = JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}');
+
+  function pushQuiz(mod, score) {
+    quizState[mod] = Math.max(quizState[mod] ?? 0, score);
+    localStorage.setItem(QUIZ_KEY, JSON.stringify(quizState));
+    if (unlockedRef) {
+      fetch(`/progress/${unlockedRef}/quiz`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ module: mod, score })
+      }).catch(() => {});
+    }
+  }
+
+  document.querySelectorAll('.quiz').forEach((q) => {
+    const mod = q.dataset.quiz;
+    const scoreEl = q.querySelector('[data-quiz-score]');
+    if (quizState[mod] != null) scoreEl.textContent = `Best ${Math.round(quizState[mod] * 100)}%`;
+    q.querySelector('[data-quiz-check]').addEventListener('click', () => {
+      let right = 0, total = 0, answered = 0;
+      q.querySelectorAll('fieldset').forEach((fs) => {
+        const radios = [...fs.querySelectorAll('input[type=radio]')];
+        const chosen = radios.find((r) => r.checked);
+        if (!chosen) return;
+        answered++;
+        total++;
+        const ok = radios.find((r) => r.dataset.ok).value === chosen.value;
+        if (ok) right++;
+        radios.forEach((r) => {
+          const lbl = r.closest('label');
+          lbl.classList.remove('picked-ok', 'picked-bad');
+          if (r.dataset.ok) lbl.classList.add('picked-ok');
+          else if (r === chosen) lbl.classList.add('picked-bad');
+        });
+      });
+      if (!total) { scoreEl.textContent = 'Answer at least one question first.'; return; }
+      const score = right / total;
+      pushQuiz(mod, score);
+      scoreEl.textContent = `${right}/${total} correct — best ${Math.round(quizState[mod] * 100)}%`;
+      if (unlockedRef) pullProgress(unlockedRef);
+    });
   });
 
   // --- the ladder lesson ---

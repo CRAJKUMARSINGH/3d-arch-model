@@ -215,6 +215,10 @@ app.post('/progress/:ref/audio', (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/progress/:ref/quiz', (req, res) => {
+  res.json(progress.quiz(req.params.ref, req.body?.module, req.body?.score));
+});
+
 app.get('/certificate/:ref', (req, res) => {
   const record = enrol.get(req.params.ref);
   if (!record) return res.status(404).type('html').send('<!doctype html><p>Unknown enrolment reference.</p>');

@@ -36,6 +36,20 @@ export function createProgressStore({ file = null } = {}) {
       p.lastSeen = new Date().toISOString();
       persist();
       return structuredClone(p);
+    },
+
+    // Quiz scores keyed by module ("01"…"06"); a re-take replaces the old score
+    // only when the new one is higher, so progress never regresses.
+    quiz(ref, module, score) {
+      const p = slot(String(ref));
+      const mod = String(module ?? '');
+      const s = Number(score);
+      if (!mod || !Number.isFinite(s)) return structuredClone(p);
+      p.quizzes ??= {};
+      p.quizzes[mod] = Math.max(p.quizzes[mod] ?? 0, Math.min(1, s));
+      p.lastSeen = new Date().toISOString();
+      persist();
+      return structuredClone(p);
     }
   };
 }
