@@ -16,6 +16,7 @@ import { save as saveRun, load as loadRun, list as listRuns } from './lib/runs.j
 import { toCsv, toXlsx } from './lib/boq.js';
 import { toPdf } from '../scripts/sheets-pdf.js';
 import { requireSession } from './lib/auth.js';
+import { locales, DEFAULT_LOCALE } from './lib/i18n.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
@@ -89,11 +90,14 @@ app.get('/boq.xlsx', requireSession, async (req, res) => {
 });
 
 // The drawing issue set printed to a single PDF, one page per sheet number,
-// straight off the run's own sheet list.
+// straight off the run's own sheet list. `?lang=` picks the sheet locale.
+app.get('/locales', (_, res) => res.json({ locales: locales(), default: DEFAULT_LOCALE }));
+
 app.get('/sheets.pdf', requireSession, async (req, res) => {
   try {
     const plan = req.query.fixture ? getFixture(req.query.fixture) : demoPlan();
     if (!plan) return res.status(400).json({ error: 'unknown fixture' });
+    if (req.query.lang && locales().includes(String(req.query.lang))) plan.lang = String(req.query.lang);
     let done = null;
     await runPipeline(plan, (type, data) => { if (type === 'done') done = data; });
     res.type('application/pdf').send(toPdf(done.drawings));
