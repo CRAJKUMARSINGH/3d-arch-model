@@ -407,3 +407,17 @@ reconciled to what is actually here rather than applied verbatim.
 - Still open (needs credentials): real TTS voice tracks — `OPENAI_API_KEY` is
   not set and `gh` is absent on this machine, so `npm run audio:hq -- --upload`
   cannot run yet.
+
+## 2026-12-26 - course:smoke gate landed (guide artifact applied)
+- scripts/course-smoke.js added + "course:smoke" npm script: one command over the three
+  gates (npm test, npm run compare, npm run audio:commit-check). This was the only
+  genuinely-new artifact from the P-23..P-29 implementation-guide reconciliation; every
+  other guide item was already in-tree or deliberately not applied (would break the
+  narration-parity, syllabus <li> count, committed-audio or caption-parser invariants).
+- Verified live: 370/370 tests, compare within baseline (tolerance 0) across
+  demo/clinic/mall/stack, audio guard OK (19 lessons + 4 walkthrough tracks, mulaw).
+- Remaining offline-implementable plan items: Week 9 catalogue title parity (blocked on
+  the ad's lesson titles; lnkd.in link unreadable from here), Week 10 quizzes,
+  Week 11 per-lesson diagrams, Week 15 release 1.2.0 (needs second-reader sign-off).
+  Real TTS voice and the masterclass recording stay external-asset gaps.
+- Patch log appended to CODE JUNCTION/gw.txt; link.txt re-read, unchanged.

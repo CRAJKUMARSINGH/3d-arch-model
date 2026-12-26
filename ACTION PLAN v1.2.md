@@ -50,5 +50,7 @@ tour, not a counted lesson.
   writing.
 - Weeks 6–8 already hold in the tree (offline audio committed and guarded,
   per-fixture walkthroughs, persistent progress at `data/progress.json`).
+- One-command course gate: `npm run course:smoke` runs the suite, the compare and
+  the audio guard together (`scripts/course-smoke.js`).
 - Weeks 9–15 remain open; Week 9 (catalogue title parity) is the next content
   gap, since the advertised lesson titles are not visible in the source link.
