@@ -31,9 +31,9 @@ for (const fixture of listFixtures()) {
     assert.ok(done.clashes >= done.open, 'open clashes cannot exceed clashes found');
     assert.equal(done.resolved, done.clashes - done.open);
 
-    // Workflow 2: the coordination plan plus six titled sheets, each with drawable SVG.
+    // Workflow 2: the coordination plan plus nine titled sheets, each with drawable SVG.
     const nos = done.drawings.map((d) => d.no);
-    assert.deepEqual(nos, ['C-001', 'A-101', 'A-102', 'S-201', 'M-301', 'D-501', 'Q-401']);
+    assert.deepEqual(nos, ['C-001', 'A-101', 'A-102', 'S-201', 'M-301', 'D-501', 'W-701', 'F-601', 'E-801', 'Q-401']);
     for (const d of done.drawings) {
       assert.ok(d.name && d.title, `sheet ${d.no} needs a name and title`);
       assert.ok(d.svg && d.svg.includes('<svg'), `sheet ${d.no} needs renderable SVG`);

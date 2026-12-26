@@ -74,7 +74,7 @@ test('the clinic ids are unique and programs known', () => {
 });
 
 test('the registry lists labelled fixtures in order', () => {
-  assert.deepEqual(list().map((f) => f.id), ['demo', 'clinic', 'mall']);
+  assert.deepEqual(list().map((f) => f.id), ['demo', 'clinic', 'mall', 'stack']);
   for (const f of list()) assert.ok(f.label.length > 0);
   assert.equal(get('mall').id, 'MALL-01');
   assert.equal(get('clinic').id, 'CLINIC-01');

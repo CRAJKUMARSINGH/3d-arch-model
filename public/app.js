@@ -207,7 +207,8 @@ function handle(event, data) {
     case 'done':
       viewer.setModel({ elements: data.model.elements, clashes: data.clashesList, plan: data.model.plan });
       $('runMeta').textContent = `${data.elements} elements in ${(data.ms / 1000).toFixed(1)}s · ${data.resolved}/${data.clashes} resolved · ${data.open} open`;
-      $('coordMeta').textContent = `LEVEL 01 — COORDINATION PLAN · ${data.elements} elements · ${data.open} open clashes · C-001`;
+      const coord = data.sheets.find((s) => s.no === 'C-001');
+      $('coordMeta').textContent = `${coord?.title ?? 'COORDINATION PLAN'} · ${data.elements} elements · ${data.open} open clashes · C-001`;
       chip('done', `${data.elements} elements`, 'done');
       $('boqTotal').textContent = '$' + data.boq.total.toLocaleString();
       $('boq').innerHTML = data.boq.rows

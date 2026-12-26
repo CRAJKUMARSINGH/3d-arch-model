@@ -1,6 +1,6 @@
 import { detect, buildIndex, isSolid } from './clash.js';
 import { GridIndex } from './index.js';
-import { overlaps, CEIL_H } from './model.js';
+import { overlaps, CEIL_H, levelElevation } from './model.js';
 import { routeAabb } from './route.js';
 import { RATES } from './boq.js';
 
@@ -46,8 +46,11 @@ const LADDER = [
   {
     name: 'lower',
     apply(svc, host) {
+      // Headroom is measured from the storey's own floor, so a first-floor run
+      // is never sunk through the slab into the storey below.
+      const floor = levelElevation(svc.level);
       const target = host.aabb.z - svc.aabb.h - CLEARANCE;
-      if (target < HEADROOM || target >= svc.aabb.z) return null;
+      if (target < floor + HEADROOM || target >= svc.aabb.z) return null;
       return () => { svc.aabb.z = target; };
     }
   },
@@ -76,7 +79,7 @@ const LADDER = [
     name: 'raise-into-void',
     apply(svc, host, voidDepth = 0) {
       if (voidDepth <= 0) return null;
-      const ceiling = CEIL_H + voidDepth;
+      const ceiling = levelElevation(svc.level) + CEIL_H + voidDepth;
       if (svc.aabb.z + svc.aabb.h >= ceiling) return null;
       return () => { svc.aabb.z = ceiling - svc.aabb.h; };
     }
@@ -174,7 +177,7 @@ export function resolveIterative(elements, plan, { onPass = () => {}, index } = 
         undo();
 
         const hit = blocked(svc, svc.aabb, solids, services);
-        const ok = !hit && inside(svc.aabb, plan.bbox) && svc.aabb.z >= HEADROOM;
+        const ok = !hit && inside(svc.aabb, plan.bbox) && svc.aabb.z >= levelElevation(svc.level) + HEADROOM;
 
         if (ok) {
           moves.set(svc.id, used + 1);

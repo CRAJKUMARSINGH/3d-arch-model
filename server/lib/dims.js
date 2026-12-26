@@ -130,3 +130,48 @@ export function doorSchedule(elements, plan) {
   });
   return { count: rows.length, rows };
 }
+
+// Glazed openings: a punched window or a glazed shopfront. One row per opening,
+// so the schedule reconciles to the model's glazing family exactly.
+export function windowSchedule(elements) {
+  const rows = elements
+    .filter((e) => e.type === 'window' || e.type === 'storefront')
+    .map((e) => ({
+      ref: e.id,
+      room: e.meta?.room || '—',
+      system: e.meta?.system || 'glazing',
+      size: `${mm(e.aabb.w)} × ${mm(e.aabb.h)}`,
+      sill: mm(e.aabb.z)
+    }));
+  return { count: rows.length, rows };
+}
+
+// One line per room's floor finish, named and measured from the model.
+export function finishSchedule(elements, plan) {
+  const byId = new Map((plan.rooms || []).map((r) => [r.id, r]));
+  const rows = elements
+    .filter((e) => e.type === 'finish')
+    .map((e) => {
+      const room = byId.get(e.meta?.room);
+      return {
+        room: e.meta?.room || room?.name || '—',
+        program: room?.program || '—',
+        system: e.meta?.system || '—',
+        area: mm(((e.area ?? e.aabb.w * e.aabb.d) / 1e6))
+      };
+    });
+  return { count: rows.length, rows };
+}
+
+// One line per kit item the interiors pass placed, keyed by its kind.
+export function equipmentSchedule(elements) {
+  const rows = elements
+    .filter((e) => e.type === 'furniture')
+    .map((e) => ({
+      ref: e.id,
+      kind: e.kind || 'unit',
+      room: e.meta?.room || '—',
+      size: `${mm(e.aabb.w)} × ${mm(e.aabb.d)}`
+    }));
+  return { count: rows.length, rows };
+}

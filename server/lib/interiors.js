@@ -1,4 +1,4 @@
-import { PROGRAM_DOOR } from './model.js';
+import { PROGRAM_DOOR, levelElevation } from './model.js';
 
 const STRIP = 900;
 const WALL_T = 100;
@@ -38,6 +38,8 @@ export function furnishRoom(room, discipline = 'archB', clearances = []) {
   const kit = KITS[room.program];
   if (!kit || !kit.length) return [];
 
+  const lv = room.level ?? 0;
+  const z0 = levelElevation(lv);
   const b = bboxOf(room.poly);
   const alongX = b.w >= b.d;
   const longLen = alongX ? b.w : b.d;
@@ -57,7 +59,7 @@ export function furnishRoom(room, discipline = 'archB', clearances = []) {
         const aabb = {
           x: Math.round(alongX ? b.x + along : b.x + across),
           y: Math.round(alongX ? b.y + across : b.y + along),
-          z: 0,
+          z: z0,
           w: Math.round(alongX ? item.w : item.d),
           d: Math.round(alongX ? item.d : item.w),
           h: item.h
@@ -67,6 +69,7 @@ export function furnishRoom(room, discipline = 'archB', clearances = []) {
           id: next('FUR'),
           discipline,
           type: 'furniture',
+          level: lv,
           kind: item.kind,
           aabb,
           meta: { room: room.id, program: room.program }
@@ -106,6 +109,7 @@ function partitionEdges(plan, roomIds = null) {
     if (roomIds && !roomIds.includes(a.id)) continue;
     for (let j = i + 1; j < plan.rooms.length; j++) {
       const b = plan.rooms[j];
+      if ((a.level ?? 0) !== (b.level ?? 0)) continue;
       if (a.program === b.program) continue;
       if (a.program === 'circulation' || b.program === 'circulation') continue;
       const edge = sharedEdge(a, b);
@@ -116,16 +120,18 @@ function partitionEdges(plan, roomIds = null) {
 }
 
 export function partitionsFor(plan, discipline = 'archB', roomIds = null) {
-  return partitionEdges(plan, roomIds).map(({ edge }) => {
+  return partitionEdges(plan, roomIds).map(({ edge, a }) => {
+    const lv = a.level ?? 0;
     const len = edge.to - edge.from;
     return {
       id: next('PRT'),
       discipline,
       type: 'partition',
+      level: lv,
       aabb: edge.axis === 'y'
-        ? { x: Math.round(edge.at - WALL_T / 2), y: Math.round(edge.from), z: 0, w: WALL_T, d: Math.round(len), h: 3000 }
-        : { x: Math.round(edge.from), y: Math.round(edge.at - WALL_T / 2), z: 0, w: Math.round(len), d: WALL_T, h: 3000 },
-      meta: { between: [edge.a, edge.b] }
+        ? { x: Math.round(edge.at - WALL_T / 2), y: Math.round(edge.from), z: levelElevation(lv), w: WALL_T, d: Math.round(len), h: 3000 }
+        : { x: Math.round(edge.from), y: Math.round(edge.at - WALL_T / 2), z: levelElevation(lv), w: Math.round(len), d: WALL_T, h: 3000 },
+      meta: { between: [edge.a, edge.b], level: lv }
     };
   });
 }
@@ -151,6 +157,7 @@ export function doorsFor(partitions, plan, discipline = 'archB') {
     const swingRoom = byId.get(spec.swingTo);
     if (!swingRoom) return null;
 
+    const lv = byId.get(spec.between[0])?.level ?? 0;
     const { edge, vertical, leaf } = spec;
     const mid = (edge.from + edge.to) / 2;
 
@@ -158,9 +165,10 @@ export function doorsFor(partitions, plan, discipline = 'archB') {
       id: next('DOR'),
       discipline,
       type: 'door',
+      level: lv,
       aabb: vertical
-        ? { x: Math.round(edge.at - WALL_T / 2), y: Math.round(mid - leaf / 2), z: 0, w: WALL_T, d: leaf, h: 2100 }
-        : { x: Math.round(mid - leaf / 2), y: Math.round(edge.at - WALL_T / 2), z: 0, w: leaf, d: WALL_T, h: 2100 },
+        ? { x: Math.round(edge.at - WALL_T / 2), y: Math.round(mid - leaf / 2), z: levelElevation(lv), w: WALL_T, d: leaf, h: 2100 }
+        : { x: Math.round(mid - leaf / 2), y: Math.round(edge.at - WALL_T / 2), z: levelElevation(lv), w: leaf, d: WALL_T, h: 2100 },
       meta: {
         room: spec.swingTo,
         between: spec.between,

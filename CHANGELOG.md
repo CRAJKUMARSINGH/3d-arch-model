@@ -8,9 +8,11 @@ catalogue items (C-01…C-08) are defined in [ACTION PLAN.md](ACTION PLAN.md) an
 
 Tagged `v1.1.0`.
 
-Audio lessons and a narrated walkthrough. The nineteen syllabus lessons now exist as
-scripts with rendered audio and a transcript beside every player, and each fixture's
-walkthrough carries narration cued to its own waypoints.
+Audio lessons and a narrated walkthrough, and four engine themes on top of the
+1.0.0 model: CAD round-trip, multi-storey levels, depth schedules and annotation,
+and run analysis. A plan still goes in and sheets and a bill come out — but now
+the plate can stack storeys, the issue set carries its schedules and a key plan,
+the geometry round-trips back into CAD, and two stored runs can be diffed.
 
 ### Added
 
@@ -24,12 +26,28 @@ walkthrough carries narration cued to its own waypoints.
   `public/audio-player.js`; `npm run audio:render`.
 - Dwells record the program underfoot (`programAt`), so caption and eye height cannot
   disagree.
+- **CAD round-trip.** `GET /sheets.dxf` exports the plate back to DXF (the inverse of the
+  planner's DXF import) and `GET /clashes.bcf` writes the run's open exceptions as a
+  BCF-style report, so coordination travels back into a BIM tool.
+- **Multi-storey levels.** A plan is a stack of levels: every element carries a level, the
+  plate is lifted a whole storey height, clash detection is per storey (a service never
+  picks up a host through a slab), the walkthrough climbs a storey, and the sheet set
+  names its level (`01`, or the span `01–02`). A two-storey `stack` fixture proves it.
+- **Depth schedules and annotation.** Window/glazing (W-701), finishes (F-601) and
+  equipment (E-801) schedules join the door schedule, each reconciling one row per element
+  family; every drawing sheet carries a storey key plan, and a reissued sheet carries a
+  revision cloud.
+- **Run analysis.** `server/lib/runs.js` stores a light element snapshot per run and diffs
+  two runs into added/removed/moved elements and resolved/opened clashes; the comparison
+  dashboard renders the diff with a before/after clash plate.
 
 ### Changed
 
 - Walkthrough captions are derived, not listed. A fixture's dwell count can change without
   stranding a line.
 - The audio codec is μ-law G.711 at 8 kHz, 4.6:1 against the previous PCM.
+- The issue set is ten sheets (three more schedules), not seven.
+- The 1.0.0 limit "one plate, one storey" is lifted: a plate stacks storeys.
 
 ### Fixed
 

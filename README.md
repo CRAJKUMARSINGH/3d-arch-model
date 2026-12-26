@@ -28,37 +28,68 @@ Plan a run from the shell:
 
     GET  /fixtures            list the built-in plans
     POST /run                 {"fixture":"mall"} for the 120 × 40 m retail plate
+    GET  /sheets.dxf          the same plate back out as DXF
+    GET  /clashes.bcf         the run's open exceptions as a BCF report
 
 `demo` is the default and is small enough to read in one screen. `mall` is the
-realistic load: 19 rooms, food court, anchor, plant core, wet services. Its
-single corridor still walks: the camera path spans the corridor when a plate
-offers only one circulation room.
+realistic load: 19 rooms, food court, anchor, plant core, wet services. `stack`
+is two storeys over one footprint. Its single corridor still walks: the camera
+path spans the corridor when a plate offers only one circulation room.
 
-The compute routes cost real CPU, so `/run`, `/boq.csv`, `/boq.xlsx` and
-`/sheets.pdf` sit behind a signed `HttpOnly` session cookie and a per-session run
-budget; an over-budget caller gets a `429` with `retryAfter`. A finished run is
-replayable at `GET /run/:id` and listed at `GET /runs`.
+The compute routes cost real CPU, so `/run`, `/boq.csv`, `/boq.xlsx`,
+`/sheets.pdf`, `/sheets.dxf` and `/clashes.bcf` sit behind a signed `HttpOnly`
+session cookie and a per-session run budget; an over-budget caller gets a `429`
+with `retryAfter`. A finished run is replayable at `GET /run/:id`, listed at
+`GET /runs`, and two runs diff at `GET /runs/diff?a=<id>&b=<id>`.
 
 ## Sheets
 
-A finished run produces seven sheets, in order — a coordination plan plate first,
-then the disciplines:
+A finished run produces ten sheets, in order — a coordination plan plate first,
+then the disciplines and their schedules:
 
 | Sheet | Content |
 | --- | --- |
-| C-001 | Level 01 coordination plan — every discipline, the legends, this run's element count, one marker per open clash |
+| C-001 | Level 01 coordination plan — every discipline, the legends, this run's element count, one marker per open clash, a key plan |
 | A-101 | GA plan — dimensions, room tags, door tags |
 | A-102 | Reflected ceiling plan |
 | S-201 | Structural framing |
 | M-301 | Services |
 | D-501 | Door schedule, cross-referenced to A-101 |
+| W-701 | Window & glazing schedule — one line per glazed opening |
+| F-601 | Finishes & materials schedule — one line per room finish |
+| E-801 | Equipment schedule — one line per kit item |
 | Q-401 | Bill of quantities, measured after resolution |
 
 Each sheet carries a revision (`A`…`Z`, then `AA`); reissuing a sheet bumps the
-letter and keeps the copy it superseded. The whole issue set prints to a single
-PDF, one page per sheet number, at `GET /sheets.pdf`; the bill downloads as CSV
-(`/boq.csv`) or XLSX (`/boq.xlsx`) off the same done payload. Sheets print in
-the chosen locale (`en` or `de`) via `server/lib/i18n.js`.
+letter and keeps the copy it superseded, and a reissued sheet prints a revision
+cloud. The whole issue set prints to a single PDF, one page per sheet number, at
+`GET /sheets.pdf`; the bill downloads as CSV (`/boq.csv`) or XLSX (`/boq.xlsx`)
+off the same done payload. Sheets print in the chosen locale (`en` or `de`) via
+`server/lib/i18n.js`.
+
+## Levels
+
+A plan is a **stack of storeys**. Each room carries a level, every element is
+lifted a whole storey (`LEVEL_H`), clash detection runs per storey (a service
+never picks up a host through a slab), the walkthrough climbs between floor
+plates, and the sheet set names its level — `01` for a single plate, the span
+`01–02` for a stack. A single-storey plan is level 0 and reads exactly as it did
+at 1.0.0. The `stack` fixture is two storeys over one 48 × 19 m footprint.
+
+## CAD round-trip
+
+The planner reads DXF/DWG in; the same plate goes back out with
+`GET /sheets.dxf`, and the run's open exceptions become a BCF-style report at
+`GET /clashes.bcf` — a `bcfzip` with one topic, markup and a viewpoint per open
+exception — so coordination travels back into a BIM tool.
+
+## Run analysis
+
+Every run is stored with a light element snapshot and its clash list. Two stored
+runs diff at `GET /runs/diff?a=<id>&b=<id>` into elements **added**, **removed**
+and **moved** and clashes **resolved** and **opened**; the comparison dashboard
+(`/compare-page`) renders that diff with a before/after clash plate.
+
 
 ## Workflows
 
@@ -139,7 +170,7 @@ agree element-for-element.
 
 ## Limits
 
-- **Scope is one plate, one storey.** IFC round-trip, structural analysis, a live
+- **Scope is a stack of rectilinear storeys.** IFC round-trip, structural analysis, a live
   cost database and multi-user editing are each their own product and are not here.
 - **The bill is measured, not tendered.** Quantities come from geometry and rates
   from the brief; the tie-out to `boq.total` is exact, but it is not a cost plan.
@@ -158,7 +189,7 @@ agree element-for-element.
 
 ## Tests
 
-Thirty files, run with `npm test`. Nothing in the suite touches the network.
+Forty files, run with `npm test`. Nothing in the suite touches the network.
 `npm run compare` gates fixture regressions against `compare.baseline.json`;
 after a deliberate fixture change, re-cut the baseline with
 `npm run compare:update` — and only on `main`, which the guard enforces.

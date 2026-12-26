@@ -5,7 +5,7 @@ import { compareAll } from '../scripts/compare.js';
 test('all three plates complete and report comparable metrics', async () => {
   const rows = await compareAll();
 
-  assert.deepEqual(rows.map((r) => r.id), ['demo', 'clinic', 'mall']);
+  assert.deepEqual(rows.map((r) => r.id), ['demo', 'clinic', 'mall', 'stack']);
   for (const r of rows) {
     assert.ok(r.elements > 0);
     assert.equal(r.resolved + r.open + r.reverted, r.clashes);

@@ -43,6 +43,6 @@ test('the pipeline issue set prints one PDF page per sheet number', async () => 
 
   const { pages, texts } = readPdf(toPdf(done.drawings));
   assert.equal(pages, done.drawings.length);
-  assert.deepEqual(done.sheets.map((s) => s.no), ['C-001', 'A-101', 'A-102', 'S-201', 'M-301', 'D-501', 'Q-401']);
+  assert.deepEqual(done.sheets.map((s) => s.no), ['C-001', 'A-101', 'A-102', 'S-201', 'M-301', 'D-501', 'W-701', 'F-601', 'E-801', 'Q-401']);
   for (const s of done.sheets) assert.ok(texts.some((t) => t.includes(`SHEET ${s.no}`)), `${s.no} must be printed`);
 });

@@ -2,10 +2,11 @@ import { detect, buildIndex } from './lib/clash.js';
 import { resolveIterative } from './lib/resolve.js';
 import { takeoff } from './lib/boq.js';
 import { sheets, boqSheet } from './lib/drawings.js';
+import { levelsOf } from './lib/plan.js';
 import { current as currentRev } from './lib/revisions.js';
 import { nextId } from './lib/runs.js';
 import { resetIds as resetInteriorIds } from './lib/interiors.js';
-import { resetIds as resetElementIds } from './lib/model.js';
+import { resetIds as resetElementIds, levelLabel } from './lib/model.js';
 import { planner } from './agents/planner.js';
 import { architecture } from './agents/architecture.js';
 import { structural } from './agents/structural.js';
@@ -68,7 +69,7 @@ export async function runPipeline(plan, emit) {
   const boq = takeoff(elements, { multiplier });
   const model = { elements, counts, brief, boq, plan };
 
-  const drawings = [...sheets(model, plan, { open: remaining, revFor: currentRev }), boqSheet(boq, currentRev('Q-401'), plan.lang)];
+  const drawings = [...sheets(model, plan, { open: remaining, revFor: currentRev }), boqSheet(boq, currentRev('Q-401'), plan.lang, levelLabel(levelsOf(plan)))];
   const rev = drawings.map((d) => d.rev ?? 'A').sort().pop() ?? 'A';
   const done = {
     id: nextId(plan.name ?? plan.source ?? plan.filename),

@@ -17,6 +17,14 @@ export const PROGRAM_DOOR = { office: 900, retail: 1200, wet: 900, plant: 1000, 
 export const clampLevel = (level) => Math.max(0, Math.round(Number(level) || 0));
 export const levelElevation = (level) => clampLevel(level) * LEVEL_H;
 
+// The label a sheet names itself by: '01' for one storey, '01–02' for a stack.
+export const levelLabel = (levels) => {
+  const pad = (n) => String(n + 1).padStart(2, '0');
+  const list = [...new Set((levels ?? []).map(clampLevel))].sort((a, b) => a - b);
+  if (!list.length) return pad(0);
+  return list[0] === list.at(-1) ? pad(list[0]) : `${pad(list[0])}–${pad(list.at(-1))}`;
+};
+
 const seqs = new Map();
 export const resetIds = () => seqs.clear();
 

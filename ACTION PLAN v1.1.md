@@ -47,7 +47,7 @@ The features the patches deliver:
 
 ## 2. The v1.1 weeks
 
-### Week 1 — Audio lessons and a narrated walkthrough (patch.txt P-01…P-22) — in progress
+### Week 1 — Audio lessons and a narrated walkthrough (patch.txt P-01…P-22) — done
 - **Ship:** nineteen lesson scripts under `skills/narration/lessons.md` (4/4/4/4/3, one per syllabus
   lesson), rendered to `audio/` by `scripts/render-audio.js` (offline μ-law by default, `--pcm` wideband,
   `--tts` a provider voice), with `audio/manifest.json` carrying per-lesson `seconds`, `bytes`, `sha256`
@@ -66,7 +66,7 @@ The features the patches deliver:
   sheet are asserted; chapters are measured, monotonic and inside the file; `npm test` green;
   `npm run compare` within baseline (audio touches no geometry; the dwell field is additive).
 
-### Week 2 — CAD round-trip: DXF export + BCF-style clash report (theme 1)
+### Week 2 — CAD round-trip: DXF export + BCF-style clash report (theme 1) — done
 - Export the sheet set back to DXF (a sibling of the existing DXF **import**), and emit a BCF-style clash
   report (topic per open exception) so coordination goes back into CAD/BIM tools.
 - **Files (planned):** `server/lib/dxf-out.js`, `server/lib/bcf.js`, `server/index.js`
@@ -74,7 +74,7 @@ The features the patches deliver:
 - **Gate:** a round-trip (import → export → re-import) preserves room outline area within tolerance; every
   open exception appears once in the BCF; `npm test` + `npm run compare` green.
 
-### Week 3 — Multi-storey levels (theme 2)
+### Week 3 — Multi-storey levels (theme 2) — done
 - A plan becomes a stack of levels; sheets gain a level axis; the coordination plate and the walkthrough
   extend vertically. Lifts the stated "one plate, one storey" limit.
 - **Files (planned):** `server/lib/model.js` (level on elements), `server/lib/plan.js` (levels intake),
@@ -82,20 +82,20 @@ The features the patches deliver:
 - **Gate:** a two-level plate runs; clash detection is level-aware (no false pairs across a slab); the
   sheet set names its level; `npm test` + `npm run compare` green.
 
-### Week 4 — Depth schedules & annotation (theme 3)
+### Week 4 — Depth schedules & annotation (theme 3) — done
 - Window schedule, finishes/material schedule, equipment schedule, revision clouds and a key plan,
   cross-referenced to A-101 as D-501 already is.
 - **Files (planned):** `server/lib/drawings.js`, `server/lib/dims.js`, fixtures, tests.
 - **Gate:** each new schedule reconciles its rows to the model (one row per element family); revision
   clouds sit on the sheets they revise; `npm test` + `npm run compare` green.
 
-### Week 5 — Run analysis & diffing (theme 4)
+### Week 5 — Run analysis & diffing (theme 4) — done
 - Run-to-run diffing and a before/after clash visualisation over the stored runs; a compare dashboard.
 - **Files (planned):** `server/lib/runs.js`, `public/compare.html`, `public/app.js`, tests.
 - **Gate:** diffing two runs reports added/removed/moved elements and resolved/opened clashes; the
   dashboard renders the diff; `npm test` + `npm run compare` green.
 
-### Week 6 — Release 1.1.0
+### Week 6 — Release 1.1.0 — done (tag `v1.1.0` pending)
 - README (Audio lessons section + CLI round-trip), CHANGELOG `## [1.1.0]`, `package.json` → `1.1.0`,
   `release.test.js` reading the version dynamically, tag `v1.1.0`.
 - **Gate:** `npm start` serves; `npm test` green; `npm run compare` within baseline.

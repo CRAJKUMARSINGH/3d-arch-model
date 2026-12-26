@@ -12,7 +12,7 @@ import { compareAll } from '../scripts/compare.js';
 import { loadBaseline, saveBaseline, check, tolerance, assertBaselineWritable } from '../scripts/thresholds.js';
 import { read as readHistory } from '../scripts/history.js';
 import { openStream, emitter } from './sse.js';
-import { save as saveRun, load as loadRun, list as listRuns } from './lib/runs.js';
+import { save as saveRun, load as loadRun, list as listRuns, diff as diffRuns } from './lib/runs.js';
 import { toCsv, toXlsx } from './lib/boq.js';
 import { toDxf } from './lib/dxf-out.js';
 import { buildBcf } from './lib/bcf.js';
@@ -76,6 +76,15 @@ app.get('/run/:id', (req, res) => {
 });
 
 app.get('/runs', (_, res) => res.json({ runs: listRuns() }));
+
+// Week 5: two stored runs, compared — added/removed/moved elements and
+// resolved/opened clashes — read straight off what each run put on disk.
+app.get('/runs/diff', (req, res) => {
+  const before = loadRun(String(req.query.a ?? ''));
+  const after = loadRun(String(req.query.b ?? ''));
+  if (!before || !after) return res.status(404).json({ error: 'unknown run' });
+  res.json({ a: before, b: after, diff: diffRuns(before, after) });
+});
 
 // The bill of quantities off the same done payload the run streams out, as a
 // spreadsheet-ready CSV or a working XLSX. The fixture picks the plate.
