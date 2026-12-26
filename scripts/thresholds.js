@@ -36,10 +36,10 @@ export function check(rows, baseline, tol = 0) {
       if (r[metric] > limit) breaches.push({ id: r.id, metric, value: r[metric], limit, over: r[metric] - limit });
     }
 
-    const rate = r.clashes ? (r.open / r.clashes) * 100 : 0;
+    const rate = r.clashes ? +((r.open / r.clashes) * 100).toFixed(2) : 0;
     const rateLimit = (b.openRate ?? DEFAULT_RATE) + tol;
     if (rate > rateLimit) {
-      breaches.push({ id: r.id, metric: 'openRate', value: +rate.toFixed(2), limit: +rateLimit.toFixed(2), over: +(rate - rateLimit).toFixed(2) });
+      breaches.push({ id: r.id, metric: 'openRate', value: rate, limit: +rateLimit.toFixed(2), over: +(rate - rateLimit).toFixed(2) });
     }
 
     if (r.raiseWarn) {
