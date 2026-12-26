@@ -31,6 +31,13 @@ jobs:
           node-version: 22
           cache: npm
 
+      # The same check a hand-cut tag meets on the machine. Placed before the
+      # suite so an unsigned or unrecorded tag is refused at the door, not after
+      # twenty minutes of work.
+      - name: tag is signed and recorded
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node scripts/tag-check.js "${GITHUB_REF_NAME#v}"
+
       - name: install
         run: npm ci || npm install
 

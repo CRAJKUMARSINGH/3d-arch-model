@@ -13,7 +13,9 @@
     "compare:history": "node scripts/compare.js --history",
     "compare:seed": "node scripts/seed-history.js",
     "audio:render": "node scripts/render-audio.js",
-    "release": "node scripts/release-check.js"
+    "release": "node scripts/release-check.js",
+    "tag": "node scripts/tag.js",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": { "express": "^4.19.2" }
 }

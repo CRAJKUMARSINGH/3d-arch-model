@@ -1,0 +1,16 @@
+#!/bin/sh
+# A hand-cut tag cannot slip out: every v* ref is checked against its sign-off
+# block before the push is allowed through.
+
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_ref" in
+    refs/tags/v*)
+      version="${local_ref#refs/tags/v}"
+      if [ "$remote_sha" = "$zero" ]; then
+        node scripts/tag-check.js "$version" || exit 1
+      fi
+      ;;
+  esac
+done
+exit 0

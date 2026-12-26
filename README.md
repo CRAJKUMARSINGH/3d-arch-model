@@ -23,6 +23,8 @@ every machine.
 | `npm test` | The whole suite, no network |
 | `npm run compare` | Gate fixture regressions against `compare.baseline.json` |
 | `npm run compare:update` | Re-cut the baseline after a deliberate fixture change (main only) |
+| `npm run tag <version>` | Cut the annotated release tag once the block is signed (refuses a dirty tree) |
+| `npm run hooks:install` | Point git at `.githooks/` so the pre-push tag check runs — once per clone |
 
 Plan a run from the shell:
 
@@ -195,7 +197,7 @@ agree element-for-element.
 
 ## Tests
 
-Forty-five files, run with `npm test`. Nothing in the suite touches the network.
+Forty-eight files, run with `npm test`. Nothing in the suite touches the network.
 `npm run compare` gates fixture regressions against `compare.baseline.json`;
 after a deliberate fixture change, re-cut the baseline with
 `npm run compare:update` — and only on `main`, which the guard enforces.

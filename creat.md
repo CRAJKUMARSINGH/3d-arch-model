@@ -151,10 +151,21 @@ refreshed at least every 12 minutes and summarised in `README.md`.
   line) — rewritten to `(?:^|\n)## \[…` and re-run green; and `release-check.js`
   could not spawn `npm` on Windows — Node refuses a `.cmd` without a shell, so it
   now shells out on Windows only.
+- **Tag guard.** `scripts/tag-check.js` is the one read that stands between a
+  version and its tag: it refuses a version that disagrees with `package.json`, a
+  `CHANGELOG` entry with no heading or a `Sign-off pending` marker, a `creat.md`
+  block missing any of the seven record lines, and a block whose second reader is
+  still `pending`. `scripts/tag.js` (`npm run tag <version>`) refuses a dirty
+  tree, runs the check, then cuts an annotated tag; `.githooks/pre-push`
+  (`npm run hooks:install`, once per clone) runs the same check on every new `v*`
+  ref, so a hand-cut tag cannot leave the machine; and `release.yml`'s gate runs
+  it first, so CI refuses an unsigned tag at the door.
+  `docs/release-log-example.md` is the worked read that fails on a boundary
+  struck for work that has not landed. `test/tag.test.js` holds the chain.
 
 ### Current state
-- `npm test`: **344 pass / 0 fail** (338 + the six release-workflow guards added
-  this cycle); `npm run compare` within baseline (tolerance 0) for demo / clinic /
+- `npm test`: **350 pass / 0 fail** (344 + the six tag-guard tests added this
+  cycle); `npm run compare` within baseline (tolerance 0) for demo / clinic /
   mall / stack. `npm run release` exits 0 (Limits parity ✓, suite ✓, compare ✓,
   pack contents ✓).
 - `npm start` serves; run-diff verified live (identical runs diff to zero;
