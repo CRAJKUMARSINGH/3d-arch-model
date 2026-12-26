@@ -95,6 +95,22 @@ verbatim at `GET /skills/<name>`:
 Each skill also has a written narration script under `skills/narration/`; the
 lesson pages print that script word for word, and a test holds the two in step.
 
+## Audio lessons
+
+The nineteen syllabus lessons each carry a rendered audio track and a transcript, and the
+walkthrough carries a narration cued to its own waypoints — one track per fixture, cut from
+the walk so the voice and the camera cannot separate.
+
+```
+npm run audio:render            # offline voice, μ-law, 8 kHz
+npm run audio:render -- --pcm   # wideband 16-bit, ~5× the bytes
+OPENAI_API_KEY=… npm run audio:render -- --tts   # provider voice
+```
+
+The offline path is a formant synthesiser with no dependencies: deterministic, intelligible,
+and obviously synthetic. The provider path writes real voice for the same slugs. Captions
+render from the cue sheet, so a walkthrough is usable muted.
+
 ## Course surfaces
 
 | Route | Content |
@@ -136,6 +152,9 @@ agree element-for-element.
   model is configured the run is reproducible on purpose, not "AI-free".
 - **DXF import reads `ENTITIES` and `BLOCKS`.** DWG needs an installed converter
   (LibreDWG `dwg2dxf` or ODA File Converter; `DWG2DXF_BIN` overrides discovery).
+- **The offline voice is telephone-grade.** μ-law at 8 kHz with a rule-based synthesiser
+  behind it. Fine as a lesson bed, not a voice-over. `--pcm` and `--tts` are the way out,
+  and the transcripts are the source either way.
 
 ## Tests
 
@@ -159,3 +178,11 @@ week on a red gate. Content first (catalogue parity), then the engine backlog
 (B-01…B-25), then hardening and the 1.0.0 release. The plan of record is
 [ACTION PLAN.md](ACTION PLAN.md); the closed engine items are in
 [docs/backlog.md](docs/backlog.md).
+
+## Standing orders
+
+- **Session log** — the working session is logged in [creat.md](creat.md) and
+  refreshed at least every 12 minutes; this section is the pointer to it.
+- **Folders are kept** — directories are never deleted, even when empty.
+- **Assets** — the `CODE JUNCTION/` transcripts and attached assets stay on
+  disk at the repo root (gitignored, not shipped).

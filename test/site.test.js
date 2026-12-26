@@ -106,6 +106,13 @@ test('the drawing issue set downloads as a PDF', () => {
   assert.match(server, /application\/pdf/, 'the PDF route must set the PDF content type');
 });
 
+test('the plate exports to DXF and the open clashes to a BCF report', () => {
+  assert.match(server, /app\.get\('\/sheets\.dxf'/, 'the server must expose the DXF export');
+  assert.match(server, /app\.get\('\/clashes\.bcf'/, 'the server must expose the BCF clash report');
+  assert.match(server, /application\/dxf/, 'the DXF route must set the DXF content type');
+  assert.match(server, /application\/zip/, 'the BCF route must set the zip content type');
+});
+
 test('a finished run is replayable after the stream closes', () => {
   assert.match(server, /app\.get\('\/run\/:id'/, 'the server must expose a run replay');
   assert.match(server, /app\.get\('\/runs'/, 'the server must list the stored runs');
@@ -115,7 +122,7 @@ test('a finished run is replayable after the stream closes', () => {
 test('the compute endpoints sit behind a signed session and a rate limit', () => {
   assert.match(server, /app\.post\('\/run',\s*requireSession,/, 'the run route must carry the session guard');
   assert.match(server, /requireSession/, 'the guard must be imported');
-  for (const route of ['/boq\\.csv', '/boq\\.xlsx', '/sheets\\.pdf']) {
+  for (const route of ['/boq\\.csv', '/boq\\.xlsx', '/sheets\\.pdf', '/sheets\\.dxf', '/clashes\\.bcf']) {
     assert.match(server, new RegExp(`app\\.get\\('${route}',\\s*requireSession,`), `${route} must carry the session guard too`);
   }
 });
@@ -202,7 +209,7 @@ test('every internal link in the site pages resolves to a known route', () => {
     '/examples/4-walkthrough.html', '/examples/5-boq.html', '/compare-page', '/history']);
   for (const page of [masterclass, syllabus, certificate, examplesIndex, ...examplePages]) {
     for (const [, href] of page.matchAll(/href="(\/[^"]*)"/g)) {
-      const route = href.split('?')[0];
+      const route = href.split(/[?#]/)[0];
       assert.ok(known.has(route), `unresolved internal link: ${href}`);
     }
   }

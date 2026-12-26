@@ -1,5 +1,5 @@
 import * as G from './geom.js';
-import { CEIL_H } from './model.js';
+import { CEIL_H, clampLevel } from './model.js';
 
 const RULES = [
   [/toilet|wc|rest|wash|shower/i, 'wet'],
@@ -13,7 +13,15 @@ const RULES = [
   [/treatment|exam|waiting|entrance|imaging/i, 'office']
 ];
 
-const programOf = (name) => (RULES.find(([re]) => re.test(name)) || [null, null])[1];
+export const programOf = (name) => (RULES.find(([re]) => re.test(name)) || [null, null])[1];
+
+// The storeys a plan actually stacks, ascending. A single-storey plate is [0].
+export function levelsOf(plan) {
+  const levels = new Set((plan?.rooms || []).map((r) => clampLevel(r.level)));
+  if (!levels.size) levels.add(0);
+  return [...levels].sort((a, b) => a - b);
+}
+
 const UNITS = { 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1000 };
 
 export function parsePlan(text, filename = 'plan.json') {
@@ -23,7 +31,7 @@ export function parsePlan(text, filename = 'plan.json') {
   throw new Error('Unsupported plan. Send .json or .dxf.');
 }
 
-function normalise(raw, { void: planVoid = 0 } = {}) {
+function normalise(raw, { void: planVoid = 0, level: planLevel = 0 } = {}) {
   if (!Array.isArray(raw) || raw.length === 0) throw new Error('Plan has no rooms.');
   if (raw.length > 400) throw new Error('Cap is 400 rooms per run.');
 
@@ -42,6 +50,9 @@ function normalise(raw, { void: planVoid = 0 } = {}) {
       id: String(r.id || `R${String(i + 1).padStart(3, '0')}`),
       name,
       program,
+      // A storey index. Absent, it is the plan's own storey — 0 for every plan
+      // that predates levels, so single-storey geometry is unchanged.
+      level: clampLevel(r.level ?? planLevel),
       void: Math.max(0, Math.round(Number(r.void ?? planVoid))),
       poly,
       holes: (r.holes || []).map((h) => h.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }))),
@@ -74,6 +85,22 @@ function plateBbox(rooms, planVoid = 0) {
   };
 }
 
+// A plan is a flat room list, a flat list plus a default storey, or an explicit
+// stack of levels (each level's index or its own `level`). All three reduce to
+// the one flat list the engine already understands.
+function roomsFromDoc(doc) {
+  if (Array.isArray(doc.rooms)) return { rooms: doc.rooms, level: clampLevel(doc.level) };
+  if (Array.isArray(doc.levels)) {
+    const rooms = [];
+    doc.levels.forEach((lvl, i) => {
+      const level = clampLevel(lvl.level ?? i);
+      for (const r of lvl.rooms ?? []) rooms.push({ level, ...r, level: r.level ?? level });
+    });
+    return { rooms, level: 0 };
+  }
+  return { rooms: [], level: 0 };
+}
+
 function fromJson(text, filename) {
   let doc;
   try { doc = JSON.parse(text); }
@@ -81,12 +108,14 @@ function fromJson(text, filename) {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new Error('Plan must be a JSON object.');
 
   const planVoid = Math.max(0, Math.round(Number(doc.void ?? 0)));
-  const rooms = normalise(doc.rooms, { void: planVoid });
+  const { rooms: raw, level } = roomsFromDoc(doc);
+  const rooms = normalise(raw, { void: planVoid, level });
   return {
     filename,
     void: planVoid,
     units: 'mm',
     source: 'json',
+    level,
     rooms,
     bbox: plateBbox(rooms, planVoid),
     gridLines: doc.gridLines ?? [],

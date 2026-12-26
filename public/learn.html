@@ -141,6 +141,26 @@
     <h2>1 — Plan intake <em>01-plan-intake</em></h2>
     <p class="access" data-state="preview">Free preview</p>
     <div class="gated">
+    <article class="lesson" id="1-1-install-and-first-run" data-lesson="1-1-install-and-first-run">
+      <h3>1.1 Install and first run</h3>
+      <p>Install, then run <code>npm test</code> and <code>npm start</code>. The engine runs offline — no API key required.</p>
+      <div class="player" data-audio="1-1-install-and-first-run" data-src="/audio/1-1-install-and-first-run.wav"></div>
+    </article>
+    <article class="lesson" id="1-2-repo-and-skill-layout" data-lesson="1-2-repo-and-skill-layout">
+      <h3>1.2 Repo and skill layout</h3>
+      <p>Where the engine, the skills and the fixtures live, and how a plan reaches intake.</p>
+      <div class="player" data-audio="1-2-repo-and-skill-layout" data-src="/audio/1-2-repo-and-skill-layout.wav"></div>
+    </article>
+    <article class="lesson" id="1-3-the-plan-intake-contract" data-lesson="1-3-the-plan-intake-contract">
+      <h3>1.3 The plan intake contract</h3>
+      <p>The contract every plan is normalised into: rooms, programs and a derived bounding box.</p>
+      <div class="player" data-audio="1-3-the-plan-intake-contract" data-src="/audio/1-3-the-plan-intake-contract.wav"></div>
+    </article>
+    <article class="lesson" id="1-4-reading-a-run" data-lesson="1-4-reading-a-run">
+      <h3>1.4 Reading a run</h3>
+      <p>Read a skill file end to end and run its checkpoint against the streamed pipeline.</p>
+      <div class="player" data-audio="1-4-reading-a-run" data-src="/audio/1-4-reading-a-run.wav"></div>
+    </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
       <p>The plan intake is the only place a plan is allowed to be ambiguous, and it is still the strictest file in the repo. Everything downstream trusts the room ids, the programs and the bounding box it returns.</p>
@@ -159,6 +179,26 @@
     <p class="access" data-state="locked">Locked</p>
     <p class="locked-msg">This lesson is part of the paid masterclass. <a href="/masterclass">Register</a> — or enter your enrolment reference above — to unlock the rest of this course.</p>
     <div class="gated">
+    <article class="lesson" id="2-1-plate-to-rooms" data-lesson="2-1-plate-to-rooms">
+      <h3>2.1 Plate to rooms</h3>
+      <p>Derive the floor plate, the grid and the bounding box from the rooms, never by hand.</p>
+      <div class="player" data-audio="2-1-plate-to-rooms" data-src="/audio/2-1-plate-to-rooms.wav"></div>
+    </article>
+    <article class="lesson" id="2-2-grid-and-columns" data-lesson="2-2-grid-and-columns">
+      <h3>2.2 Grid and columns</h3>
+      <p>Place columns on the grid and index the model so a clash search stays fast.</p>
+      <div class="player" data-audio="2-2-grid-and-columns" data-src="/audio/2-2-grid-and-columns.wav"></div>
+    </article>
+    <article class="lesson" id="2-3-massing-extrusion" data-lesson="2-3-massing-extrusion">
+      <h3>2.3 Massing extrusion</h3>
+      <p>Extrude walls, columns and beams into an editable model, beams 600 deep under the slab.</p>
+      <div class="player" data-audio="2-3-massing-extrusion" data-src="/audio/2-3-massing-extrusion.wav"></div>
+    </article>
+    <article class="lesson" id="2-4-determinism-and-seeds" data-lesson="2-4-determinism-and-seeds">
+      <h3>2.4 Determinism and seeds</h3>
+      <p>Coordinate six agents on one model through the ladder resolver, deterministically.</p>
+      <div class="player" data-audio="2-4-determinism-and-seeds" data-src="/audio/2-4-determinism-and-seeds.wav"></div>
+    </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
       <p>Massing turns the plate into floors, walls, columns, beams and a grid. It is workflow one of the masterclass, and its job is to be honest about geometry rather than pretty.</p>
@@ -178,6 +218,26 @@
     <p class="access" data-state="locked">Locked</p>
     <p class="locked-msg">This lesson is part of the paid masterclass. <a href="/masterclass">Register</a> — or enter your enrolment reference above — to unlock the rest of this course.</p>
     <div class="gated">
+    <article class="lesson" id="3-1-sheet-set-and-title-blocks" data-lesson="3-1-sheet-set-and-title-blocks">
+      <h3>3.1 Sheet set and title blocks</h3>
+      <p>Six titled sheets, each a pure function of the model, so a sheet cannot drift from the geometry it draws.</p>
+      <div class="player" data-audio="3-1-sheet-set-and-title-blocks" data-src="/audio/3-1-sheet-set-and-title-blocks.wav"></div>
+    </article>
+    <article class="lesson" id="3-2-dimensions-and-tags" data-lesson="3-2-dimensions-and-tags">
+      <h3>3.2 Dimensions and tags</h3>
+      <p>Chain dimensions measured in model space and drawn on the sheet, skipping segments under 700 mm.</p>
+      <div class="player" data-audio="3-2-dimensions-and-tags" data-src="/audio/3-2-dimensions-and-tags.wav"></div>
+    </article>
+    <article class="lesson" id="3-3-door-schedules-and-swings" data-lesson="3-3-door-schedules-and-swings">
+      <h3>3.3 Door schedules and swings</h3>
+      <p>Tag doors once on the plan and read the same tags in the schedule, in one pass.</p>
+      <div class="player" data-audio="3-3-door-schedules-and-swings" data-src="/audio/3-3-door-schedules-and-swings.wav"></div>
+    </article>
+    <article class="lesson" id="3-4-furniture-from-program" data-lesson="3-4-furniture-from-program">
+      <h3>3.4 Furniture from program</h3>
+      <p>Furniture, partitions and door swing placed from room program, with a 900 mm clear strip.</p>
+      <div class="player" data-audio="3-4-furniture-from-program" data-src="/audio/3-4-furniture-from-program.wav"></div>
+    </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
       <p>Documentation is six sheets, and each one is a pure function of the model, so a sheet can never disagree with the geometry it draws. A-101 is the general arrangement with dimensions and room and door tags. A-102 is the reflected ceiling, S-201 framing, M-301 services, D-501 the door schedule, Q-401 the bill.</p>
@@ -197,6 +257,16 @@
     <p class="access" data-state="locked">Locked</p>
     <p class="locked-msg">This lesson is part of the paid masterclass. <a href="/masterclass">Register</a> — or enter your enrolment reference above — to unlock the rest of this course.</p>
     <div class="gated">
+    <article class="lesson" id="4-3-measuring-and-pricing" data-lesson="4-3-measuring-and-pricing">
+      <h3>4.3 Measuring and pricing</h3>
+      <p>Take off from the resolved model and price the bill once, by multiplier, contingency at ten percent.</p>
+      <div class="player" data-audio="4-3-measuring-and-pricing" data-src="/audio/4-3-measuring-and-pricing.wav"></div>
+    </article>
+    <article class="lesson" id="4-4-revisions-and-issue-sets" data-lesson="4-4-revisions-and-issue-sets">
+      <h3>4.4 Revisions and issue sets</h3>
+      <p>Automate the whole run end to end over the streamed pipeline and read the issue set it produces.</p>
+      <div class="player" data-audio="4-4-revisions-and-issue-sets" data-src="/audio/4-4-revisions-and-issue-sets.wav"></div>
+    </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
       <p>The bill of quantities is measured, not estimated, and the order of work matters more than the arithmetic.</p>
@@ -215,6 +285,16 @@
     <p class="access" data-state="locked">Locked</p>
     <p class="locked-msg">This lesson is part of the paid masterclass. <a href="/masterclass">Register</a> — or enter your enrolment reference above — to unlock the rest of this course.</p>
     <div class="gated">
+    <article class="lesson" id="4-1-camera-path-from-circulation" data-lesson="4-1-camera-path-from-circulation">
+      <h3>4.1 Camera path from circulation</h3>
+      <p>The camera walks the circulation, not a spline you drew.</p>
+      <div class="player" data-audio="4-1-camera-path-from-circulation" data-src="/audio/4-1-camera-path-from-circulation.wav"></div>
+    </article>
+    <article class="lesson" id="4-2-eye-height-and-dwell" data-lesson="4-2-eye-height-and-dwell">
+      <h3>4.2 Eye height and dwell</h3>
+      <p>Eye height 1650, look-ahead 2500, a dwell at every room, speed 1.2 metres a second.</p>
+      <div class="player" data-audio="4-2-eye-height-and-dwell" data-src="/audio/4-2-eye-height-and-dwell.wav"></div>
+    </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
       <p>The walkthrough should read like a person walking, not a turntable.</p>
@@ -234,6 +314,21 @@
     <p class="access" data-state="locked">Locked</p>
     <p class="locked-msg">This lesson is part of the paid masterclass. <a href="/masterclass">Register</a> — or enter your enrolment reference above — to unlock the rest of this course.</p>
     <div class="gated">
+    <article class="lesson" id="5-1-program-to-zoning" data-lesson="5-1-program-to-zoning">
+      <h3>5.1 Program to zoning</h3>
+      <p>Program decides zoning: kits against the long edge, circulation rooms left clear.</p>
+      <div class="player" data-audio="5-1-program-to-zoning" data-src="/audio/5-1-program-to-zoning.wav"></div>
+    </article>
+    <article class="lesson" id="5-2-swing-clearance-rules" data-lesson="5-2-swing-clearance-rules">
+      <h3>5.2 Swing clearance rules</h3>
+      <p>A door rates off both rooms and takes the stricter side.</p>
+      <div class="player" data-audio="5-2-swing-clearance-rules" data-src="/audio/5-2-swing-clearance-rules.wav"></div>
+    </article>
+    <article class="lesson" id="5-3-redlines-to-model" data-lesson="5-3-redlines-to-model">
+      <h3>5.3 Redlines to model</h3>
+      <p>Redlines become partitions the resolver treats as solids.</p>
+      <div class="player" data-audio="5-3-redlines-to-model" data-src="/audio/5-3-redlines-to-model.wav"></div>
+    </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
       <p>Interior automation places furniture, partitions and door swing from room program, so a program change re-furnishes the room instead of waiting for a drafter.</p>
@@ -252,7 +347,7 @@
   <p class="lede" style="margin-top:30px">The whole loop, once, from a clean clone:</p>
   <div class="run"><b>npm install</b><br><b>npm test</b><br><b>npm start</b><br># open http://localhost:3000</div>
 
-  <section class="lesson" data-access="preview">
+  <section class="lesson" id="resolver-lesson" data-access="preview">
     <header>
       <div class="kicker">Week 3 · resolver · free preview</div>
       <h1>The ladder, one rung at a time</h1>
@@ -353,7 +448,9 @@
     <p class="next">A plate that cannot absorb the service is a finding, not a failure. Exception reasons are read by a human; B-06 made the void one of them.</p>
   </section>
 </main>
-<script>
+<script type="module">
+  import { makeStore } from '/audio-progress.js';
+
   // --- course progress (local) ---
   const KEY = 'aecforge:learn';
   const state = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
@@ -420,7 +517,9 @@
 
   // --- portable progress: the JSON leaves this browser and restores anywhere ---
   document.getElementById('exportProgress').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify({ app: 'aecforge', modules: [...state] }, null, 2)], { type: 'application/json' });
+    const payload = JSON.stringify({ app: 'aecforge', modules: [...state] }, null, 2);
+    const doc = makeStore(localStorage).merge(JSON.parse(payload));
+    const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -438,6 +537,10 @@
       const valid = new Set(boxes.map((b) => b.dataset.done));
       mods.forEach((m) => { if (valid.has(m)) state.add(m); });
       localStorage.setItem(KEY, JSON.stringify([...state]));
+      const store = makeStore(localStorage);
+      for (const [slug, entry] of Object.entries(doc.audio || {})) {
+        if (entry && typeof entry.at === 'number') store.write(slug, entry.sha, entry.at, !!entry.done);
+      }
       paintProgress();
     } catch {
       alert('That file is not an AEC Forge progress export.');
@@ -652,6 +755,33 @@
       synth.speak(u);
     });
   });
+</script>
+<script type="module">
+  // --- rendered lesson audio: one player per lesson, timing things off the manifest.
+  // The manifest is the same file the renderer writes, so a lesson with no audio still
+  // mounts from its transcript.
+  import { mountPlayer } from '/audio-player.js';
+
+  let manifest = null;
+  try {
+    const res = await fetch('/audio/manifest.json');
+    if (res.ok) manifest = await res.json();
+  } catch { /* audio not rendered yet; the transcripts still read */ }
+
+  const byslug = new Map((manifest?.lessons || []).map((l) => [l.slug, l]));
+
+  for (const host of document.querySelectorAll('.player')) {
+    const slug = host.dataset.audio;
+    const entry = byslug.get(slug);
+    mountPlayer(host, {
+      slug,
+      src: host.dataset.src,
+      seconds: Number(entry?.seconds ?? host.dataset.seconds ?? 0),
+      chapters: entry?.chapters ?? [],
+      sha: entry?.sha256,
+      transcript: host.closest('.lesson').querySelector('p').textContent
+    });
+  }
 </script>
 </body>
 </html>

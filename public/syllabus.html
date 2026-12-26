@@ -43,10 +43,10 @@
     <h2>01 — Claude Code/ Codex Foundations for AEC Workflows <em>01-plan-intake</em> <span class="count">4 items</span></h2>
     <p>Set up the tools, the repo and the deterministic planner, so every later module runs with no API key.</p>
     <ol class="lessons">
-      <li>Set up Claude Code and Codex against this repo — no API key required</li>
-      <li>Read a 2D plan into the intake contract</li>
-      <li>Run the deterministic planner and read the strategy it chose</li>
-      <li>Read a skill file end to end and run its checkpoint</li>
+      <li><a href="/learn#1-1-install-and-first-run">Set up Claude Code and Codex against this repo — no API key required</a></li>
+      <li><a href="/learn#1-2-repo-and-skill-layout">Read a 2D plan into the intake contract</a></li>
+      <li><a href="/learn#1-3-the-plan-intake-contract">Run the deterministic planner and read the strategy it chose</a></li>
+      <li><a href="/learn#1-4-reading-a-run">Read a skill file end to end and run its checkpoint</a></li>
     </ol>
     <dl>
       <dt>You build</dt><dd>An intake contract that normalises a plan into rooms, programs and a bounding box.</dd>
@@ -60,10 +60,10 @@
     <h2>02 — From Brief to Editable 3D Model <em>02-massing-from-plan</em> <span class="count">4 items</span></h2>
     <p>Turn the plate into floors, columns, beams and a grid, and coordinate six agents on one model.</p>
     <ol class="lessons">
-      <li>Derive the floor plate, grid and bounding box from the plan</li>
-      <li>Extrude walls, columns and beams into an editable model</li>
-      <li>Index the model so a clash search stays fast</li>
-      <li>Coordinate six agents on one model through the resolver</li>
+      <li><a href="/learn#2-1-plate-to-rooms">Derive the floor plate, grid and bounding box from the plan</a></li>
+      <li><a href="/learn#2-2-grid-and-columns">Extrude walls, columns and beams into an editable model</a></li>
+      <li><a href="/learn#2-3-massing-extrusion">Index the model so a clash search stays fast</a></li>
+      <li><a href="/learn#2-4-determinism-and-seeds">Coordinate six agents on one model through the resolver</a></li>
     </ol>
     <dl>
       <dt>You build</dt><dd>The massing, the spatial index and the clash/resolve loop that the agents share.</dd>
@@ -77,10 +77,10 @@
     <h2>03 — Drawing Documentation and Interior Design Automation <em>03-documentation-sheets</em> <span class="count">4 items</span></h2>
     <p>Six titled sheets, plus furniture, partitions and door swing placed from room program.</p>
     <ol class="lessons">
-      <li>Six sheets: A-101 general arrangement, A-102 ceiling, S-201 framing, M-301 services, D-501 doors, Q-401 bill</li>
-      <li>Dimension chains measured in model space, then drawn on the sheet</li>
-      <li>Door tags numbered once and cross-referenced by the schedule</li>
-      <li>Furniture, partitions and door swing placed from room program</li>
+      <li><a href="/learn#3-1-sheet-set-and-title-blocks">Six sheets: A-101 general arrangement, A-102 ceiling, S-201 framing, M-301 services, D-501 doors, Q-401 bill</a></li>
+      <li><a href="/learn#3-2-dimensions-and-tags">Dimension chains measured in model space, then drawn on the sheet</a></li>
+      <li><a href="/learn#3-3-door-schedules-and-swings">Door tags numbered once and cross-referenced by the schedule</a></li>
+      <li><a href="/learn#3-4-furniture-from-program">Furniture, partitions and door swing placed from room program</a></li>
     </ol>
     <dl>
       <dt>You build</dt><dd>Dimensions measured in model space, door tags that cross-reference the schedule, a bill that agrees with the geometry.</dd>
@@ -94,10 +94,10 @@
     <h2>04 — Walkthroughs, BOQs, and Project Automation <em>05-walkthrough-camera</em> <span class="count">4 items</span></h2>
     <p>A camera path through the resolved model and a measured bill priced from the brief.</p>
     <ol class="lessons">
-      <li>The corridor-driven walkthrough camera path</li>
-      <li>Measure quantities from the resolved model, not the pre-clash model</li>
-      <li>Price the bill from the brief's rate table, once, by multiplier</li>
-      <li>Automate the whole run end to end over the streamed pipeline</li>
+      <li><a href="/learn#4-1-camera-path-from-circulation">The corridor-driven walkthrough camera path</a></li>
+      <li><a href="/learn#4-2-eye-height-and-dwell">Measure quantities from the resolved model, not the pre-clash model</a></li>
+      <li><a href="/learn#4-3-measuring-and-pricing">Price the bill from the brief's rate table, once, by multiplier</a></li>
+      <li><a href="/learn#4-4-revisions-and-issue-sets">Automate the whole run end to end over the streamed pipeline</a></li>
     </ol>
     <dl>
       <dt>You build</dt><dd>The corridor-driven camera path and the takeoff that reads rates once, by multiplier.</dd>
@@ -111,9 +111,9 @@
     <h2>05 — Interior Design &amp; Space Planning Automation <em>06-interior-automation</em> <span class="count">3 items</span></h2>
     <p>Program-driven kits, 900 mm circulation strips and partitions that the resolver treats as solids.</p>
     <ol class="lessons">
-      <li>Kit layout against the room polygon's long edge</li>
-      <li>900 mm circulation strips kept clear</li>
-      <li>Partitions the resolver treats as solids</li>
+      <li><a href="/learn#5-1-program-to-zoning">Kit layout against the room polygon's long edge</a></li>
+      <li><a href="/learn#5-2-swing-clearance-rules">900 mm circulation strips kept clear</a></li>
+      <li><a href="/learn#5-3-redlines-to-model">Partitions the resolver treats as solids</a></li>
     </ol>
     <dl>
       <dt>You build</dt><dd>Kit layout against the room polygon's long edge, and door swing that follows the smaller room.</dd>

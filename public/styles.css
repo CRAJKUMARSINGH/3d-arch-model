@@ -39,4 +39,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .list a { color: #60a5fa; }
 .big { font-size: 22px; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
 .meta { color: #8b93a3; font-size: 12px; margin: 8px 0 0; }
+.walk-captions { min-height: 20px; margin-top: 8px; }
+.walk-captions .cap-line { color: #cbd5e1; font-size: 14px; margin: 0; }
 @media (max-width: 1080px) { .grid { grid-template-columns: 1fr; } .stage { height: 380px; } }

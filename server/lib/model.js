@@ -11,6 +11,12 @@ export const GRID = 6000;
 export const DISC = { ARCH: 'ARCH', STR: 'STR', MEP: 'MEP', FFE: 'FFE' };
 export const PROGRAM_DOOR = { office: 900, retail: 1200, wet: 900, plant: 1000, storage: 900, circulation: 1000, boh: 900, atrium: 1000 };
 
+// A storey number is a 0-based stack index; the plate's own z origin is that
+// many storey heights above datum. A single-storey plate is level 0 and every
+// z expression reduces to what it was before levels existed.
+export const clampLevel = (level) => Math.max(0, Math.round(Number(level) || 0));
+export const levelElevation = (level) => clampLevel(level) * LEVEL_H;
+
 const seqs = new Map();
 export const resetIds = () => seqs.clear();
 
@@ -20,7 +26,7 @@ export function makeElement(p) {
   seqs.set(key, n);
   return {
     id: `${key}-${String(n).padStart(5, '0')}`,
-    level: 0,
+    level: clampLevel(p.level),
     ...p,
     meta: p.meta || {}
   };
@@ -44,12 +50,12 @@ export function centroid(a) {
   return { x: a.x + a.w / 2, y: a.y + a.d / 2, z: a.z + a.h / 2 };
 }
 
-export function wall(discipline, type, x1, y1, x2, y2, thickness, z, height, meta) {
+export function wall(discipline, type, x1, y1, x2, y2, thickness, z, height, meta, level = 0) {
   const horizontal = Math.abs(y2 - y1) < Math.abs(x2 - x1);
   const aabb = horizontal
     ? { x: Math.min(x1, x2), y: y1 - thickness / 2, z, w: Math.abs(x2 - x1), d: thickness, h: height }
     : { x: x1 - thickness / 2, y: Math.min(y1, y2), z, w: thickness, d: Math.abs(y2 - y1), h: height };
-  return makeElement({ discipline, type, aabb, meta });
+  return makeElement({ discipline, type, level, aabb, meta });
 }
 
 export function polygonElement(p) {
@@ -58,6 +64,7 @@ export function polygonElement(p) {
   return makeElement({
     discipline: p.discipline,
     type: p.type,
+    level: p.level,
     aabb: { ...box, z: p.z, h: p.h },
     outline: { poly: G.orient(p.poly, true), holes },
     area: Math.round(G.areaWithHoles(p.poly, holes)),

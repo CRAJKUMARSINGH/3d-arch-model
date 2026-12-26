@@ -82,8 +82,12 @@ export function detect(elements, { tolerance = 25, index } = {}) {
   const clashes = [];
 
   for (const svc of elements.filter(isService)) {
+    const svcLevel = svc.level ?? 0;
     for (const solid of grid.query(svc.aabb, isSolid, svc.discipline)) {
       if (solid.discipline === svc.discipline) continue;
+      // Coordination is per storey: a service never clashes with a host on
+      // another level, so a duct cannot pick up a column through the slab.
+      if ((solid.level ?? 0) !== svcLevel) continue;
       if (!overlaps(svc.aabb, solid.aabb, tolerance)) continue;
 
       const c = centroid(svc.aabb);
@@ -93,6 +97,7 @@ export function detect(elements, { tolerance = 25, index } = {}) {
         host: solid.id,
         serviceType: svc.type,
         hostType: solid.type,
+        level: svcLevel,
         at: { x: Math.round(c.x), y: Math.round(c.y), z: Math.round(c.z) },
         severity: solid.type === 'beam' || solid.type === 'column' ? 'hard' : 'soft',
         depth: Math.round(

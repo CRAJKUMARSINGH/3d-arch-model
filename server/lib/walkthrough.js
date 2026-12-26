@@ -12,6 +12,18 @@ const MAX_S = 120;
 
 const eyeFor = (program) => EYE_BY_PROGRAM[program] ?? EYE;
 
+/** The program of the room containing a point, or null in the open. */
+export function programAt(plan, point) {
+  for (const room of plan.rooms ?? []) {
+    const b = room.bbox;
+    if (!b) continue;
+    if (point.x >= b.x && point.x <= b.x + b.w && point.y >= b.y && point.y <= b.y + b.d) {
+      return room.program ?? null;
+    }
+  }
+  return null;
+}
+
 export function buildPath(plan) {
   let waypoints = (plan.rooms || [])
     .filter((r) => ['circulation', 'atrium'].includes(r.program) && r.poly?.length)
@@ -105,10 +117,38 @@ export function buildPath(plan) {
     look: targets[i]
   }));
 
+  // The walk's own waypoints, each stamped with the time the camera reaches it,
+  // the program underfoot and the eye height that program implies — so a caption
+  // and the eye can never disagree about which room the camera is in.
+  const durationS = +duration.toFixed(1);
+  const walkWaypoints = ordered.map((w) => ({ x: w.x, y: w.y, program: w.program }));
+  // Dwell times follow the tour, so the search only looks forward from the last
+  // waypoint's point. A plain nearest-point scan can latch onto the far end of
+  // the curve and send a caption backwards.
+  const dwells = [];
+  let from = 0;
+  for (const w of ordered) {
+    let best = from;
+    let bestD = Infinity;
+    for (let i = from; i < points.length; i++) {
+      const d = G.dist(points[i], w);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    from = best;
+    dwells.push({
+      at: Math.min(Number((times[best] * scale).toFixed(2)), durationS),
+      program: w.program,
+      eyeMm: eyeFor(w.program)
+    });
+  }
+
   return {
     points,
     targets,
     duration,
+    durationS,
+    waypoints: walkWaypoints,
+    dwells,
     lengthMm: Math.round(segs.reduce((s, l) => s + l, 0)),
     fov: 62,
     near: 100,
@@ -118,7 +158,7 @@ export function buildPath(plan) {
       waypoints: ordered.length,
       curvePoints: points.length,
       lengthM: +(segs.reduce((s, l) => s + l, 0) / 1000).toFixed(1),
-      durationS: +duration.toFixed(1),
+      durationS,
       speedMs: SPEED / 1000,
       eyeMm: EYE,
       dwells: ordered.length > 2 ? ordered.length - 2 : 0

@@ -4,6 +4,38 @@ All notable changes to AEC Forge. The engine backlog IDs (B-01…B-25) and the
 catalogue items (C-01…C-08) are defined in [ACTION PLAN.md](ACTION PLAN.md) and
 [docs/backlog.md](docs/backlog.md).
 
+## [1.1.0] - 2026-12-26
+
+Tagged `v1.1.0`.
+
+Audio lessons and a narrated walkthrough. The nineteen syllabus lessons now exist as
+scripts with rendered audio and a transcript beside every player, and each fixture's
+walkthrough carries narration cued to its own waypoints.
+
+### Added
+
+- Nineteen lesson scripts (`skills/narration/lessons.md`), one per syllabus lesson, with
+  audio rendered from each and a transcript beside every player.
+- `scripts/render-audio.js`: offline formant synthesis by default, provider voice on
+  `--tts`, wideband on `--pcm`; writes a hashed `audio/manifest.json`.
+- Cued walkthrough narration, one track per fixture, captions generated from the walk's
+  own dwells and programs and overridable per program in `skills/narration/walkthrough.md`.
+- `server/lib/speech.js`, `server/lib/mulaw.js`, `server/lib/captions.js`,
+  `public/audio-player.js`; `npm run audio:render`.
+- Dwells record the program underfoot (`programAt`), so caption and eye height cannot
+  disagree.
+
+### Changed
+
+- Walkthrough captions are derived, not listed. A fixture's dwell count can change without
+  stranding a line.
+- The audio codec is μ-law G.711 at 8 kHz, 4.6:1 against the previous PCM.
+
+### Fixed
+
+- `learn.html` carries all nineteen syllabus lessons instead of seven, and `syllabus.html`
+  links each one to its anchor.
+
 ## [1.0.0] - 2026-12-26
 
 Tagged `v1.0.0`.

@@ -1,4 +1,5 @@
 import { mount } from './viewer.js';
+import { mountCaptions } from './audio-player.js';
 
 const AGENTS = [
   ['archA', 'Architecture A', 'retail + atrium'],
@@ -13,7 +14,29 @@ const $ = (id) => document.getElementById(id);
 const viewer = mount($('viewer'));
 const KEY = 'aecforge:fixture';
 
+// B-23: a visitor who has asked the OS for less motion is not flown through the
+// model, and gets no narration over a flight that is not happening.
+const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 let plan = null;
+let narration = null;
+
+// The narrated walkthrough: the walk's own cue sheet and the track the renderer
+// wrote for this fixture, so the voice and the camera read the same walk.
+async function armNarration(fixture) {
+  const host = $('walk-captions');
+  if (!host || !fixture) return null;
+  try {
+    const res = await fetch('/audio/manifest.json');
+    if (!res.ok) return null;
+    const entry = (await res.json()).walkthrough?.[fixture];
+    if (!entry?.cues?.length) return null;
+    const audio = new Audio(`/audio/walkthrough/${fixture}.wav`);
+    const caps = mountCaptions(host, entry.cues);
+    audio.addEventListener('timeupdate', () => caps.at(audio.currentTime));
+    return { audio, caps, seconds: Number(entry.seconds) || 0 };
+  } catch { return null; }
+}
 
 $('agents').innerHTML = AGENTS.map(([key, label, scope]) =>
   `<div class="agent" id="agent-${key}"><div><strong>${label}</strong><span class="scope">${scope}</span></div><span class="count" data-count="${key}">0</span></div>`
@@ -55,6 +78,9 @@ function reset() {
   $('activity').innerHTML = '';
   $('timer').textContent = '00:00';
   $('coordMeta').textContent = 'Not run yet.';
+  narration?.audio.pause();
+  narration = null;
+  $('walk-captions').innerHTML = '';
   viewer.clearModel();
 }
 
@@ -190,6 +216,7 @@ function handle(event, data) {
         .map((d) => `<li><a download="${d.name}" href="data:image/svg+xml;charset=utf-8,${encodeURIComponent(d.svg)}">${d.no} ${d.title}</a></li>`).join('');
       $('play').disabled = false;
       $('run').disabled = false;
+      if (!reducedMotion) armNarration(plan).then((n) => { narration = n; });
       break;
     case 'error':
       $('runMeta').textContent = data.message;
@@ -198,7 +225,13 @@ function handle(event, data) {
   }
 }
 
-$('play').addEventListener('click', () => viewer.playPath(22));
+$('play').addEventListener('click', async () => {
+  if (!reducedMotion && !narration) narration = await armNarration(plan);
+  // Fly the camera for as long as the narration runs, so a caption never outlives
+  // the walk it belongs to. With no track, keep the old fixed flight.
+  if (!viewer.playPath(narration?.seconds || 22)) return;
+  await narration?.audio.play().catch(() => {});
+});
 $('layers').addEventListener('change', () => {
   const visible = {};
   for (const box of $('layers').querySelectorAll('[data-layer]')) visible[box.dataset.layer] = box.checked;

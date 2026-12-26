@@ -14,12 +14,15 @@ import { read as readHistory } from '../scripts/history.js';
 import { openStream, emitter } from './sse.js';
 import { save as saveRun, load as loadRun, list as listRuns } from './lib/runs.js';
 import { toCsv, toXlsx } from './lib/boq.js';
+import { toDxf } from './lib/dxf-out.js';
+import { buildBcf } from './lib/bcf.js';
 import { toPdf } from '../scripts/sheets-pdf.js';
 import { requireSession } from './lib/auth.js';
 import { locales, DEFAULT_LOCALE } from './lib/i18n.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
+const audio = join(here, '..', 'audio');
 const app = express();
 
 // The offer says "last 3 seats left" — the counter and the certificate read
@@ -28,6 +31,9 @@ const enrol = createEnrolStore({ seats: 3 });
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(pub));
+// Rendered lesson audio lives outside public/ (the renderer writes it next to the
+// manifest), so it gets its own mount rather than being copied on every run.
+app.use('/audio', express.static(audio));
 
 const SKILLS = new Set([
   '01-plan-intake', '02-massing-from-plan', '03-documentation-sheets',
@@ -101,6 +107,27 @@ app.get('/sheets.pdf', requireSession, async (req, res) => {
     let done = null;
     await runPipeline(plan, (type, data) => { if (type === 'done') done = data; });
     res.type('application/pdf').send(toPdf(done.drawings));
+  } catch (err) { res.status(400).json({ error: err.message }); }
+});
+
+// Week 2: the plate back out as DXF (the inverse of the planner's DXF import),
+// so a plan round-trips through CAD, and the run's open exceptions as a BCF, so
+// coordination travels back into a BIM tool.
+app.get('/sheets.dxf', requireSession, (req, res) => {
+  try {
+    const plan = req.query.fixture ? getFixture(req.query.fixture) : demoPlan();
+    if (!plan) return res.status(400).json({ error: 'unknown fixture' });
+    res.type('application/dxf').send(toDxf(plan));
+  } catch (err) { res.status(400).json({ error: err.message }); }
+});
+
+app.get('/clashes.bcf', requireSession, async (req, res) => {
+  try {
+    const plan = req.query.fixture ? getFixture(req.query.fixture) : demoPlan();
+    if (!plan) return res.status(400).json({ error: 'unknown fixture' });
+    let done = null;
+    await runPipeline(plan, (type, data) => { if (type === 'done') done = data; });
+    res.type('application/zip').send(buildBcf(done.exceptions));
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
