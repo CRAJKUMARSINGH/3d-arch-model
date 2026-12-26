@@ -92,7 +92,8 @@ function fromJson(text, filename) {
     gridLines: doc.gridLines ?? [],
     doors: doc.doors ?? [],
     rates: doc.rates,
-    notes: doc.notes
+    notes: doc.notes,
+    lang: typeof doc.lang === 'string' && doc.lang.trim() ? doc.lang.trim() : undefined
   };
 }
 

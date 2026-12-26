@@ -1,24 +1,11 @@
+import { room } from './util.js';
+
 const W = 120000;
 const BAND = 16000;
 const CORR_Y0 = BAND;
 const CORR_Y1 = BAND + 8000;
 const DEPTH = CORR_Y1 + BAND;
 const SHOP = 15000;
-
-const rect = (x, y, w, d) => [
-  { x, y }, { x: x + w, y }, { x: x + w, y: y + d }, { x, y: y + d }
-];
-
-const room = (id, name, program, x, y, w, d, extra = {}) => ({
-  id,
-  name,
-  program,
-  ...extra,
-  poly: rect(x, y, w, d),
-  holes: [],
-  bbox: { x, y, w, d },
-  area: w * d
-});
 
 const NORTH = [
   ['Food court', 'wet', 2],

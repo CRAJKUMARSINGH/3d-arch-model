@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { describe } from './git.js';
+import { readJson, writeJson } from '../server/lib/fsjson.js';
 
 export const BASELINE_PATH = new URL('../compare.baseline.json', import.meta.url);
 const file = () => process.env.COMPARE_BASELINE || BASELINE_PATH;
@@ -22,9 +22,7 @@ const DEFAULT_RATE = 5;
 export const raiseShare = 0.25;
 
 export function loadBaseline() {
-  const f = file();
-  if (!existsSync(f)) return null;
-  return JSON.parse(readFileSync(f, 'utf8'));
+  return readJson(file());
 }
 
 export function saveBaseline(rows) {
@@ -34,7 +32,7 @@ export function saveBaseline(rows) {
     openRate: +(r.clashes ? (r.open / r.clashes) * 100 : 0).toFixed(2),
     candidates: r.candidates ?? null
   }]));
-  writeFileSync(file(), JSON.stringify(data, null, 2) + '\n');
+  writeJson(file(), data);
   return data;
 }
 

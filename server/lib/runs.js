@@ -1,8 +1,9 @@
 // Every run gets an id and a record on disk, so a reloaded page replays the
 // stored numbers instead of re-running the pipeline from scratch (B-19).
-import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { readJson, writeJson } from './fsjson.js';
 
 const DEFAULT_DIR = fileURLToPath(new URL('../../runs/', import.meta.url));
 
@@ -36,14 +37,12 @@ export function record(done) {
 export function save(done) {
   const data = { savedAt: new Date().toISOString(), ...record(done) };
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${done.id}.json`), JSON.stringify(data, null, 2) + '\n');
+  writeJson(join(dir, `${done.id}.json`), data);
   return data;
 }
 
 export function load(id) {
-  const f = join(dir, `${id}.json`);
-  if (!existsSync(f)) return null;
-  try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; }
+  return readJson(join(dir, `${id}.json`));
 }
 
 export function list() {

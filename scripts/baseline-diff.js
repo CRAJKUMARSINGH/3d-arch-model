@@ -1,12 +1,11 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { compareAll } from './compare.js';
 import { BASELINE_PATH } from './thresholds.js';
+import { readJson, writeJson } from '../server/lib/fsjson.js';
 
 const NUMERIC = new Set(['elements', 'clashes', 'resolved', 'open', 'exceptions', 'boqTotal', 'ms']);
 const update = process.argv.includes('--update');
 
-const load = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : {});
-const baseline = load(BASELINE_PATH);
+const baseline = readJson(BASELINE_PATH, {});
 const current = Object.fromEntries((await compareAll()).map((r) => [r.id, r]));
 
 const ids = [...new Set([...Object.keys(baseline), ...Object.keys(current)])].sort();
@@ -51,5 +50,5 @@ if (!update) {
   process.exit(worse.length ? 1 : 0);
 }
 
-writeFileSync(BASELINE_PATH, JSON.stringify(current, null, 2) + '\n');
+writeJson(BASELINE_PATH, current);
 console.log(`baseline written for ${Object.keys(current).length} fixture(s).`);

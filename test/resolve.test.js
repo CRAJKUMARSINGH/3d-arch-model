@@ -8,6 +8,7 @@ import { demoPlan } from '../server/lib/plan.js';
 import { clinicPlan } from '../server/lib/fixtures/clinic.js';
 import { mallPlan } from '../server/lib/fixtures/mall.js';
 import { build as crowdedPlan } from './lib/fixtures/crowded.js';
+import { prng } from './lib/prng.js';
 
 const plate = (w, d) => ({
   bbox: { x: 0, y: 0, w, d },
@@ -281,14 +282,6 @@ test('resolved + open + reverted accounts for every clash on all four fixtures',
     assert.equal(done.exceptions.length, done.open, `${id}: exceptions list ${done.exceptions.length} but open is ${done.open}`);
   }
 });
-
-// A deterministic PRNG (mulberry32) so a failure is reproducible from its seed.
-const prng = (seed) => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
 
 // Jitter every service on a real plate and push it back through the ladder. The
 // assembled plates are dense, so this produces genuine multi-pass work rather

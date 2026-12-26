@@ -68,7 +68,7 @@ export async function runPipeline(plan, emit) {
   const boq = takeoff(elements, { multiplier });
   const model = { elements, counts, brief, boq, plan };
 
-  const drawings = [...sheets(model, plan, { open: remaining, revFor: currentRev }), boqSheet(boq, currentRev('Q-401'))];
+  const drawings = [...sheets(model, plan, { open: remaining, revFor: currentRev }), boqSheet(boq, currentRev('Q-401'), plan.lang)];
   const rev = drawings.map((d) => d.rev ?? 'A').sort().pop() ?? 'A';
   const done = {
     id: nextId(plan.name ?? plan.source ?? plan.filename),
@@ -83,6 +83,7 @@ export async function runPipeline(plan, emit) {
     passes: passes.length,
     boqTotal: boq.total,
     rev,
+    lang: plan.lang ?? 'en',
     sheets: drawings.map((d) => ({ no: d.no, name: d.name, title: d.title, rev: d.rev ?? 'A' })),
     detect: { queries: grid.stats.queries, candidates: grid.stats.candidates, byPair: grid.stats.byPair },
     model,

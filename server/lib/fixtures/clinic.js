@@ -1,24 +1,11 @@
+import { room } from './util.js';
+
 const W = 60000;
 const BAND = 13000;
 const CORR_Y0 = BAND;
 const CORR_Y1 = BAND + 4000;
 const DEPTH = CORR_Y1 + BAND;
 const ROOM = 10000;
-
-const rect = (x, y, w, d) => [
-  { x, y }, { x: x + w, y }, { x: x + w, y: y + d }, { x, y: y + d }
-];
-
-const room = (id, name, program, x, y, w, d, extra = {}) => ({
-  id,
-  name,
-  program,
-  ...extra,
-  poly: rect(x, y, w, d),
-  holes: [],
-  bbox: { x, y, w, d },
-  area: w * d
-});
 
 const NORTH = [
   ['Reception', 'office'],

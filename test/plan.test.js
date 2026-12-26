@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parsePlan, demoPlan } from '../server/lib/plan.js';
+import { prng } from './lib/prng.js';
 
 test('a room with no program and no matching name throws', () => {
   assert.throws(
@@ -64,12 +65,6 @@ test('plan height includes the void', () => {
 // never a crash from a property access on a missing field, and never a plan
 // that half-built itself.
 test('the intake never crashes on a malformed document', () => {
-  const prng = (seed) => () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
   const NOISE = [
     '', '   ', 'not json', '{', '}', 'null', 'true', '42', '[]', '{}',
     '{"rooms":null}', '{"rooms":[]}', '{"rooms":5}', '{"rooms":[{}]}',

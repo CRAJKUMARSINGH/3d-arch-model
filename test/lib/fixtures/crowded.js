@@ -4,18 +4,7 @@
 // the same free plan space. This is where the move cap, the same-discipline
 // check and the exception trail all get exercised at once.
 
-const rect = (x, y, w, d) => [{ x, y }, { x: x + w, y }, { x: x + w, y: y + d }, { x, y: y + d }];
-
-const room = (id, name, program, x, y, w, d, extra = {}) => ({
-  id,
-  name,
-  program,
-  ...extra,
-  poly: rect(x, y, w, d),
-  holes: [],
-  bbox: { x, y, w, d },
-  area: w * d
-});
+import { room } from '../../../server/lib/fixtures/util.js';
 
 export const id = 'crowded';
 export const label = 'Stress — single throat, three disciplines';

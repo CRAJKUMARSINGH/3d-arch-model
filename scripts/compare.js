@@ -1,14 +1,14 @@
 import { pathToFileURL } from 'node:url';
 import { list, get } from '../server/lib/fixtures/index.js';
 import { runPipeline } from '../server/pipeline.js';
-import { loadBaseline, saveBaseline, check, tolerance, assertBaselineWritable } from './thresholds.js';
+import { loadBaseline, saveBaseline, check, tolerance, assertBaselineWritable, raiseShare } from './thresholds.js';
 import { append } from './history.js';
 import { describe } from './git.js';
 
 const voidStats = (plan) => ({
   rooms: plan.rooms.length,
   voided: plan.rooms.filter((r) => r.void > 0).length
-});const RAISE_WARN = 0.25;
+});
 
 const signed = (n) => (n > 0 ? `+${n}` : String(n));
 
@@ -23,7 +23,7 @@ export async function compareAll(ids = list().map((f) => f.id)) {
     await runPipeline(plan, (type, data) => { if (type === 'done') done = data; });
     if (!done) throw new Error(`${id} produced no result`);
 
-    const { rooms, voided, candidates, detectQueries } = voidStats(plan);
+    const { rooms, voided } = voidStats(plan);
     const raises = done.actions.filter((a) => a.action === 'raise-into-void').length;
 
     const row = {
@@ -37,11 +37,9 @@ export async function compareAll(ids = list().map((f) => f.id)) {
     row.rooms = rooms;
     row.voided = voided;
     row.noVoid = rooms - voided;
-    row.candidates = candidates;
-    row.detectQueries = detectQueries;
     row.raises = raises;
     row.raiseShare = done.clashes ? raises / done.clashes : 0;
-    row.raiseWarn = row.raiseShare > RAISE_WARN;
+    row.raiseWarn = row.raiseShare > raiseShare;
 
     rows.push(row);
   }
