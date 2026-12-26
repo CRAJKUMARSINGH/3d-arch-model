@@ -385,3 +385,25 @@ reconciled to what is actually here rather than applied verbatim.
 - Week 1 shipped in `1fc6ea5`: Module 0 orientation card expanded into a written
   unit; lessons 1-1..1-4 gained `.unit` blocks. Audio/manifest untouched.
 - `npm test` 370/370 green. Patch log appended to `CODE JUNCTION/gw.txt`.
+
+## 2026-12-26 — P-24 Weeks 2–5 landed (written units for all 19 lessons)
+
+- Added the `.unit` block — Objectives / Explanation / Try it / Watch for /
+  Checkpoint — to the 15 remaining lessons in `public/learn.html` (2-1…2-4,
+  3-1…3-4, 4-1…4-2, 5-1…5-2, 6-1…6-3). Module 0 and 1-1…1-4 already had it.
+- Copy is grounded in the real constants, verified in source this pass:
+  `LEVEL_H` 3600, `WALL_T` 150, `CEIL_H` 2700, `COL_SQ` 450, `GRID` 6000,
+  `SLAB_T` 200, `HEADROOM` 2400, `MAX_PASSES` 6 with a bounded per-element move
+  budget, dims `MIN_SEG` 700, interiors `STRIP` 900, `PROGRAM_DOOR`
+  office 900 / retail 1200 / plant 1000, ten sheets C-001…Q-401.
+- Existing "Try it"/"Watch for" copy kept verbatim; each edit wrapped it in the
+  new `.unit` div. The lesson player still reads the intro paragraph as its
+  transcript (the unit sits after the player).
+- 20 `.unit` blocks total (Module 0 + 19 lessons); 20 Checkpoints.
+- `npm test`: **370 pass / 0 fail** (no skips). Committed `38112c3`, pushed to
+  `origin/main` (`671c8a2..38112c3`).
+- Patch log appended to `CODE JUNCTION/gw.txt`; `CODE JUNCTION/link.txt`
+  re-read and unchanged.
+- Still open (needs credentials): real TTS voice tracks — `OPENAI_API_KEY` is
+  not set and `gh` is absent on this machine, so `npm run audio:hq -- --upload`
+  cannot run yet.
