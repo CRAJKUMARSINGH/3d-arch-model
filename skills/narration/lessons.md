@@ -1,6 +1,6 @@
 # Lesson scripts
 
-Nineteen lessons, one per syllabus lesson, grouped by the catalogue's five modules (4 / 4 / 4 / 4 / 3).
+Nineteen lessons, one per syllabus lesson, grouped by the repository's six skill modules (4 / 4 / 4 / 2 / 2 / 3).
 Each `## slug` section is the script the lesson page prints and the audio is rendered from.
 
 ## 1-1-install-and-first-run
@@ -28,7 +28,7 @@ Walls extrude to ceiling height and the roof closes the mass. This is the model 
 The seed comes from the plate. Two runs of the same plate agree element for element, and that is the point: a run you cannot reproduce is a run you cannot defend in a review.
 
 ## 3-1-sheet-set-and-title-blocks
-Seven sheets, in order, coordination plate first. The title block carries the revision, and a reissue bumps the letter and keeps the copy it superseded instead of overwriting history.
+Ten sheets, in order, coordination plate first. The title block carries the revision, and a reissue bumps the letter and keeps the copy it superseded instead of overwriting history.
 
 ## 3-2-dimensions-and-tags
 Dimensions run off the wall faces and tags off the schedule. Neither is drawn by hand, so when the geometry moves the dimensions follow it and the tags stay bound to real elements.
@@ -39,23 +39,23 @@ A door rates off both rooms and takes the stricter side of the two. Furniture th
 ## 3-4-furniture-from-program
 Furniture comes from the program underfoot: desk and chair runs for office, gondolas for retail, counter and sink for wet, rack rows for plant, and nothing at all for circulation.
 
-## 4-1-camera-path-from-circulation
-The camera walks the circulation, not a spline you drew. One corridor means one path, so a plate that offers a single circulation room still gets a walk instead of a refusal.
-
-## 4-2-eye-height-and-dwell
-Eye height comes from the program underfoot and the walk dwells at interior waypoints, pausing at each decision point. Corners ease on turn gain, so the camera slows where a person would.
-
-## 4-3-measuring-and-pricing
+## 4-1-measuring-and-pricing
 Quantities come from geometry and rates from the brief, and the tie-out to the total is exact. It is still not a tender: it is a measured bill you can reconcile line by line against the model.
 
-## 4-4-revisions-and-issue-sets
+## 4-2-revisions-and-issue-sets
 The issue set prints one page per sheet number as real, extractable text. Reissuing bumps the revision and keeps the superseded copy, so the set you sent last week is still retrievable.
 
-## 5-1-program-to-zoning
+## 5-1-camera-path-from-circulation
+The camera walks the circulation, not a spline you drew. One corridor means one path, so a plate that offers a single circulation room still gets a walk instead of a refusal.
+
+## 5-2-eye-height-and-dwell
+Eye height comes from the program underfoot and the walk dwells at interior waypoints, pausing at each decision point. Corners ease on turn gain, so the camera slows where a person would.
+
+## 6-1-program-to-zoning
 Zoning groups rooms by program before anything is drawn. Circulation is resolved first, so the services have a spine to follow and the layout does not fight its own corridors.
 
-## 5-2-swing-clearance-rules
+## 6-2-swing-clearance-rules
 A swing is a swept quadrant off the partition edge, derived from the door and the wall, not drawn by hand. Clearance is a rule the model enforces, so no furniture ever blocks a leaf.
 
-## 5-3-redlines-to-model
+## 6-3-redlines-to-model
 A redline is a diff against the model. Re-run the pipeline against the changed brief, then compare the two runs, and the redline becomes an element list you can act on instead of a marked-up PDF.

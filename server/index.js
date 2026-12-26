@@ -11,7 +11,7 @@ import { render as renderCertificate } from './lib/certificate.js';
 import { compareAll } from '../scripts/compare.js';
 import { loadBaseline, saveBaseline, check, tolerance, assertBaselineWritable } from '../scripts/thresholds.js';
 import { read as readHistory } from '../scripts/history.js';
-import { openStream, emitter } from './sse.js';
+import { createRunHub } from './lib/runstream.js';
 import { save as saveRun, load as loadRun, list as listRuns, diff as diffRuns } from './lib/runs.js';
 import { toCsv, toXlsx } from './lib/boq.js';
 import { toDxf } from './lib/dxf-out.js';
@@ -27,7 +27,11 @@ const app = express();
 
 // The offer says "last 3 seats left" — the counter and the certificate read
 // from this store until ops raises the cap.
-const enrol = createEnrolStore({ seats: 3 });
+const enrol = createEnrolStore({ seats: 3, file: join(here, '..', 'data', 'enrolments.json') });
+
+// Runs are journaled per session, so a reconnect resumes the run it already
+// started instead of re-running it (and re-saving it) from the top.
+const hub = createRunHub();
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(pub));
@@ -56,16 +60,21 @@ app.post('/walkthrough', (req, res) => {
 
 // The compute routes cost real CPU, so a signed session cookie gates them and
 // each session gets a per-minute run budget.
-app.post('/run', requireSession, async (req, res) => {
+app.post('/run', requireSession, (req, res) => {
   const plan = req.body.fixture ? getFixture(req.body.fixture) : (req.body.plan ?? demoPlan());
   if (!plan) return res.status(400).json({ error: 'unknown fixture' });
 
-  openStream(res);
-  // A reconnect sends Last-Event-ID; frame numbering continues from there.
-  const emit = emitter(res, { start: Number(req.headers['last-event-id']) || 0 });
-  try { await runPipeline(plan, (type, data) => { if (type === 'done') saveRun({ ...data, fixture: req.body.fixture ?? null }); emit(type, data); }); }
-  catch (err) { emit('error', { message: err.message }); }
-  finally { res.end(); }
+  // A reconnect sends Last-Event-ID; the hub reuses this session's run for the
+  // plate and replays only the frames the client has not seen, so the pipeline
+  // runs once and `saveRun` fires once.
+  const key = `${req.sessionId}:${req.body.fixture ?? 'plan'}`;
+  hub.stream(key, res, {
+    lastId: Number(req.headers['last-event-id']) || 0,
+    run: (emit) => runPipeline(plan, (type, data) => {
+      if (type === 'done') saveRun({ ...data, fixture: req.body.fixture ?? null });
+      emit(type, data);
+    })
+  });
 });
 
 // A reloaded page replays the run it already paid for instead of re-running it.
@@ -156,12 +165,14 @@ app.get('/clashes.bcf', requireSession, async (req, res) => {
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-app.get('/compare', async (_, res) => {
+// Comparing runs every fixture through the whole pipeline, so it costs the same
+// CPU as a run and sits behind the same session guard.
+app.get('/compare', requireSession, async (_, res) => {
   const rows = await compareAll();
   res.json({ rows, baseline: loadBaseline(), ...check(rows, loadBaseline(), tolerance()) });
 });
 
-app.post('/compare/baseline', async (_, res) => {
+app.post('/compare/baseline', requireSession, async (_, res) => {
   try {
     assertBaselineWritable();
     res.json({ baseline: saveBaseline(await compareAll()) });

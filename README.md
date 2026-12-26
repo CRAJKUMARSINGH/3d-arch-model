@@ -150,6 +150,17 @@ The offline path is a formant synthesiser with no dependencies: deterministic, i
 and obviously synthetic. The provider path writes real voice for the same slugs. Captions
 render from the cue sheet, so a walkthrough is usable muted.
 
+**Production voice recipe.** Render the wideband set once with a provider voice, then ship
+it as a release asset rather than in git:
+
+```
+OPENAI_API_KEY=… npm run audio:render -- --tts --pcm
+# publish audio/ as a GitHub release asset alongside the tag
+```
+
+A listener on an older release falls back to the committed μ-law set automatically — the
+manifest carries `rendered` and `codec`, and the player reads whichever is present.
+
 ## Course surfaces
 
 | Route | Content |

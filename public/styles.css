@@ -42,3 +42,25 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .walk-captions { min-height: 20px; margin-top: 8px; }
 .walk-captions .cap-line { color: #cbd5e1; font-size: 14px; margin: 0; }
 @media (max-width: 1080px) { .grid { grid-template-columns: 1fr; } .stage { height: 380px; } }
+
+/* A finished run earns a moment: balloons rise over the plate and a wish message
+   states what came out, in the run's own numbers. The overlay never takes pointer
+   events, so it cannot block the app or the guided tour; reduced motion keeps the
+   message and drops the rising balloons. */
+.celebrate { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(58% 52% at 50% 44%, rgba(37,99,235,.16), rgba(11,13,17,0)); }
+.celebrate .balloons { position: absolute; inset: 0; overflow: hidden; }
+.celebrate .balloons i { position: absolute; bottom: -90px; left: var(--x); width: 26px; height: 34px;
+  border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(circle at 34% 30%, hsl(var(--h) 90% 76%), hsl(var(--h) 78% 52%));
+  box-shadow: 0 6px 18px rgba(0,0,0,.35); animation: balloon-rise var(--s) linear var(--d) forwards; }
+.celebrate .balloons i::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 26px;
+  background: rgba(255,255,255,.35); transform: translateX(-50%); }
+@keyframes balloon-rise { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-116vh) rotate(3deg); } }
+.celebrate .wish { position: relative; pointer-events: auto; width: min(460px, 88vw); text-align: center;
+  padding: 24px 28px; background: #11141a; border: 1px solid #242c38; border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55); }
+.celebrate .wish .glyph { font-size: 34px; line-height: 1; }
+.celebrate .wish h3 { margin: 10px 0 6px; font-size: 19px; }
+.celebrate .wish p { margin: 0 0 16px; color: #b7c0cf; font-size: 13px; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) { .celebrate .balloons { display: none; } }

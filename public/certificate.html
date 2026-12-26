@@ -20,13 +20,36 @@
   .frame dt { color:var(--mut); }
   .frame dd { margin:0; font-family:monospace; }
   .actions { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
-  button, .actions a { font:inherit; padding:10px 18px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); text-decoration:none; cursor:pointer; }
+  /* The print control lives outside <main>, because previewing the server-rendered
+     certificate replaces <main>'s children — a button inside it would be destroyed. */
+  .toolbar { position:sticky; top:0; z-index:3; display:flex; justify-content:flex-end; padding:10px 20px; background:#fff; border-bottom:1px solid var(--line); }
+  button, .actions a, .toolbar button { font:inherit; padding:10px 18px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); text-decoration:none; cursor:pointer; }
   button.primary, .actions a.primary { background:var(--acc); border-color:var(--acc); color:#fff; }
-  @media print { header, .actions { display:none; } }
+  /* A reserved seat earns a moment too: the same balloons and wish, in the
+     certificate's own light theme. The overlay takes no pointer events. */
+  .celebrate { position:fixed; inset:0; z-index:50; display:grid; place-items:center; pointer-events:none;
+    background:radial-gradient(58% 52% at 50% 42%, rgba(29,78,216,.08), rgba(255,255,255,0)); }
+  .celebrate .balloons { position:absolute; inset:0; overflow:hidden; }
+  .celebrate .balloons i { position:absolute; bottom:-90px; left:var(--x); width:26px; height:34px;
+    border-radius:50% 50% 46% 46%;
+    background:radial-gradient(circle at 34% 30%, hsl(var(--h) 90% 80%), hsl(var(--h) 78% 58%));
+    box-shadow:0 6px 16px rgba(15,23,42,.2); animation:balloon-rise var(--s) linear var(--d) forwards; }
+  .celebrate .balloons i::after { content:''; position:absolute; left:50%; top:100%; width:1px; height:26px;
+    background:#cbd5e1; transform:translateX(-50%); }
+  @keyframes balloon-rise { from { transform:translateY(0) rotate(-3deg); } to { transform:translateY(-116vh) rotate(3deg); } }
+  .celebrate .wish { position:relative; pointer-events:auto; width:min(440px,86vw); text-align:center;
+    padding:24px 26px; background:#fff; border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 22px 60px rgba(15,23,42,.22); }
+  .celebrate .wish .glyph { font-size:32px; line-height:1; }
+  .celebrate .wish h3 { font-family:Georgia,serif; font-size:20px; margin:8px 0 6px; }
+  .celebrate .wish p { margin:0 0 16px; color:var(--mut); font-size:13px; line-height:1.6; }
+  @media (prefers-reduced-motion: reduce) { .celebrate .balloons { display:none; } }
+  @media print { header, .actions, .toolbar, .celebrate { display:none; } }
 </style>
 </head>
 <body>
 <header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav></header>
+<div class="toolbar" id="toolbar" hidden><button id="print" type="button">Print / save as PDF</button></div>
 <main>
   <h1 style="font-family:Georgia,serif;font-size:32px;margin:0 0 8px">Certificate of participation</h1>
   <p class="lede">Attendance certificates are rendered from the enrolment record. Reserve a seat on the <a href="/masterclass">masterclass page</a>, then open the certificate from your reservation reference.</p>
@@ -41,7 +64,6 @@
     </dl>
     <div class="actions">
       <a id="open" class="primary" href="#">Open the printable certificate</a>
-      <button id="print" type="button" hidden>Print / save as PDF</button>
     </div>
   </div>
   <p class="lede" id="missing" hidden>No reservation reference in the URL. Reserve a seat on the <a href="/masterclass">masterclass page</a> first.</p>
@@ -49,6 +71,28 @@
 <script type="module">
   const $ = (id) => document.getElementById(id);
   const ref = new URLSearchParams(location.search).get('ref');
+
+  // The reservation's own record, wished back: balloons rise and a message states
+  // the seat held. The overlay takes no pointer events, so nothing is blocked.
+  function celebrate(summary) {
+    const host = document.createElement('div');
+    host.className = 'celebrate';
+    host.setAttribute('role', 'status');
+    const balloons = Array.from({ length: 14 }, (_, i) =>
+      `<i style="--x:${(i * 13 + 5) % 94}%;--d:${((i % 6) * 0.4).toFixed(2)}s;--h:${(i * 47) % 360};--s:${(2.6 + (i % 4) * 0.6).toFixed(2)}s"></i>`).join('');
+    host.innerHTML = `
+      <div class="balloons" aria-hidden="true">${balloons}</div>
+      <div class="wish">
+        <div class="glyph">🎈</div>
+        <h3>Wish granted</h3>
+        <p>${summary}</p>
+        <button type="button">Close</button>
+      </div>`;
+    const close = () => host.remove();
+    host.querySelector('button').addEventListener('click', close);
+    document.body.appendChild(host);
+    setTimeout(close, 9000);
+  }
 
   if (!ref) {
     $('missing').hidden = false;
@@ -67,6 +111,7 @@
       const href = `/certificate/${encodeURIComponent(record.ref)}`;
       $('open').href = href;
       $('frame').hidden = false;
+      celebrate(`Seat ${record.ref} held for ${record.name} · reserved ${record.at.slice(0, 10)}. Wish you a great build.`);
 
       const probe = await fetch(href);
       if (probe.ok) {
@@ -76,7 +121,7 @@
         const sheet = holder.querySelector('main');
         if (sheet) {
           document.querySelector('main').replaceChildren(sheet);
-          $('print').hidden = false;
+          $('toolbar').hidden = false;
         }
       }
     } catch {

@@ -1,0 +1,372 @@
+{
+  "rendered": "offline",
+  "codec": "mulaw",
+  "lessons": [
+    {
+      "slug": "1-1-install-and-first-run",
+      "seconds": 16.11,
+      "bytes": 128945,
+      "sha256": "890cc23f578be9c4cf5e693804c1ae5841ae8d095c6306bef3e5c6fb4abe38a1",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Clone the repository and run the three commands…"
+        },
+        {
+          "at": 5.23,
+          "title": "You now have the same model on every…"
+        },
+        {
+          "at": 11.887,
+          "title": "Press Run and watch the six agents build…"
+        }
+      ]
+    },
+    {
+      "slug": "1-2-repo-and-skill-layout",
+      "seconds": 16.52,
+      "bytes": 132205,
+      "sha256": "27c6622b600d6eaf86c79a5f90f8e4845e9aa800fb291a9da4c28c583638178a",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Six skills live in one directory, one per…"
+        },
+        {
+          "at": 8.285,
+          "title": "Read them in order before you change anything,…"
+        }
+      ]
+    },
+    {
+      "slug": "1-3-the-plan-intake-contract",
+      "seconds": 14.93,
+      "bytes": 119486,
+      "sha256": "6b266e02c8e3550aba351a084feb890a1a46bf6851bdf95cdd0b91590c725d6c",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "A plan is JSON or DXF, and both…"
+        },
+        {
+          "at": 7.188,
+          "title": "Break the contract and the importer tells you…"
+        }
+      ]
+    },
+    {
+      "slug": "1-4-reading-a-run",
+      "seconds": 15.87,
+      "bytes": 127047,
+      "sha256": "6a8766270456543702ce8f0545b344ae9f0dd94f770ef1a1267fd6dc21de16a6",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "A run streams stage events, then a done…"
+        },
+        {
+          "at": 3.992,
+          "title": "Learn to read the exception list before you…"
+        }
+      ]
+    },
+    {
+      "slug": "2-1-plate-to-rooms",
+      "seconds": 15.73,
+      "bytes": 125913,
+      "sha256": "af66837c7bd10b6b1f3d9539feafc324f43c78b0f5747ac0fdb7ff7317137fc3",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "The planner cuts the plate into rooms from…"
+        },
+        {
+          "at": 4.416,
+          "title": "Every room carries a program, and the program…"
+        }
+      ]
+    },
+    {
+      "slug": "2-2-grid-and-columns",
+      "seconds": 15.39,
+      "bytes": 123163,
+      "sha256": "5331daadb1466cf3f540dec7cdb10b06bb28a23996f55bd1414a91a502066c0c",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Columns land on the grid, not on the…"
+        },
+        {
+          "at": 3.479,
+          "title": "Move the grid and the frame follows it,…"
+        }
+      ]
+    },
+    {
+      "slug": "2-3-massing-extrusion",
+      "seconds": 15,
+      "bytes": 120051,
+      "sha256": "99b2df3ca58a0813ad3b57735ed61fa8fb98e540de3026c3ab52266798bc8107",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Walls extrude to ceiling height and the roof…"
+        },
+        {
+          "at": 5.056,
+          "title": "This is the model the rest of the…"
+        }
+      ]
+    },
+    {
+      "slug": "2-4-determinism-and-seeds",
+      "seconds": 14.03,
+      "bytes": 112335,
+      "sha256": "f6795db0825999970ddabeba25c6c02f374467eca99dd3bd59bf56dbd7cc8525",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "The seed comes from the plate. Two runs…"
+        }
+      ]
+    },
+    {
+      "slug": "3-1-sheet-set-and-title-blocks",
+      "seconds": 14.38,
+      "bytes": 115132,
+      "sha256": "f4e41e71f42802b5cf04024599028d3882e0220d20853fb1e9612c48feced4e3",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Ten sheets, in order, coordination plate first."
+        },
+        {
+          "at": 3.738,
+          "title": "The title block carries the revision, and a…"
+        }
+      ]
+    },
+    {
+      "slug": "3-2-dimensions-and-tags",
+      "seconds": 14.79,
+      "bytes": 118345,
+      "sha256": "9b4bb0bd41b28132d438d356ea56dd4bb1f48e45d6015b995d97766ed32d4924",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Dimensions run off the wall faces and tags…"
+        },
+        {
+          "at": 5.15,
+          "title": "Neither is drawn by hand, so when the…"
+        }
+      ]
+    },
+    {
+      "slug": "3-3-door-schedules-and-swings",
+      "seconds": 15.43,
+      "bytes": 123520,
+      "sha256": "1cb6c69a05085bbba36e8ed83ea9706c3d447a0e93f054d544bd97d6fd735ca0",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "A door rates off both rooms and takes…"
+        },
+        {
+          "at": 5.575,
+          "title": "Furniture that falls under a door's swing is…"
+        }
+      ]
+    },
+    {
+      "slug": "3-4-furniture-from-program",
+      "seconds": 13.75,
+      "bytes": 110071,
+      "sha256": "15cd9cadcee40e5abb2483f568cd32ebfe6545b08ed0fe83ba07d7c8963eb94f",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Furniture comes from the program underfoot: desk and…"
+        }
+      ]
+    },
+    {
+      "slug": "4-1-measuring-and-pricing",
+      "seconds": 15.62,
+      "bytes": 125030,
+      "sha256": "42a3154c03f357db8f1d64528c9d1fd1a7c48ec5e660446b45fd5354c65590d7",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Quantities come from geometry and rates from the…"
+        },
+        {
+          "at": 7.699,
+          "title": "It is still not a tender: it is…"
+        }
+      ]
+    },
+    {
+      "slug": "4-2-revisions-and-issue-sets",
+      "seconds": 14.81,
+      "bytes": 118572,
+      "sha256": "3368bf09f06eb376fd837c163199d318e248920ea39ad4ac12de5e43df8dd02e",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "The issue set prints one page per sheet…"
+        },
+        {
+          "at": 5.843,
+          "title": "Reissuing bumps the revision and keeps the superseded…"
+        }
+      ]
+    },
+    {
+      "slug": "5-1-camera-path-from-circulation",
+      "seconds": 14.24,
+      "bytes": 113959,
+      "sha256": "4d3d2408bb0b2bd684dc3904ce120f49be487e56c36826ff1635186e9609b85d",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "The camera walks the circulation, not a spline…"
+        },
+        {
+          "at": 4.655,
+          "title": "One corridor means one path, so a plate…"
+        }
+      ]
+    },
+    {
+      "slug": "5-2-eye-height-and-dwell",
+      "seconds": 15.1,
+      "bytes": 120878,
+      "sha256": "503ba060d1853a8ddae5aa18030533feb44b90ae7e6f5bde7350823ab4996a62",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Eye height comes from the program underfoot and…"
+        },
+        {
+          "at": 9.523,
+          "title": "Corners ease on turn gain, so the camera…"
+        }
+      ]
+    },
+    {
+      "slug": "6-1-program-to-zoning",
+      "seconds": 14.17,
+      "bytes": 113422,
+      "sha256": "b3b10e48fb5f89163478fbcd6e4cd039163dbc826d68951fa7b998062499e101",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "Zoning groups rooms by program before anything is…"
+        },
+        {
+          "at": 4.717,
+          "title": "Circulation is resolved first, so the services have…"
+        }
+      ]
+    },
+    {
+      "slug": "6-2-swing-clearance-rules",
+      "seconds": 14.52,
+      "bytes": 116231,
+      "sha256": "9d8f6e97c12942fc02c81497051ce361428e488ad93c3f0f07c910ffed6d42a9",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "A swing is a swept quadrant off the…"
+        },
+        {
+          "at": 8.317,
+          "title": "Clearance is a rule the model enforces, so…"
+        }
+      ]
+    },
+    {
+      "slug": "6-3-redlines-to-model",
+      "seconds": 15.7,
+      "bytes": 125632,
+      "sha256": "d45c3b916baf717581a186a48c168b335aeaad66659bdee973c8589aaf75f037",
+      "chapters": [
+        {
+          "at": 0,
+          "title": "A redline is a diff against the model.…"
+        }
+      ]
+    }
+  ],
+  "walkthrough": {
+    "demo": {
+      "seconds": 9.26,
+      "bytes": 74124,
+      "sha256": "10676de1df5615ef0cc44cb431c630e4cb3fcba8bb8bbe46ccdd506bbbecb536",
+      "cues": [
+        {
+          "at": 19.8,
+          "text": "You are standing at the entry, looking down the corridor.",
+          "program": "atrium"
+        },
+        {
+          "at": 20,
+          "text": "What it could not fix is marked in red, and stays marked.",
+          "program": "atrium"
+        }
+      ]
+    },
+    "clinic": {
+      "seconds": 9.26,
+      "bytes": 74124,
+      "sha256": "10676de1df5615ef0cc44cb431c630e4cb3fcba8bb8bbe46ccdd506bbbecb536",
+      "cues": [
+        {
+          "at": 19.8,
+          "text": "You are standing at the entry, looking down the corridor.",
+          "program": "circulation"
+        },
+        {
+          "at": 20,
+          "text": "What it could not fix is marked in red, and stays marked.",
+          "program": "circulation"
+        }
+      ]
+    },
+    "mall": {
+      "seconds": 9.26,
+      "bytes": 74124,
+      "sha256": "10676de1df5615ef0cc44cb431c630e4cb3fcba8bb8bbe46ccdd506bbbecb536",
+      "cues": [
+        {
+          "at": 77.19,
+          "text": "You are standing at the entry, looking down the corridor.",
+          "program": "circulation"
+        },
+        {
+          "at": 77.98,
+          "text": "What it could not fix is marked in red, and stays marked.",
+          "program": "circulation"
+        }
+      ]
+    },
+    "stack": {
+      "seconds": 9.26,
+      "bytes": 74124,
+      "sha256": "10676de1df5615ef0cc44cb431c630e4cb3fcba8bb8bbe46ccdd506bbbecb536",
+      "cues": [
+        {
+          "at": 19.8,
+          "text": "You are standing at the entry, looking down the corridor.",
+          "program": "circulation"
+        },
+        {
+          "at": 20,
+          "text": "What it could not fix is marked in red, and stays marked.",
+          "program": "circulation"
+        }
+      ]
+    }
+  }
+}

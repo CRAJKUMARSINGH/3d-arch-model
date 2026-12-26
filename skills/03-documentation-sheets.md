@@ -1,6 +1,6 @@
 # 03 — Documentation sheets
 
-Workflow two. Six sheets, each a pure function of the model, so a sheet can never
+Workflow two. Ten sheets, each a pure function of the model, so a sheet can never
 disagree with the geometry it draws.
 
 ## The set

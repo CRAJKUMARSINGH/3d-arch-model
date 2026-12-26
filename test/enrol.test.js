@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createStore } from '../server/lib/enrol.js';
 import { render, COURSE, INSTRUCTOR, ORG } from '../server/lib/certificate.js';
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
@@ -67,4 +69,19 @@ test('the certificate page exists and talks to those routes', () => {
   assert.match(page, /\/enrol\//);
   assert.match(page, /\/certificate\//);
   assert.match(page, /window\.print/);
+});
+
+// P-26: enrolments persist on disk so seats and certificate references
+// survive a restart.
+test('enrolments survive a restart when the store has a file', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'enrol-')), 'enrolments.json');
+
+  const first = createStore({ seats: 3, file });
+  first.enrol({ name: 'Persistent Rao', email: 'p@rao.com' });
+
+  const second = createStore({ seats: 3, file });
+  assert.equal(second.seatInfo().taken, 1, 'the restarted store forgot the seat');
+  const rec = second.get('AEF-0001');
+  assert.equal(rec.name, 'Persistent Rao');
+  assert.equal(second.enrol({ name: 'Next Rao', email: 'n@rao.com' }).ref, 'AEF-0002');
 });

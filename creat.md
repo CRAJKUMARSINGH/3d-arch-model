@@ -171,6 +171,31 @@ refreshed at least every 12 minutes and summarised in `README.md`.
   README. That diff surfaced one real gap: `compare.baseline.json` guards demo /
   clinic / mall but not `stack`, so `stack`'s exception budget is unenforced.
 
+### Appearance — balloons & a wish message
+- A finished run now earns a moment: `public/app.js` gains `celebrate(summary)`,
+  called on the `done` frame, which rises fourteen CSS balloons over the plate
+  and shows a "Wish granted" card stating the run's own numbers (elements,
+  resolved/clashes, sheets, priced total). The overlay takes no pointer events,
+  so it never blocks a click or the guided tour, closes on its button or after
+  nine seconds, and honours `prefers-reduced-motion` by dropping the balloons.
+  Styles live in `public/styles.css` (`.celebrate`, `@keyframes balloon-rise`).
+- The certificate page (`public/certificate.html`) carries the same moment in
+  its own light theme, fired from the reservation record the moment a seat is
+  held (`Seat <ref> held for <name> · reserved <date>. Wish you a great build.`),
+  with the overlay hidden from `@media print`. Both pages keep every internal
+  link unchanged, so `test/site.test.js`'s route check still passes — 350/350.
+
+### Standing orders — confirmed and mirrored
+- Re-read the three standing orders against the tree this session. They stand
+  word-for-word in [README.md](README.md) § Standing orders (session log every
+  12 minutes → this file; folders never deleted, even when empty; `CODE
+  JUNCTION/` and attached assets stay on disk, gitignored) and are mirrored at
+  the foot of this file.
+- Confirmed on disk with `Get-ChildItem -Force -Directory`: every root folder
+  exists, including `CODE JUNCTION` (with the space), `audio`, `runs`, `weeks`,
+  `docs` — nothing dropped for being empty. No test pins the wording, so the
+  orders are prose the two files agree on, not a checked constant.
+
 ### Current state
 - `npm test`: **350 pass / 0 fail** (344 + the six tag-guard tests added this
   cycle); `npm run compare` within baseline (tolerance 0) for demo / clinic /
@@ -241,3 +266,22 @@ backfilling a name.
 1. Session log kept here in `creat.md`, refreshed at least every 12 minutes.
 2. Folders are kept — directories are never deleted, even when empty.
 3. `CODE JUNCTION/` transcripts and attached assets stay on disk (gitignored).
+
+### Gap-analysis cycle (P-23…P-29)
+- **P-23** committed the offline audio set: `audio/` un-ignored, 19 lesson
+  WAVs + 4 walkthrough tracks + hashed manifest (~2.5 MB) now ship in git.
+- **P-24** every lesson article gained a "Try it" exercise (real endpoint or
+  checkpoint) and a "Watch for" failure note.
+- **P-25** verified already wired: per-fixture narration + captions in
+  `app.js`, walkthrough tracks for demo/clinic/mall/stack.
+- **P-26** enrolment store persists to `data/enrolments.json` (gitignored,
+  `.gitkeep` kept); seats and certificate refs survive restarts.
+- **P-27** Module 0 orientation card on `/learn` links the `/walkthroughs`
+  app tour.
+- **P-28** `stack` already guarded in `compare.baseline.json`.
+- **P-29** README documents the `--tts --pcm` production-voice recipe and
+  release-asset publishing.
+- Lesson renumbering reconciled: syllabus anchors, `data-audio` slugs,
+  `skills/narration/lessons.md` and the rendered manifest all agree on the
+  01–06 module scheme; stale WAVs removed.
+- `npm test`: **355 pass / 0 fail**.

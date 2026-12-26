@@ -94,6 +94,30 @@ const clock = (ms) => {
 let ticker = null;
 let chips = {};
 
+// A finished run gets a moment: balloons rise over the plate and a wish message
+// states what came out, in the run's own numbers. The overlay takes no pointer
+// events, so it never blocks a click; reduced motion keeps the message and drops
+// the rising balloons, and the wish closes itself so it cannot outstay the run.
+function celebrate(summary) {
+  const host = document.createElement('div');
+  host.className = 'celebrate';
+  host.setAttribute('role', 'status');
+  const balloons = Array.from({ length: 14 }, (_, i) =>
+    `<i style="--x:${(i * 13 + 5) % 94}%;--d:${((i % 6) * 0.4).toFixed(2)}s;--h:${(i * 47) % 360};--s:${(2.6 + (i % 4) * 0.6).toFixed(2)}s"></i>`).join('');
+  host.innerHTML = `
+    <div class="balloons" aria-hidden="true">${balloons}</div>
+    <div class="wish">
+      <div class="glyph">🎈</div>
+      <h3>Wish granted</h3>
+      <p>${summary}</p>
+      <button type="button" class="ghost">Close</button>
+    </div>`;
+  const close = () => host.remove();
+  host.querySelector('button').addEventListener('click', close);
+  document.body.appendChild(host);
+  setTimeout(close, 9000);
+}
+
 function chip(key, text, kind = '') {
   let el = chips[key];
   if (!el) {
@@ -221,6 +245,7 @@ function handle(event, data) {
       $('play').disabled = false;
       $('run').disabled = false;
       if (!reducedMotion) armNarration(plan).then((n) => { narration = n; });
+      celebrate(`${data.elements} elements coordinated · ${data.resolved} of ${data.clashes} clashes resolved · ${data.drawings.length} sheets out · $${data.boq.total.toLocaleString()} measured. Plan in — coordinated model out.`);
       break;
     case 'error':
       $('runMeta').textContent = data.message;

@@ -1,5 +1,5 @@
 node_modules/
 runs/
-audio/
 CODE JUNCTION/
-compare-history.json
+data/
+!data/.gitkeep

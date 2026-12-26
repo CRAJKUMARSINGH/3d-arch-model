@@ -29,6 +29,8 @@
   .mod .cap { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); margin:0 0 8px; }
   .mod .narr { border-left:2px solid var(--line); padding-left:14px; margin:0 0 14px; }
   .mod .narr p:last-child { margin-bottom:0; }
+  .mod .lesson .try, .mod .lesson .watch { font-size:13px; color:var(--mut); margin:8px 0 0; }
+  .mod .lesson .try b, .mod .lesson .watch b { color:var(--acc); font-weight:600; }
   .run { background:#0f172a; color:#e2e8f0; border-radius:8px; padding:14px 16px; font-family:monospace; font-size:13px; overflow-x:auto; }
   .run b { color:#7dd3fc; font-weight:400; }
   .port { display:flex; gap:8px; align-items:center; margin:-16px 0 28px; }
@@ -137,6 +139,13 @@
   </div>
   <p class="gate-hint" id="gateHint">Module 1 and the resolver lesson are free previews. <a href="/masterclass">Register</a> to get an enrolment reference that unlocks the rest.</p>
 
+  <div class="mod" data-mod="00">
+    <h2>0 — Tour the app <em>orientation</em></h2>
+    <p>Four minutes inside the software itself: plan intake, six agents, clash detection, resolution, sheets, bill and walkthrough — driven by real clicks on the real UI.</p>
+    <ul><li><a href="/walkthroughs">Open the guided tour</a> — it narrates the run's own stage events</li><li>Come back here for the six modules</li></ul>
+    <label><input type="checkbox" data-done="00"> Orientation complete</label>
+  </div>
+
   <div class="mod" data-mod="01" data-access="preview">
     <h2>1 — Plan intake <em>01-plan-intake</em></h2>
     <p class="access" data-state="preview">Free preview</p>
@@ -145,21 +154,29 @@
       <h3>1.1 Install and first run</h3>
       <p>Install, then run <code>npm test</code> and <code>npm start</code>. The engine runs offline — no API key required.</p>
       <div class="player" data-audio="1-1-install-and-first-run" data-src="/audio/1-1-install-and-first-run.wav"></div>
+      <p class="try"><b>Try it:</b> Run <code>npm install && npm test && npm start</code>, then open <code>http://localhost:3000</code>.</p>
+      <p class="watch"><b>Watch for:</b> The engine runs fully offline — if a page hangs, the server is not running, not a missing API key.</p>
     </article>
     <article class="lesson" id="1-2-repo-and-skill-layout" data-lesson="1-2-repo-and-skill-layout">
       <h3>1.2 Repo and skill layout</h3>
       <p>Where the engine, the skills and the fixtures live, and how a plan reaches intake.</p>
       <div class="player" data-audio="1-2-repo-and-skill-layout" data-src="/audio/1-2-repo-and-skill-layout.wav"></div>
+      <p class="try"><b>Try it:</b> Open <code>skills/01-plan-intake.md</code> and find its checkpoint command, then run it.</p>
+      <p class="watch"><b>Watch for:</b> The six files in <code>skills/</code> are the syllabus of record — the tests mirror them.</p>
     </article>
     <article class="lesson" id="1-3-the-plan-intake-contract" data-lesson="1-3-the-plan-intake-contract">
       <h3>1.3 The plan intake contract</h3>
       <p>The contract every plan is normalised into: rooms, programs and a derived bounding box.</p>
       <div class="player" data-audio="1-3-the-plan-intake-contract" data-src="/audio/1-3-the-plan-intake-contract.wav"></div>
+      <p class="try"><b>Try it:</b> <code>POST /plan/parse</code> a two-room JSON and check the returned <code>rooms</code>, <code>programs</code> and <code>bbox</code>.</p>
+      <p class="watch"><b>Watch for:</b> A room with no program throws — that is the contract working, not a bug.</p>
     </article>
     <article class="lesson" id="1-4-reading-a-run" data-lesson="1-4-reading-a-run">
       <h3>1.4 Reading a run</h3>
       <p>Read a skill file end to end and run its checkpoint against the streamed pipeline.</p>
       <div class="player" data-audio="1-4-reading-a-run" data-src="/audio/1-4-reading-a-run.wav"></div>
+      <p class="try"><b>Try it:</b> Run the demo fixture and read the <code>agent:elements</code> events, then open sheet A-101.</p>
+      <p class="watch"><b>Watch for:</b> Per-agent counts differ by design; the merged total is what the sheets consume.</p>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -183,21 +200,29 @@
       <h3>2.1 Plate to rooms</h3>
       <p>Derive the floor plate, the grid and the bounding box from the rooms, never by hand.</p>
       <div class="player" data-audio="2-1-plate-to-rooms" data-src="/audio/2-1-plate-to-rooms.wav"></div>
+      <p class="try"><b>Try it:</b> Run the demo plate and inspect the 3D view — floors, perimeter walls, party walls.</p>
+      <p class="watch"><b>Watch for:</b> A doubled party wall means the dedupe key picked up the room id; it must be sorted coordinates only.</p>
     </article>
     <article class="lesson" id="2-2-grid-and-columns" data-lesson="2-2-grid-and-columns">
       <h3>2.2 Grid and columns</h3>
       <p>Place columns on the grid and index the model so a clash search stays fast.</p>
       <div class="player" data-audio="2-2-grid-and-columns" data-src="/audio/2-2-grid-and-columns.wav"></div>
+      <p class="try"><b>Try it:</b> Read <code>grid.stats</code> on the <code>clash:found</code> event — candidates stay bounded on the mall plate.</p>
+      <p class="watch"><b>Watch for:</b> Watch for columns landing in doorways and storefronts outside a retail program.</p>
     </article>
     <article class="lesson" id="2-3-massing-extrusion" data-lesson="2-3-massing-extrusion">
       <h3>2.3 Massing extrusion</h3>
       <p>Extrude walls, columns and beams into an editable model, beams 600 deep under the slab.</p>
       <div class="player" data-audio="2-3-massing-extrusion" data-src="/audio/2-3-massing-extrusion.wav"></div>
+      <p class="try"><b>Try it:</b> Compare beam positions on S-201 against the ceiling void on A-102.</p>
+      <p class="watch"><b>Watch for:</b> A beam drawn at slab level silently removes every duct clash beneath it — beams sit 600 deep under the slab.</p>
     </article>
     <article class="lesson" id="2-4-determinism-and-seeds" data-lesson="2-4-determinism-and-seeds">
       <h3>2.4 Determinism and seeds</h3>
       <p>Coordinate six agents on one model through the ladder resolver, deterministically.</p>
       <div class="player" data-audio="2-4-determinism-and-seeds" data-src="/audio/2-4-determinism-and-seeds.wav"></div>
+      <p class="try"><b>Try it:</b> Run the same fixture twice and diff the two <code>done</code> payloads — the seed must match.</p>
+      <p class="watch"><b>Watch for:</b> <code>ms</code> and the run id differ by design; compare everything else.</p>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -220,27 +245,35 @@
     <div class="gated">
     <article class="lesson" id="3-1-sheet-set-and-title-blocks" data-lesson="3-1-sheet-set-and-title-blocks">
       <h3>3.1 Sheet set and title blocks</h3>
-      <p>Six titled sheets, each a pure function of the model, so a sheet cannot drift from the geometry it draws.</p>
+      <p>Ten titled sheets, each a pure function of the model, so a sheet cannot drift from the geometry it draws.</p>
       <div class="player" data-audio="3-1-sheet-set-and-title-blocks" data-src="/audio/3-1-sheet-set-and-title-blocks.wav"></div>
+      <p class="try"><b>Try it:</b> Download <code>/sheets.pdf</code> and count the pages — ten sheets, one per number.</p>
+      <p class="watch"><b>Watch for:</b> Every sheet is a pure function of the model; a sheet disagreeing with the geometry is a bug, not a style choice.</p>
     </article>
     <article class="lesson" id="3-2-dimensions-and-tags" data-lesson="3-2-dimensions-and-tags">
       <h3>3.2 Dimensions and tags</h3>
       <p>Chain dimensions measured in model space and drawn on the sheet, skipping segments under 700 mm.</p>
       <div class="player" data-audio="3-2-dimensions-and-tags" data-src="/audio/3-2-dimensions-and-tags.wav"></div>
+      <p class="try"><b>Try it:</b> Open A-101 and check the dimension chain closes; segments under 700 mm are skipped.</p>
+      <p class="watch"><b>Watch for:</b> Text never scales with the drawing — the "do not scale" note is literal.</p>
     </article>
     <article class="lesson" id="3-3-door-schedules-and-swings" data-lesson="3-3-door-schedules-and-swings">
       <h3>3.3 Door schedules and swings</h3>
       <p>Tag doors once on the plan and read the same tags in the schedule, in one pass.</p>
       <div class="player" data-audio="3-3-door-schedules-and-swings" data-src="/audio/3-3-door-schedules-and-swings.wav"></div>
+      <p class="try"><b>Try it:</b> Compare door tag counts on A-101 against D-501 — they must match exactly.</p>
+      <p class="watch"><b>Watch for:</b> A door takes the stricter rating of the two rooms it separates.</p>
     </article>
     <article class="lesson" id="3-4-furniture-from-program" data-lesson="3-4-furniture-from-program">
       <h3>3.4 Furniture from program</h3>
       <p>Furniture, partitions and door swing placed from room program, with a 900 mm clear strip.</p>
       <div class="player" data-audio="3-4-furniture-from-program" data-src="/audio/3-4-furniture-from-program.wav"></div>
+      <p class="try"><b>Try it:</b> Run <code>npm test -- test/interiors.test.js</code> — a circulation room must receive no kit.</p>
+      <p class="watch"><b>Watch for:</b> Furniture keeps a 900 mm strip clear and never sits inside a door swing.</p>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
-      <p>Documentation is six sheets, and each one is a pure function of the model, so a sheet can never disagree with the geometry it draws. A-101 is the general arrangement with dimensions and room and door tags. A-102 is the reflected ceiling, S-201 framing, M-301 services, D-501 the door schedule, Q-401 the bill.</p>
+      <p>Documentation is ten sheets, and each one is a pure function of the model, so a sheet can never disagree with the geometry it draws. C-001 is the coordination plate, A-101 the general arrangement with dimensions and room and door tags, A-102 the reflected ceiling, S-201 framing, M-301 services, D-501 the door schedule, W-701 windows, F-601 finishes, E-801 equipment, and Q-401 the bill.</p>
       <p>Dimensions are the part people get wrong. Chains are drawn in sheet space but measured in model space: each station is projected, ticked, and the model gap printed in millimetres. A segment under 700 millimetres is skipped so the text does not collide, and the overall chain still has to close.</p>
       <p>Text is never scaled with the drawing. The note says do not scale, and it means it.</p>
       <p>Door tags are numbered once, in model order, on the plan, and the schedule reads the same tag in the same pass. Tag in the schedule instead and you get two numbering runs that drift apart.</p>
@@ -257,15 +290,19 @@
     <p class="access" data-state="locked">Locked</p>
     <p class="locked-msg">This lesson is part of the paid masterclass. <a href="/masterclass">Register</a> — or enter your enrolment reference above — to unlock the rest of this course.</p>
     <div class="gated">
-    <article class="lesson" id="4-3-measuring-and-pricing" data-lesson="4-3-measuring-and-pricing">
-      <h3>4.3 Measuring and pricing</h3>
+    <article class="lesson" id="4-1-measuring-and-pricing" data-lesson="4-1-measuring-and-pricing">
+      <h3>4.1 Measuring and pricing</h3>
       <p>Take off from the resolved model and price the bill once, by multiplier, contingency at ten percent.</p>
-      <div class="player" data-audio="4-3-measuring-and-pricing" data-src="/audio/4-3-measuring-and-pricing.wav"></div>
+      <div class="player" data-audio="4-1-measuring-and-pricing" data-src="/audio/4-1-measuring-and-pricing.wav"></div>
+      <p class="try"><b>Try it:</b> Download <code>/boq.csv</code> and reconcile its total line to <code>done.boqTotal</code>.</p>
+      <p class="watch"><b>Watch for:</b> Take off from the resolved model — a pre-resolution bill charges for ducts that are about to move.</p>
     </article>
-    <article class="lesson" id="4-4-revisions-and-issue-sets" data-lesson="4-4-revisions-and-issue-sets">
-      <h3>4.4 Revisions and issue sets</h3>
+    <article class="lesson" id="4-2-revisions-and-issue-sets" data-lesson="4-2-revisions-and-issue-sets">
+      <h3>4.2 Revisions and issue sets</h3>
       <p>Automate the whole run end to end over the streamed pipeline and read the issue set it produces.</p>
-      <div class="player" data-audio="4-4-revisions-and-issue-sets" data-src="/audio/4-4-revisions-and-issue-sets.wav"></div>
+      <div class="player" data-audio="4-2-revisions-and-issue-sets" data-src="/audio/4-2-revisions-and-issue-sets.wav"></div>
+      <p class="try"><b>Try it:</b> Re-run a fixture and check the revision letter on the reissued sheets.</p>
+      <p class="watch"><b>Watch for:</b> A reissued sheet keeps its superseded copy and prints a revision cloud.</p>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -285,15 +322,19 @@
     <p class="access" data-state="locked">Locked</p>
     <p class="locked-msg">This lesson is part of the paid masterclass. <a href="/masterclass">Register</a> — or enter your enrolment reference above — to unlock the rest of this course.</p>
     <div class="gated">
-    <article class="lesson" id="4-1-camera-path-from-circulation" data-lesson="4-1-camera-path-from-circulation">
-      <h3>4.1 Camera path from circulation</h3>
+    <article class="lesson" id="5-1-camera-path-from-circulation" data-lesson="5-1-camera-path-from-circulation">
+      <h3>5.1 Camera path from circulation</h3>
       <p>The camera walks the circulation, not a spline you drew.</p>
-      <div class="player" data-audio="4-1-camera-path-from-circulation" data-src="/audio/4-1-camera-path-from-circulation.wav"></div>
+      <div class="player" data-audio="5-1-camera-path-from-circulation" data-src="/audio/5-1-camera-path-from-circulation.wav"></div>
+      <p class="try"><b>Try it:</b> <code>POST /walkthrough</code> with the demo plan, then press play in the viewer.</p>
+      <p class="watch"><b>Watch for:</b> Waypoints come from circulation and atrium centroids only — retail centroids pull the camera through shopfronts.</p>
     </article>
-    <article class="lesson" id="4-2-eye-height-and-dwell" data-lesson="4-2-eye-height-and-dwell">
-      <h3>4.2 Eye height and dwell</h3>
+    <article class="lesson" id="5-2-eye-height-and-dwell" data-lesson="5-2-eye-height-and-dwell">
+      <h3>5.2 Eye height and dwell</h3>
       <p>Eye height 1650, look-ahead 2500, a dwell at every room, speed 1.2 metres a second.</p>
-      <div class="player" data-audio="4-2-eye-height-and-dwell" data-src="/audio/4-2-eye-height-and-dwell.wav"></div>
+      <div class="player" data-audio="5-2-eye-height-and-dwell" data-src="/audio/5-2-eye-height-and-dwell.wav"></div>
+      <p class="try"><b>Try it:</b> Read the walk manifest — dwells count interior waypoints, eye is 1650 or 1780 by program.</p>
+      <p class="watch"><b>Watch for:</b> The tour orders waypoints nearest-neighbour from the west entry; ordering by room id doubles back.</p>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -314,20 +355,26 @@
     <p class="access" data-state="locked">Locked</p>
     <p class="locked-msg">This lesson is part of the paid masterclass. <a href="/masterclass">Register</a> — or enter your enrolment reference above — to unlock the rest of this course.</p>
     <div class="gated">
-    <article class="lesson" id="5-1-program-to-zoning" data-lesson="5-1-program-to-zoning">
-      <h3>5.1 Program to zoning</h3>
+    <article class="lesson" id="6-1-program-to-zoning" data-lesson="6-1-program-to-zoning">
+      <h3>6.1 Program to zoning</h3>
       <p>Program decides zoning: kits against the long edge, circulation rooms left clear.</p>
-      <div class="player" data-audio="5-1-program-to-zoning" data-src="/audio/5-1-program-to-zoning.wav"></div>
+      <div class="player" data-audio="6-1-program-to-zoning" data-src="/audio/6-1-program-to-zoning.wav"></div>
+      <p class="try"><b>Try it:</b> Change one room's <code>program</code> in the plan JSON, re-run, and watch its kit change.</p>
+      <p class="watch"><b>Watch for:</b> A circulation room gets no furniture at all — program decides everything downstream.</p>
     </article>
-    <article class="lesson" id="5-2-swing-clearance-rules" data-lesson="5-2-swing-clearance-rules">
-      <h3>5.2 Swing clearance rules</h3>
+    <article class="lesson" id="6-2-swing-clearance-rules" data-lesson="6-2-swing-clearance-rules">
+      <h3>6.2 Swing clearance rules</h3>
       <p>A door rates off both rooms and takes the stricter side.</p>
-      <div class="player" data-audio="5-2-swing-clearance-rules" data-src="/audio/5-2-swing-clearance-rules.wav"></div>
+      <div class="player" data-audio="6-2-swing-clearance-rules" data-src="/audio/6-2-swing-clearance-rules.wav"></div>
+      <p class="try"><b>Try it:</b> Run the door-swing assertions in <code>test/interiors.test.js</code>.</p>
+      <p class="watch"><b>Watch for:</b> Fire rating derives on D-501 from the stricter side of the partition, not here.</p>
     </article>
-    <article class="lesson" id="5-3-redlines-to-model" data-lesson="5-3-redlines-to-model">
-      <h3>5.3 Redlines to model</h3>
+    <article class="lesson" id="6-3-redlines-to-model" data-lesson="6-3-redlines-to-model">
+      <h3>6.3 Redlines to model</h3>
       <p>Redlines become partitions the resolver treats as solids.</p>
-      <div class="player" data-audio="5-3-redlines-to-model" data-src="/audio/5-3-redlines-to-model.wav"></div>
+      <div class="player" data-audio="6-3-redlines-to-model" data-src="/audio/6-3-redlines-to-model.wav"></div>
+      <p class="try"><b>Try it:</b> Find the partitions the run emitted and confirm the resolver treats them as solids.</p>
+      <p class="watch"><b>Watch for:</b> Emit doors after partitions settle — or the resolver moves a partition out from under its own door.</p>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -479,8 +526,8 @@
   let unlockedRef = localStorage.getItem(UKEY) || '';
   const gateState = document.getElementById('gateState');
   const gateHint = document.getElementById('gateHint');
-  const totalLessons = document.querySelectorAll('.mod[data-access]').length + 1; // modules + resolver lesson
-  const freeLessons = document.querySelectorAll('.mod[data-access="preview"]').length + 1;
+  const totalLessons = document.querySelectorAll('[data-lesson]').length; // the 19 lessons the course actually teaches
+  const freeLessons = document.querySelectorAll('.mod[data-access="preview"] [data-lesson]').length;
 
   function applyGate() {
     const on = !!unlockedRef;
@@ -514,6 +561,23 @@
   });
 
   applyGate();
+
+  // A stored reference is not proof on its own: enrolment lives in the running
+  // server, so re-check it once at load and fall back to locked if it is gone.
+  (async () => {
+    if (!unlockedRef) return;
+    try {
+      const res = await fetch(`/enrol/${unlockedRef}`);
+      if (!res.ok) throw new Error('unknown');
+      const { record } = await res.json();
+      unlockedRef = record.ref;
+      localStorage.setItem(UKEY, unlockedRef);
+    } catch {
+      unlockedRef = '';
+      localStorage.removeItem(UKEY);
+    }
+    applyGate();
+  })();
 
   // --- portable progress: the JSON leaves this browser and restores anywhere ---
   document.getElementById('exportProgress').addEventListener('click', () => {

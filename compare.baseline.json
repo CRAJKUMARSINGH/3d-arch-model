@@ -16,5 +16,11 @@
     "open": 9,
     "openRate": 31.03,
     "candidates": null
+  },
+  "stack": {
+    "exceptions": 5,
+    "open": 5,
+    "openRate": 62.5,
+    "candidates": null
   }
 }

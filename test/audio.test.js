@@ -48,7 +48,7 @@ test('synthesis stays inside full scale', () => {
 });
 
 test('the estimate agrees with the render', () => {
-  const text = sections.get('4-1-camera-path-from-circulation');
+  const text = sections.get('5-1-camera-path-from-circulation');
   const rendered = secondsOf(renderScript(text));
   assert.ok(Math.abs(rendered - estimateSeconds(text)) < 0.05, `${rendered} vs ${estimateSeconds(text)}`);
 });
@@ -96,7 +96,7 @@ test('resampling lands on the target rate and keeps the length honest', () => {
 });
 
 test('the rendered walkthrough stays audible after μ-law', () => {
-  const wav = renderScript(sections.get('4-1-camera-path-from-circulation'));
+  const wav = renderScript(sections.get('5-1-camera-path-from-circulation'));
   const peak = toFloat(wav).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   assert.ok(peak > 0.1, `peak ${peak} — the render went quiet`);
 });
