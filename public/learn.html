@@ -142,6 +142,13 @@
   <div class="mod" data-mod="00">
     <h2>0 — Tour the app <em>orientation</em></h2>
     <p>Four minutes inside the software itself: plan intake, six agents, clash detection, resolution, sheets, bill and walkthrough — driven by real clicks on the real UI.</p>
+    <div class="unit">
+      <p><b>Objectives</b> — see the whole surface once before studying it: intake a plan, watch six agents build a model, find and resolve clashes, read the sheets and the bill, and take the narrated walkthrough.</p>
+      <p><b>What the tour shows</b> — nine steps driven by real clicks on the real app: plan intake, the six agents, the run, clash detection, resolution, the sheets, the bill of quantities, the walkthrough camera, and plan-in/model-out. It narrates the run's own stage events, so what you watch is the software working, not a mock.</p>
+      <p class="try"><b>Try it:</b> open <a href="/walkthroughs">/walkthroughs</a>, press the gate, and let it click through a full run on the demo plate. Then open <a href="/">the app</a> and press Run yourself.</p>
+      <p class="watch"><b>Watch for:</b> the tour needs the app shell — if the 3D viewer cannot load (blocked CDN), the stage list and run still work and the tour still narrates them.</p>
+      <p><b>Checkpoint</b> — you can name the nine stages in order and have watched one full run end to end.</p>
+    </div>
     <ul><li><a href="/walkthroughs">Open the guided tour</a> — it narrates the run's own stage events</li><li>Come back here for the six modules</li></ul>
     <label><input type="checkbox" data-done="00"> Orientation complete</label>
   </div>
@@ -154,29 +161,49 @@
       <h3>1.1 Install and first run</h3>
       <p>Install, then run <code>npm test</code> and <code>npm start</code>. The engine runs offline — no API key required.</p>
       <div class="player" data-audio="1-1-install-and-first-run" data-src="/audio/1-1-install-and-first-run.wav"></div>
-      <p class="try"><b>Try it:</b> Run <code>npm install && npm test && npm start</code>, then open <code>http://localhost:3000</code>.</p>
-      <p class="watch"><b>Watch for:</b> The engine runs fully offline — if a page hangs, the server is not running, not a missing API key.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — install the repo and prove it runs: dependencies, the whole test suite, and the server on port 3000 — with no API key and no network.</p>
+        <p><b>Explanation</b> — AEC Forge is a single Node.js/Express app. <code>npm install</code> pulls one dependency (express); <code>npm test</code> runs the whole suite offline; <code>npm start</code> serves the app and API on <code>http://localhost:3000</code>. Everything downstream — fixtures, skills, audio — is already in the repo.</p>
+        <p class="try"><b>Try it:</b> run <code>npm install && npm test && npm start</code>, then open <code>http://localhost:3000</code> and press Run on the demo plate.</p>
+        <p class="watch"><b>Watch for:</b> the engine runs fully offline — if a page hangs, the server is not running, not a missing API key. A port conflict means something else holds :3000.</p>
+        <p><b>Checkpoint</b> — the suite is green and the home page streams a full run.</p>
+      </div>
     </article>
     <article class="lesson" id="1-2-repo-and-skill-layout" data-lesson="1-2-repo-and-skill-layout">
       <h3>1.2 Repo and skill layout</h3>
       <p>Where the engine, the skills and the fixtures live, and how a plan reaches intake.</p>
       <div class="player" data-audio="1-2-repo-and-skill-layout" data-src="/audio/1-2-repo-and-skill-layout.wav"></div>
-      <p class="try"><b>Try it:</b> Open <code>skills/01-plan-intake.md</code> and find its checkpoint command, then run it.</p>
-      <p class="watch"><b>Watch for:</b> The six files in <code>skills/</code> are the syllabus of record — the tests mirror them.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — know where everything lives: the engine under <code>server/</code>, the six skill files under <code>skills/</code>, the fixtures, the tests, and how a plan travels from upload to sheets.</p>
+        <p><b>Explanation</b> — a plan enters at <code>POST /plan/parse</code> or a fixture at <code>POST /run</code>; intake normalises it, six agents emit elements, clash detection pairs services against solids, the resolver ladder moves what it can, and drawings plus the bill come out the far end. The six files in <code>skills/</code> are the syllabus of record, served verbatim at <code>/skills/&lt;name&gt;</code>; the tests mirror them.</p>
+        <p class="try"><b>Try it:</b> open <code>skills/01-plan-intake.md</code>, find its checkpoint command and run it; then fetch <code>/skills/01-plan-intake</code> from the running server.</p>
+        <p class="watch"><b>Watch for:</b> editing a skill file changes the documentation, not the engine — the contract lives in the code and the tests.</p>
+        <p><b>Checkpoint</b> — you can trace one plan from intake to Q-401 naming the file responsible for each stage.</p>
+      </div>
     </article>
     <article class="lesson" id="1-3-the-plan-intake-contract" data-lesson="1-3-the-plan-intake-contract">
       <h3>1.3 The plan intake contract</h3>
       <p>The contract every plan is normalised into: rooms, programs and a derived bounding box.</p>
       <div class="player" data-audio="1-3-the-plan-intake-contract" data-src="/audio/1-3-the-plan-intake-contract.wav"></div>
-      <p class="try"><b>Try it:</b> <code>POST /plan/parse</code> a two-room JSON and check the returned <code>rooms</code>, <code>programs</code> and <code>bbox</code>.</p>
-      <p class="watch"><b>Watch for:</b> A room with no program throws — that is the contract working, not a bug.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — learn the one contract every plan lands on — rooms with programs, polygons, voids and a derived bounding box — and why garbage in is garbage out downstream.</p>
+        <p><b>Explanation</b> — JSON and DXF both normalise to the same shape: each room carries an id, a program (guessed from its name by rule, or supplied), a polygon and optional holes; the bounding box is derived from the rooms, never supplied; areas are shoelace in mm². A room with no program is a hard failure, because the program decides its door rating on D-501 and its rate on Q-401.</p>
+        <p class="try"><b>Try it:</b> <code>POST /plan/parse</code> a two-room JSON and read the returned <code>rooms</code>, <code>programs</code> and <code>bbox</code>; then submit one room with no program and read the error.</p>
+        <p class="watch"><b>Watch for:</b> do not let intake guess quietly — the throw is the feature. Units are millimetres everywhere.</p>
+        <p><b>Checkpoint</b> — <code>npm test -- test/plan.test.js</code> is green, including the no-program rejection.</p>
+      </div>
     </article>
     <article class="lesson" id="1-4-reading-a-run" data-lesson="1-4-reading-a-run">
       <h3>1.4 Reading a run</h3>
       <p>Read a skill file end to end and run its checkpoint against the streamed pipeline.</p>
       <div class="player" data-audio="1-4-reading-a-run" data-src="/audio/1-4-reading-a-run.wav"></div>
-      <p class="try"><b>Try it:</b> Run the demo fixture and read the <code>agent:elements</code> events, then open sheet A-101.</p>
-      <p class="watch"><b>Watch for:</b> Per-agent counts differ by design; the merged total is what the sheets consume.</p>
+      <div class="unit">
+        <p><b>Objectives</b> — read a streamed run like an engineer: the stage events in order, the done payload field by field, and the exception list before the headline numbers.</p>
+        <p><b>Explanation</b> — a run emits <code>planner</code>, six <code>agent</code> stages, <code>merge</code>, <code>clash:found</code>, <code>resolve:pass</code> frames and finally <code>done</code> — which carries elements, clashes, resolved/open/reverted, passes, boqTotal, sheets, detect stats, the model and the clash list. Two runs of the same plate share a seed; only <code>ms</code> and the run id differ.</p>
+        <p class="try"><b>Try it:</b> run the demo fixture, capture the event stream, and find the first exception reason in the done payload; then open sheet A-101 and match a door tag to D-501.</p>
+        <p class="watch"><b>Watch for:</b> a clean-looking resolved count hides exceptions — read <code>exceptions</code> first. Per-agent counts vary by fixture; the merged total is what the sheets consume.</p>
+        <p><b>Checkpoint</b> — you can state elements/clashes/resolved/open for a run and name why each open clash is open.</p>
+      </div>
     </article>
     <p class="cap">Narration — press Listen to hear this read aloud</p>
     <div class="narr" data-narration>
@@ -516,6 +543,7 @@
     b.checked ? state.add(b.dataset.done) : state.delete(b.dataset.done);
     localStorage.setItem(KEY, JSON.stringify([...state]));
     paintProgress();
+    if (b.checked) pushComplete(b.dataset.done);
   }));
 
   paintProgress();
@@ -555,6 +583,7 @@
       unlockedRef = record.ref;
       localStorage.setItem(UKEY, unlockedRef);
       applyGate();
+      pullProgress(unlockedRef);
     } catch {
       gateState.textContent = 'That reference is not on the enrolment list.';
     }
@@ -572,12 +601,39 @@
       const { record } = await res.json();
       unlockedRef = record.ref;
       localStorage.setItem(UKEY, unlockedRef);
+      pullProgress(unlockedRef);
     } catch {
       unlockedRef = '';
       localStorage.removeItem(UKEY);
     }
     applyGate();
   })();
+
+  // --- server-side learner progress, keyed by the enrolment reference ---
+  // The local store keeps working offline; when a reference is present,
+  // completion is mirrored to the server so a restart does not lose it.
+  async function pushComplete(id) {
+    if (!unlockedRef) return;
+    try {
+      await fetch(`/progress/${unlockedRef}/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lessonId: id })
+      });
+    } catch { /* offline: the local store still holds it */ }
+  }
+
+  async function pullProgress(ref) {
+    try {
+      const res = await fetch(`/progress/${ref}`);
+      if (!res.ok) return;
+      const { completed = [] } = await res.json();
+      const valid = new Set(boxes.map((b) => b.dataset.done));
+      completed.forEach((m) => { if (valid.has(m)) state.add(m); });
+      localStorage.setItem(KEY, JSON.stringify([...state]));
+      paintProgress();
+    } catch { /* keep whatever is local */ }
+  }
 
   // --- portable progress: the JSON leaves this browser and restores anywhere ---
   document.getElementById('exportProgress').addEventListener('click', () => {
