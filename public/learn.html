@@ -31,6 +31,12 @@
   .port { display:flex; gap:8px; align-items:center; margin:-16px 0 28px; }
   .port button, .port label.btn { font:inherit; font-size:14px; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
   .port button:hover, .port label.btn:hover { border-color:var(--acc); color:var(--acc); }
+  .narrate { font:inherit; font-size:13px; padding:5px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--acc); cursor:pointer; margin-left:10px; vertical-align:middle; }
+  .narrate:hover { border-color:var(--acc); }
+  .narrate[aria-pressed="true"] { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .lesson .narrate { background:#161d27; color:var(--ink); border-color:#2a3644; }
+  .lesson .narrate:hover { border-color:var(--amber); color:var(--amber); }
+  .lesson .narrate[aria-pressed="true"] { background:var(--amber); color:#0d1117; border-color:var(--amber); }
 
   /* --- resolver lesson: dark, scoped under .lesson so the light page above is untouched --- */
   .lesson {
@@ -108,6 +114,7 @@
     <h2>1 — Plan intake <em>01-plan-intake</em></h2>
     <p>Normalise a plan into rooms, programs and a bounding box. Garbage in the intake is garbage in every sheet after it.</p>
     <ul><li>Read <a href="/skills/01-plan-intake">01-plan-intake.md</a></li><li>Run <code>npm test -- test/plan.test.js</code></li></ul>
+    <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="01"> Module complete</label>
   </div>
 
@@ -115,6 +122,7 @@
     <h2>2 — Massing from plan <em>02-massing-from-plan</em></h2>
     <p>Turn the plate into floors, columns, beams and a grid. This is workflow one of the masterclass.</p>
     <ul><li>Read <a href="/skills/02-massing-from-plan">02-massing-from-plan.md</a></li><li>Open the run and inspect the 3D view</li></ul>
+    <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="02"> Module complete</label>
   </div>
 
@@ -122,6 +130,7 @@
     <h2>3 — Documentation sheets <em>03-documentation-sheets</em></h2>
     <p>Six titled sheets. Dimensions measured in model space, door tags that cross-reference the schedule, a bill that agrees with the geometry.</p>
     <ul><li>Read <a href="/skills/03-documentation-sheets">03-documentation-sheets.md</a></li><li>Open A-101 and D-501, check the tags match</li></ul>
+    <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="03"> Module complete</label>
   </div>
 
@@ -129,6 +138,7 @@
     <h2>4 — Bill of quantities <em>04-boq-takeoff</em></h2>
     <p>Quantities from geometry, rates from the brief, contingency at ten percent. Workflow five.</p>
     <ul><li>Read <a href="/skills/04-boq-takeoff">04-boq-takeoff.md</a></li><li>Run <code>npm test -- test/boq.test.js</code></li></ul>
+    <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="04"> Module complete</label>
   </div>
 
@@ -136,6 +146,7 @@
     <h2>5 — Walkthrough camera <em>05-walkthrough-camera</em></h2>
     <p>A path through the resolved model, keyed off the corridor route. Workflow four.</p>
     <ul><li>Read <a href="/skills/05-walkthrough-camera">05-walkthrough-camera.md</a></li><li>Run the viewer, press play</li></ul>
+    <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="05"> Module complete</label>
   </div>
 
@@ -143,6 +154,7 @@
     <h2>6 — Interior automation <em>06-interior-automation</em></h2>
     <p>Furniture, partitions and door swing placed from room program. Workflow three.</p>
     <ul><li>Read <a href="/skills/06-interior-automation">06-interior-automation.md</a></li><li>Run <code>npm test -- test/interiors.test.js</code></li></ul>
+    <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="06"> Module complete</label>
   </div>
 
@@ -154,6 +166,7 @@
       <div class="kicker">Week 3 · resolver</div>
       <h1>The ladder, one rung at a time</h1>
       <p>Every clash gets the same five rungs in the same order. The first rung that clears it wins and the rest are never tried. Nothing is skipped, nothing is reordered, and no rung is allowed to break the plate.</p>
+      <button class="narrate" type="button" data-narrate>Listen to this lesson</button>
     </header>
 
     <h2>What a move must survive</h2>
@@ -174,7 +187,7 @@
         <ul class="ladder"></ul>
         <div class="verdict" data-verdict>Ladder not started.</div>
       </div>
-      <footer><button data-step>Next rung</button> <button data-reset disabled>Reset</button></footer>
+      <footer><button class="narrate" type="button" data-narrate>Listen</button><button data-step>Next rung</button> <button data-reset disabled>Reset</button></footer>
     </section>
 
     <section class="scene" data-scene="B">
@@ -184,7 +197,7 @@
         <ul class="ladder"></ul>
         <div class="verdict" data-verdict>Ladder not started.</div>
       </div>
-      <footer><button data-step>Next rung</button> <button data-reset disabled>Reset</button>
+      <footer><button class="narrate" type="button" data-narrate>Listen</button><button data-step>Next rung</button> <button data-reset disabled>Reset</button>
         <p class="next">Scene B shows a clean reroute. The shipped loop also rejects a reroute into <em>any</em> other service, same discipline included — item B-02, now closed.</p>
       </footer>
     </section>
@@ -196,7 +209,7 @@
         <ul class="ladder"></ul>
         <div class="verdict" data-verdict>Ladder not started.</div>
       </div>
-      <footer><button data-step>Next rung</button> <button data-reset disabled>Reset</button></footer>
+      <footer><button class="narrate" type="button" data-narrate>Listen</button><button data-step>Next rung</button> <button data-reset disabled>Reset</button></footer>
     </section>
 
     <section class="scene" data-scene="D">
@@ -206,7 +219,7 @@
         <ul class="ladder"></ul>
         <div class="verdict" data-verdict>Ladder not started.</div>
       </div>
-      <footer><button data-step>Next rung</button> <button data-reset disabled>Reset</button></footer>
+      <footer><button class="narrate" type="button" data-narrate>Listen</button><button data-step>Next rung</button> <button data-reset disabled>Reset</button></footer>
     </section>
 
     <div class="legend">
@@ -463,6 +476,37 @@
     resetBtn.addEventListener('click', reset);
     reset();
   }
+
+  // --- narration: read any card aloud with the browser's speech engine ---
+  const synth = window.speechSynthesis;
+  let speaking = null;
+
+  function narrationText(root) {
+    const parts = [];
+    root.querySelectorAll('h1, h2, h3, p, li, td, th').forEach((el) => {
+      if (el.closest('button, .ladder, svg')) return;
+      const t = el.textContent.replace(/\s+/g, ' ').trim();
+      if (t && !parts.includes(t)) parts.push(t);
+    });
+    return parts.join('. ');
+  }
+
+  document.querySelectorAll('[data-narrate]').forEach((btn) => {
+    const root = btn.closest('.mod') || btn.closest('header') || btn.closest('.scene') || btn.closest('.lesson');
+    btn.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) { btn.textContent = 'Narration unsupported'; return; }
+      if (speaking && synth.speaking) { synth.cancel(); speaking = null; btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Listen'; return; }
+      document.querySelectorAll('[data-narrate][aria-pressed="true"]').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.textContent = b.dataset.scene || b.closest('.mod') ? 'Listen' : 'Listen to this lesson'; });
+      const text = narrationText(root);
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.95;
+      u.onend = u.onerror = () => { btn.setAttribute('aria-pressed', 'false'); btn.textContent = btn.closest('.mod') || btn.closest('.scene') ? 'Listen' : 'Listen to this lesson'; speaking = null; };
+      speaking = u;
+      btn.setAttribute('aria-pressed', 'true');
+      btn.textContent = 'Stop';
+      synth.speak(u);
+    });
+  });
 </script>
 </body>
 </html>
