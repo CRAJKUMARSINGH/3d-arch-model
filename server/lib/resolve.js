@@ -58,7 +58,7 @@ const inside = (aabb, bbox) =>
   aabb.y + aabb.d <= bbox.y + bbox.d;
 
 function blocked(svc, aabb, solids, services) {
-  for (const s of solids.query(aabb, isSolid)) {
+  for (const s of solids.query(aabb, isSolid, svc.discipline)) {
     if (overlaps(aabb, s.aabb, 0)) return s;
   }
   for (const o of services.query(aabb)) {
@@ -68,8 +68,8 @@ function blocked(svc, aabb, solids, services) {
   return null;
 }
 
-export function resolveIterative(elements, plan, { onPass = () => {} } = {}) {
-  const solids = buildIndex(elements);
+export function resolveIterative(elements, plan, { onPass = () => {}, index } = {}) {
+  const solids = index ?? buildIndex(elements);
   const serviceEls = elements.filter((e) => !isSolid(e));
   const services = new GridIndex();
   for (const e of serviceEls) services.insert(e);

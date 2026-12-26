@@ -1,4 +1,4 @@
-import { detect } from './lib/clash.js';
+import { detect, buildIndex } from './lib/clash.js';
 import { resolveIterative } from './lib/resolve.js';
 import { takeoff } from './lib/boq.js';
 import { sheets, boqSheet } from './lib/drawings.js';
@@ -45,11 +45,17 @@ export async function runPipeline(plan, emit) {
 
   emit('merge', { elements: elements.length });
 
-  const clashes = detect(elements);
-  emit('clash:found', { count: clashes.length, clashes });
+  const grid = buildIndex(elements);
+  const clashes = detect(elements, { index: grid });
+  emit('clash:found', {
+    count: clashes.length,
+    clashes,
+    stats: { queries: grid.stats.queries, candidates: grid.stats.candidates, byPair: grid.stats.byPair }
+  });
 
   const { passes, actions, exceptions, remaining, reverted } = resolveIterative(elements, plan, {
-    onPass: (p) => emit('resolve:pass', p)
+    onPass: (p) => emit('resolve:pass', p),
+    index: grid
   });
   emit('clash:resolved', { actions, exceptions, remaining: remaining.length, passes });
 
@@ -69,6 +75,7 @@ export async function runPipeline(plan, emit) {
     passes: passes.length,
     boqTotal: boq.total,
     sheets: drawings.map((d) => ({ no: d.no, name: d.name, title: d.title })),
+    detect: { queries: grid.stats.queries, candidates: grid.stats.candidates, byPair: grid.stats.byPair },
     model,
     clashesList: clashes,
     actions,

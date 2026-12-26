@@ -40,3 +40,27 @@ test('schedule rates by room program and counts every door', () => {
   assert.equal(out.rows[0].rating, 'FD60S');
   assert.equal(out.rows[1].rating, 'FD30');
 });
+
+test('a door across a compartment line takes the stricter rating', () => {
+  const plan = { rooms: [{ id: 'R1', program: 'office' }, { id: 'R2', program: 'plant' }] };
+  const d = {
+    id: 'D1', type: 'door',
+    aabb: { x: 0, y: 0, z: 0, w: 900, d: 100, h: 2100 },
+    meta: { room: 'R1', between: ['R1', 'R2'], programs: ['office', 'plant'] }
+  };
+  const out = doorSchedule([d], plan);
+  assert.equal(out.rows[0].rating, 'FD60S');
+
+  const fromSides = { ...d, meta: { room: 'R1', between: ['R1', 'R2'] } };
+  assert.equal(doorSchedule([fromSides], plan).rows[0].rating, 'FD60S');
+});
+
+test('two low-rated sides stay low', () => {
+  const plan = { rooms: [{ id: 'R1', program: 'office' }, { id: 'R2', program: 'retail' }] };
+  const d = {
+    id: 'D1', type: 'door',
+    aabb: { x: 0, y: 0, z: 0, w: 900, d: 100, h: 2100 },
+    meta: { room: 'R1', between: ['R1', 'R2'], programs: ['office', 'retail'] }
+  };
+  assert.equal(doorSchedule([d], plan).rows[0].rating, 'FD30');
+});

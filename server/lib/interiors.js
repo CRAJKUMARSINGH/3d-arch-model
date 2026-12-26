@@ -3,6 +3,7 @@ import { PROGRAM_DOOR } from './model.js';
 const STRIP = 900;
 const WALL_T = 100;
 const MAX_ITEMS = 40;
+const SWING_MARGIN = 50;
 
 const KITS = {
   office: [{ kind: 'desk', w: 1400, d: 700, h: 750, gapX: 600, gapY: 1400, perRow: 4 }],
@@ -25,7 +26,11 @@ let seq = 0;
 const next = (prefix) => `${prefix}-${String(++seq).padStart(3, '0')}`;
 export const resetIds = () => { seq = 0; };
 
-export function furnishRoom(room, discipline = 'archB') {
+const covers = (aabb, c) =>
+  aabb.x < c.x + c.w && c.x < aabb.x + aabb.w &&
+  aabb.y < c.y + c.d && c.y < aabb.y + aabb.d;
+
+export function furnishRoom(room, discipline = 'archB', clearances = []) {
   const kit = KITS[room.program];
   if (!kit || !kit.length) return [];
 
@@ -34,6 +39,7 @@ export function furnishRoom(room, discipline = 'archB') {
   const longLen = alongX ? b.w : b.d;
   const depth = alongX ? b.d : b.w;
   const usableDepth = depth - STRIP;
+  const blocked = clearances.filter((c) => c.room === room.id);
   const out = [];
 
   for (const item of kit) {
@@ -44,19 +50,21 @@ export function furnishRoom(room, discipline = 'archB') {
       const perRow = Math.min(Math.floor((longLen - 200) / (item.w + item.gapX)), item.perRow);
       for (let i = 0; i < perRow && out.length < MAX_ITEMS; i++) {
         const along = 200 + item.w / 2 + i * (item.w + item.gapX);
+        const aabb = {
+          x: Math.round(alongX ? b.x + along : b.x + across),
+          y: Math.round(alongX ? b.y + across : b.y + along),
+          z: 0,
+          w: Math.round(alongX ? item.w : item.d),
+          d: Math.round(alongX ? item.d : item.w),
+          h: item.h
+        };
+        if (blocked.some((c) => covers(aabb, c))) continue;
         out.push({
           id: next('FUR'),
           discipline,
           type: 'furniture',
           kind: item.kind,
-          aabb: {
-            x: Math.round(alongX ? b.x + along : b.x + across),
-            y: Math.round(alongX ? b.y + across : b.y + along),
-            z: 0,
-            w: Math.round(alongX ? item.w : item.d),
-            d: Math.round(alongX ? item.d : item.w),
-            h: item.h
-          },
+          aabb,
           meta: { room: room.id, program: room.program }
         });
       }
@@ -87,7 +95,7 @@ function sharedEdge(a, b, tol = 60) {
   return null;
 }
 
-export function partitionsFor(plan, discipline = 'archB', roomIds = null) {
+function partitionEdges(plan, roomIds = null) {
   const out = [];
   for (let i = 0; i < plan.rooms.length; i++) {
     const a = plan.rooms[i];
@@ -97,54 +105,92 @@ export function partitionsFor(plan, discipline = 'archB', roomIds = null) {
       if (a.program === b.program) continue;
       if (a.program === 'circulation' || b.program === 'circulation') continue;
       const edge = sharedEdge(a, b);
-      if (!edge) continue;
-
-      const len = edge.to - edge.from;
-      out.push({
-        id: next('PRT'),
-        discipline,
-        type: 'partition',
-        aabb: edge.axis === 'y'
-          ? { x: Math.round(edge.at - WALL_T / 2), y: Math.round(edge.from), z: 0, w: WALL_T, d: Math.round(len), h: 3000 }
-          : { x: Math.round(edge.from), y: Math.round(edge.at - WALL_T / 2), z: 0, w: Math.round(len), d: WALL_T, h: 3000 },
-        meta: { between: [a.id, b.id] }
-      });
+      if (edge) out.push({ edge, a, b });
     }
   }
   return out;
 }
 
+export function partitionsFor(plan, discipline = 'archB', roomIds = null) {
+  return partitionEdges(plan, roomIds).map(({ edge }) => {
+    const len = edge.to - edge.from;
+    return {
+      id: next('PRT'),
+      discipline,
+      type: 'partition',
+      aabb: edge.axis === 'y'
+        ? { x: Math.round(edge.at - WALL_T / 2), y: Math.round(edge.from), z: 0, w: WALL_T, d: Math.round(len), h: 3000 }
+        : { x: Math.round(edge.from), y: Math.round(edge.at - WALL_T / 2), z: 0, w: Math.round(len), d: WALL_T, h: 3000 },
+      meta: { between: [edge.a, edge.b] }
+    };
+  });
+}
+
+function doorSpecs(edges) {
+  return edges.map(({ edge, a, b }) => ({
+    edge,
+    vertical: edge.axis === 'y',
+    leaf: PROGRAM_DOOR[b.program] || PROGRAM_DOOR[a.program] || 900,
+    swingTo: a.area <= b.area ? a.id : b.id,
+    programs: [a.program, b.program],
+    between: [a.id, b.id]
+  }));
+}
+
 export function doorsFor(partitions, plan, discipline = 'archB') {
   const byId = new Map(plan.rooms.map((r) => [r.id, r]));
-  const out = [];
+  const specs = doorSpecs(partitionEdges(plan));
 
-  for (const p of partitions) {
-    const [aId, bId] = p.meta.between;
-    const a = byId.get(aId);
-    const b = byId.get(bId);
-    if (!a || !b) continue;
+  return partitions.map((p) => {
+    const spec = specs.find((s) => s.between.join() === p.meta.between.join());
+    if (!spec) return null;
+    const swingRoom = byId.get(spec.swingTo);
+    if (!swingRoom) return null;
 
-    const vertical = p.aabb.d >= p.aabb.w;
-    const leaf = PROGRAM_DOOR[b.program] || PROGRAM_DOOR[a.program] || 900;
-    const swingTo = a.area <= b.area ? a.id : b.id;
+    const { edge, vertical, leaf } = spec;
+    const mid = (edge.from + edge.to) / 2;
 
-    out.push({
+    return {
       id: next('DOR'),
       discipline,
       type: 'door',
       aabb: vertical
-        ? { x: p.aabb.x, y: Math.round(p.aabb.y + p.aabb.d / 2 - leaf / 2), z: 0, w: WALL_T, d: leaf, h: 2100 }
-        : { x: Math.round(p.aabb.x + p.aabb.w / 2 - leaf / 2), y: p.aabb.y, z: 0, w: leaf, d: WALL_T, h: 2100 },
-      meta: { room: swingTo, between: [aId, bId], swing: 'single', leafW: leaf }
-    });
-  }
+        ? { x: Math.round(edge.at - WALL_T / 2), y: Math.round(mid - leaf / 2), z: 0, w: WALL_T, d: leaf, h: 2100 }
+        : { x: Math.round(mid - leaf / 2), y: Math.round(edge.at - WALL_T / 2), z: 0, w: leaf, d: WALL_T, h: 2100 },
+      meta: {
+        room: spec.swingTo,
+        between: spec.between,
+        programs: spec.programs,
+        swing: 'single',
+        leafW: leaf
+      }
+    };
+  }).filter(Boolean);
+}
 
-  return out;
+// The swept quadrant of a single-leaf door: leaf-length square on the swing
+// side of the partition. Furniture inside it is not buildable.
+export function swingClearances(plan) {
+  return doorSpecs(partitionEdges(plan)).map((spec) => {
+    const rooms = plan.rooms.filter((r) => spec.between.includes(r.id));
+    const swingRoom = rooms.find((r) => r.id === spec.swingTo) ?? rooms[0];
+    const b = bboxOf(swingRoom.poly);
+    const { edge, vertical, leaf } = spec;
+    const mid = (edge.from + edge.to) / 2;
+    const dir = vertical
+      ? Math.sign(b.x + b.w / 2 - edge.at)
+      : Math.sign(b.y + b.d / 2 - edge.at);
+
+    return vertical
+      ? { room: spec.swingTo, x: dir > 0 ? edge.at : edge.at - leaf, y: mid - leaf / 2 - SWING_MARGIN, w: leaf, d: leaf + 2 * SWING_MARGIN, between: spec.between }
+      : { room: spec.swingTo, y: dir > 0 ? edge.at : edge.at - leaf, x: mid - leaf / 2 - SWING_MARGIN, d: leaf, w: leaf + 2 * SWING_MARGIN, between: spec.between };
+  });
 }
 
 export function interiors(plan, discipline = 'archB', roomIds = null) {
   const inScope = (r) => !roomIds || roomIds.includes(r.id);
-  const furniture = plan.rooms.filter(inScope).flatMap((r) => furnishRoom(r, discipline));
+  const clearances = swingClearances(plan);
+  const furniture = plan.rooms.filter(inScope).flatMap((r) => furnishRoom(r, discipline, clearances));
   const partitions = partitionsFor(plan, discipline, roomIds);
   return [...furniture, ...partitions, ...doorsFor(partitions, plan, discipline)];
 }

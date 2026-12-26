@@ -26,6 +26,9 @@
   .mod ul { margin:0 0 12px; padding-left:18px; color:var(--mut); font-size:14px; }
   .mod a { color:var(--acc); font-size:14px; }
   .mod label { display:inline-flex; gap:8px; align-items:center; font-size:14px; font-weight:600; cursor:pointer; }
+  .mod .cap { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); margin:0 0 8px; }
+  .mod .narr { border-left:2px solid var(--line); padding-left:14px; margin:0 0 14px; }
+  .mod .narr p:last-child { margin-bottom:0; }
   .run { background:#0f172a; color:#e2e8f0; border-radius:8px; padding:14px 16px; font-family:monospace; font-size:13px; overflow-x:auto; }
   .run b { color:#7dd3fc; font-weight:400; }
   .port { display:flex; gap:8px; align-items:center; margin:-16px 0 28px; }
@@ -112,7 +115,13 @@
 
   <div class="mod" data-mod="01">
     <h2>1 — Plan intake <em>01-plan-intake</em></h2>
-    <p>Normalise a plan into rooms, programs and a bounding box. Garbage in the intake is garbage in every sheet after it.</p>
+    <p class="cap">Narration — press Listen to hear this read aloud</p>
+    <div class="narr" data-narration>
+      <p>The plan intake is the only place a plan is allowed to be ambiguous, and it is still the strictest file in the repo. Everything downstream trusts the room ids, the programs and the bounding box it returns.</p>
+      <p>A room without a program is a hard failure, not a default. Do not quietly file it as an office: the program decides its door rating on D-501 and its rate multiplier on Q-401.</p>
+      <p>The bounding box is derived from the room polygons, never supplied, and areas come from the shoelace formula in square millimetres. Move the box and every dimension chain, every sheet crop and the whole walkthrough path move with it, because intake errors never stay at intake.</p>
+      <p>Check yourself with <code>npm test -- test/plan.test.js</code>: a room with no program must throw.</p>
+    </div>
     <ul><li>Read <a href="/skills/01-plan-intake">01-plan-intake.md</a></li><li>Run <code>npm test -- test/plan.test.js</code></li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="01"> Module complete</label>
@@ -120,7 +129,14 @@
 
   <div class="mod" data-mod="02">
     <h2>2 — Massing from plan <em>02-massing-from-plan</em></h2>
-    <p>Turn the plate into floors, columns, beams and a grid. This is workflow one of the masterclass.</p>
+    <p class="cap">Narration — press Listen to hear this read aloud</p>
+    <div class="narr" data-narration>
+      <p>Massing turns the plate into floors, walls, columns, beams and a grid. It is workflow one of the masterclass, and its job is to be honest about geometry rather than pretty.</p>
+      <p>The perimeter test is derived from the bounding box, never from room order. One wall is emitted per room edge, keyed by sorted coordinates, so a party wall appears once instead of twice.</p>
+      <p>Walls extrude 3300, columns use the level height, and beams are drawn 600 deep under the slab. That last detail matters: a beam drawn at slab level silently removes every duct clash beneath it and hides the coordination work the rest of this course is about.</p>
+      <p>Three failures to watch for: party walls that double up when the dedupe key includes the room id, columns landing in doorways, and storefronts anywhere outside a retail program.</p>
+      <p>Open the run and inspect the 3D view before you trust the sheets.</p>
+    </div>
     <ul><li>Read <a href="/skills/02-massing-from-plan">02-massing-from-plan.md</a></li><li>Open the run and inspect the 3D view</li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="02"> Module complete</label>
@@ -128,7 +144,14 @@
 
   <div class="mod" data-mod="03">
     <h2>3 — Documentation sheets <em>03-documentation-sheets</em></h2>
-    <p>Six titled sheets. Dimensions measured in model space, door tags that cross-reference the schedule, a bill that agrees with the geometry.</p>
+    <p class="cap">Narration — press Listen to hear this read aloud</p>
+    <div class="narr" data-narration>
+      <p>Documentation is six sheets, and each one is a pure function of the model, so a sheet can never disagree with the geometry it draws. A-101 is the general arrangement with dimensions and room and door tags. A-102 is the reflected ceiling, S-201 framing, M-301 services, D-501 the door schedule, Q-401 the bill.</p>
+      <p>Dimensions are the part people get wrong. Chains are drawn in sheet space but measured in model space: each station is projected, ticked, and the model gap printed in millimetres. A segment under 700 millimetres is skipped so the text does not collide, and the overall chain still has to close.</p>
+      <p>Text is never scaled with the drawing. The note says do not scale, and it means it.</p>
+      <p>Door tags are numbered once, in model order, on the plan, and the schedule reads the same tag in the same pass. Tag in the schedule instead and you get two numbering runs that drift apart.</p>
+      <p>Run <code>npm test -- test/dims.test.js</code>, then open A-101 and D-501 and confirm the tag counts match.</p>
+    </div>
     <ul><li>Read <a href="/skills/03-documentation-sheets">03-documentation-sheets.md</a></li><li>Open A-101 and D-501, check the tags match</li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="03"> Module complete</label>
@@ -136,7 +159,13 @@
 
   <div class="mod" data-mod="04">
     <h2>4 — Bill of quantities <em>04-boq-takeoff</em></h2>
-    <p>Quantities from geometry, rates from the brief, contingency at ten percent. Workflow five.</p>
+    <p class="cap">Narration — press Listen to hear this read aloud</p>
+    <div class="narr" data-narration>
+      <p>The bill of quantities is measured, not estimated, and the order of work matters more than the arithmetic.</p>
+      <p>Take off from the resolved model, never the pre-clash model. Ducts that were rerouted have different lengths, beams that were lowered have different volumes, and a bill priced before resolution charges for runs that are about to move.</p>
+      <p>Rates live in the brief and are applied once, by multiplier, in the pipeline. Every row carries a code, a description, a quantity and a rate. No row is a lump sum. Contingency is ten percent of subtotal, always, and it keeps its own line so you can see it.</p>
+      <p>Checkpoint: <code>npm test -- test/boq.test.js</code>. Totals must equal the sum of the rows and the contingency must be exactly ten percent.</p>
+    </div>
     <ul><li>Read <a href="/skills/04-boq-takeoff">04-boq-takeoff.md</a></li><li>Run <code>npm test -- test/boq.test.js</code></li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="04"> Module complete</label>
@@ -144,7 +173,14 @@
 
   <div class="mod" data-mod="05">
     <h2>5 — Walkthrough camera <em>05-walkthrough-camera</em></h2>
-    <p>A path through the resolved model, keyed off the corridor route. Workflow four.</p>
+    <p class="cap">Narration — press Listen to hear this read aloud</p>
+    <div class="narr" data-narration>
+      <p>The walkthrough should read like a person walking, not a turntable.</p>
+      <p>Waypoints are the centroids of circulation and atrium rooms only. Retail centroids pull the camera through shopfronts, which looks wrong in a review. Order them by nearest neighbour from the entry, the west-most circulation centroid. Ordering by room id is arbitrary and makes the path double back on itself.</p>
+      <p>The curve is two Chaikin passes and then Catmull-Rom. Two passes is the point where corners soften without the path cutting the corner of a wall.</p>
+      <p>Eye height 1650, look-ahead 2500, target 80 millimetres below the path so the tilt sits on the shopfronts and not the ceiling grid. Speed is 1.2 metres a second, clamped between 20 and 120 seconds, with cubic ease in and out so the fly-through does not end mid-stride.</p>
+      <p>Run the viewer and press play.</p>
+    </div>
     <ul><li>Read <a href="/skills/05-walkthrough-camera">05-walkthrough-camera.md</a></li><li>Run the viewer, press play</li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="05"> Module complete</label>
@@ -152,7 +188,15 @@
 
   <div class="mod" data-mod="06">
     <h2>6 — Interior automation <em>06-interior-automation</em></h2>
-    <p>Furniture, partitions and door swing placed from room program. Workflow three.</p>
+    <p class="cap">Narration — press Listen to hear this read aloud</p>
+    <div class="narr" data-narration>
+      <p>Interior automation places furniture, partitions and door swing from room program, so a program change re-furnishes the room instead of waiting for a drafter.</p>
+      <p>Each program has a kit. Desk and chair runs for office, gondola rows for retail, counter and sink for wet, rack rows for plant, and nothing at all for circulation. Kits are laid out against the long edge of the room polygon with a 900 millimetre circulation strip kept clear.</p>
+      <p>Partitions are inserted between rooms whose programs differ, and omitted where either side is circulation. A partition is a solid to the resolver, so it takes part in clash checks like a wall.</p>
+      <p>Door swing follows the smaller room, and leaf width follows the program: 900 millimetres office, 1200 retail, 1000 plant. Fire rating is derived later, on D-501, not here.</p>
+      <p>Emit doors after partitions settle, or the resolver moves a partition out from under its own door.</p>
+      <p>Checkpoint: <code>npm test -- test/interiors.test.js</code>. A circulation room must receive no kit.</p>
+    </div>
     <ul><li>Read <a href="/skills/06-interior-automation">06-interior-automation.md</a></li><li>Run <code>npm test -- test/interiors.test.js</code></li></ul>
     <button class="narrate" type="button" data-narrate>Listen</button>
     <label><input type="checkbox" data-done="06"> Module complete</label>
@@ -477,30 +521,42 @@
     reset();
   }
 
-  // --- narration: read any card aloud with the browser's speech engine ---
+  // --- narration: read the lesson's narration block aloud with the browser's speech engine.
+  // The same text is on the page (so it reads without audio) and in skills/narration/<module>.md.
   const synth = window.speechSynthesis;
   let speaking = null;
 
   function narrationText(root) {
+    const src = root.matches('[data-narration]') ? root : (root.querySelector('[data-narration]') || root);
     const parts = [];
-    root.querySelectorAll('h1, h2, h3, p, li, td, th').forEach((el) => {
-      if (el.closest('button, .ladder, svg')) return;
+    src.querySelectorAll('h1, h2, h3, p, li, td, th').forEach((el) => {
+      if (el.closest('button, .ladder, svg, .cap')) return;
       const t = el.textContent.replace(/\s+/g, ' ').trim();
       if (t && !parts.includes(t)) parts.push(t);
     });
     return parts.join('. ');
   }
 
+  const labelFor = (btn) => (btn.closest('.lesson') && !btn.closest('.mod') ? 'Listen to this lesson' : 'Listen');
+
+  function resetLabels() {
+    document.querySelectorAll('[data-narrate]').forEach((b) => {
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = labelFor(b);
+    });
+  }
+
   document.querySelectorAll('[data-narrate]').forEach((btn) => {
     const root = btn.closest('.mod') || btn.closest('header') || btn.closest('.scene') || btn.closest('.lesson');
     btn.addEventListener('click', () => {
-      if (!('speechSynthesis' in window)) { btn.textContent = 'Narration unsupported'; return; }
-      if (speaking && synth.speaking) { synth.cancel(); speaking = null; btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Listen'; return; }
-      document.querySelectorAll('[data-narrate][aria-pressed="true"]').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.textContent = b.dataset.scene || b.closest('.mod') ? 'Listen' : 'Listen to this lesson'; });
-      const text = narrationText(root);
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.95;
-      u.onend = u.onerror = () => { btn.setAttribute('aria-pressed', 'false'); btn.textContent = btn.closest('.mod') || btn.closest('.scene') ? 'Listen' : 'Listen to this lesson'; speaking = null; };
+      if (speaking) { speaking = null; synth.cancel(); resetLabels(); return; }
+      if (!('speechSynthesis' in window) || typeof synth.speak !== 'function') {
+        btn.textContent = 'Audio unsupported — the narration is printed above';
+        return;
+      }
+      resetLabels();
+      const u = Object.assign(new SpeechSynthesisUtterance(narrationText(root)), { rate: 0.95 });
+      u.onend = u.onerror = () => { speaking = null; resetLabels(); };
       speaking = u;
       btn.setAttribute('aria-pressed', 'true');
       btn.textContent = 'Stop';

@@ -41,3 +41,39 @@ test('ids are sequential and stable across runs', () => {
   assert.deepEqual(detect(els).map((c) => c.id), detect(els).map((c) => c.id));
   assert.equal(detect(els).at(0).id, 'C-1');
 });
+
+test('same-discipline hosts are never candidates', () => {
+  const near = { id: 'X1', discipline: 'MEP', type: 'beam', aabb: { x: 0, y: 0, z: 2800, w: 6000, d: 1200, h: 600 } };
+  const els = [svc('M1', 0, 2700), solid('S1', 0), near];
+  const grid = buildIndex(els);
+  assert.equal(detect(els, { index: grid }).length, 1);
+  assert.equal(grid.stats.byPair['MEP>MEP'], undefined);
+});
+
+test('candidates stay under the pair ceiling at plate scale', () => {
+  const duct = svc('M1', 0, 2700);
+  const els = [duct,
+    solid('near-str', 0),
+    { id: 'near-arch', discipline: 'ARCH', type: 'wall', aabb: { x: -200, y: -200, z: 2600, w: 1200, d: 1200, h: 3300 } }
+  ];
+
+  // A plate's worth of far-away hosts: if detection scanned them all, the
+  // candidate count would be ~240 instead of the handful the cells hold.
+  for (let i = 0; i < 240; i++) {
+    els.push({
+      id: `far-${i}`,
+      discipline: i % 2 ? 'ARCH' : 'STR',
+      type: i % 2 ? 'wall' : 'column',
+      aabb: { x: 100000 + (i % 24) * 8000, y: Math.floor(i / 24) * 8000, z: 0, w: 4000, d: 4000, h: 3600 }
+    });
+  }
+
+  const grid = buildIndex(els);
+  detect(els, { index: grid });
+
+  assert.ok(grid.stats.candidates >= 2, `expected real candidates, got ${grid.stats.candidates}`);
+  assert.ok(grid.stats.candidates <= 8, `candidate ceiling breached: ${grid.stats.candidates}`);
+  const pairs = Object.keys(grid.stats.byPair);
+  assert.ok(pairs.includes('MEP>STR') && pairs.includes('MEP>ARCH'), `pairs seen: ${pairs.join(', ')}`);
+  assert.equal(Object.values(grid.stats.byPair).reduce((s, v) => s + v, 0), grid.stats.candidates);
+});

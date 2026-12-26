@@ -6,6 +6,7 @@ const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'
 
 const masterclass = read('public/masterclass.html');
 const syllabus = read('public/syllabus.html');
+const lessons = read('public/learn.html');
 const certificate = read('public/certificate.html');
 const examplesIndex = read('public/examples/index.html');
 const examplePages = ['1-massing', '2-documentation', '3-interiors', '4-walkthrough', '5-boq']
@@ -95,6 +96,20 @@ test('the shared example client keeps its contract with the pages', () => {
   }
   assert.ok(sharedClient.includes('/run'), 'the shared client must call the pipeline');
 });
+const LESSON_MODULES = ['01-plan-intake', '02-massing-from-plan', '03-documentation-sheets',
+  '04-boq-takeoff', '05-walkthrough-camera', '06-interior-automation'];
+
+test('every lesson prints its narration, and the printed text matches its script', () => {
+  const flat = (s) => s.replace(/<[^>]+>/g, '').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+  const printed = [...lessons.matchAll(/<div class="narr" data-narration>([\s\S]*?)<\/div>/g)].map((m) => flat(m[1]));
+  assert.equal(printed.length, LESSON_MODULES.length, 'one narration block per module');
+  LESSON_MODULES.forEach((name, i) => {
+    assert.ok(printed[i].length > 300, `${name} narration is too short to teach anything`);
+    const script = flat(read(`skills/narration/${name}.md`).replace(/^#.*$/gm, ''));
+    assert.equal(printed[i], script, `${name} page narration drifted from skills/narration/${name}.md`);
+  });
+});
+
 test('every internal link in the site pages resolves to a known route', () => {
   const known = new Set(['/', '/learn', '/masterclass', '/syllabus', '/examples/', '/certificate', '/skills/01-plan-intake',
     '/skills/02-massing-from-plan', '/skills/03-documentation-sheets', '/skills/04-boq-takeoff',

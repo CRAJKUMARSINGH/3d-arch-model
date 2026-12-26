@@ -102,3 +102,55 @@ test('a partition is emitted once when the pair straddles two agents', () => {
   const keys = [...a, ...b].filter((e) => e.type === 'partition').map((e) => e.meta.between.join());
   assert.equal(new Set(keys).size, keys.length);
 });
+
+const extents = (room) => {
+  const xs = room.poly.map((p) => p.x);
+  const ys = room.poly.map((p) => p.y);
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+};
+
+test('furniture keeps every door swing clear', () => {
+  resetIds();
+  const p = plan();
+  const out = interiors(p);
+  const doors = out.filter((e) => e.type === 'door');
+  const furniture = out.filter((e) => e.type === 'furniture');
+  assert.ok(doors.length > 0, 'plan has no doors');
+  assert.ok(furniture.length > 0, 'plan has no furniture');
+
+  for (const d of doors) {
+    const leaf = d.meta.leafW;
+    const vertical = d.aabb.d >= d.aabb.w;
+    const at = vertical ? d.aabb.x + d.aabb.w / 2 : d.aabb.y + d.aabb.d / 2;
+    const along0 = vertical ? d.aabb.y : d.aabb.x;
+    const room = p.rooms.find((r) => r.id === d.meta.room);
+    assert.ok(room, `door ${d.id} swings into an unknown room`);
+    const e = extents(room);
+    const dir = vertical
+      ? Math.sign((e.x0 + e.x1) / 2 - at)
+      : Math.sign((e.y0 + e.y1) / 2 - at);
+    const rect = vertical
+      ? { x: dir > 0 ? at : at - leaf, w: leaf, y: along0, d: leaf }
+      : { y: dir > 0 ? at : at - leaf, d: leaf, x: along0, w: leaf };
+
+    for (const f of furniture.filter((x) => x.meta.room === room.id)) {
+      const hit = f.aabb.x < rect.x + rect.w && rect.x < f.aabb.x + f.aabb.w &&
+        f.aabb.y < rect.y + rect.d && rect.y < f.aabb.y + f.aabb.d;
+      assert.equal(hit, false, `${f.id} sits in the swing of ${d.id}`);
+    }
+  }
+});
+
+test('furniture survives in the room whose swing is elsewhere', () => {
+  resetIds();
+  const out = interiors(plan());
+  const retail = out.filter((e) => e.type === 'furniture' && e.meta.room === 'R2');
+  assert.ok(retail.length > 0, 'the swing filter cleared the whole room');
+});
+
+test('a clearance rect removes only the furniture it covers', () => {
+  resetIds();
+  const room = rect('R9', 0, 0, 12000, 9000, 'office');
+  assert.ok(furnishRoom(room).length > 0);
+  assert.equal(furnishRoom(room, 'archB', [{ room: 'R9', x: 0, y: 0, w: 12000, d: 9000 }]).length, 0);
+});

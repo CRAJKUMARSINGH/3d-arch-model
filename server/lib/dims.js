@@ -98,18 +98,32 @@ export function doorTags(elements, project) {
   return { count, svg };
 }
 
-const RATING = { wet: 'FD60S', plant: 'FD60S', storage: 'FD60S', circulation: 'FD30S' };
+// Rating by program, ranked so a door across two compartments takes the
+// stricter side, never the swing room alone.
+const PROGRAM_RATING = { wet: 'FD60S', plant: 'FD60S', storage: 'FD60S', circulation: 'FD30S', boh: 'FD30S' };
+const RANK = { FD30: 0, FD30S: 1, FD60: 2, FD60S: 3 };
+
+export function ratingFor(programs = []) {
+  return programs.reduce((hi, p) => {
+    const r = PROGRAM_RATING[p] || 'FD30';
+    return RANK[r] > RANK[hi] ? r : hi;
+  }, 'FD30');
+}
 
 export function doorSchedule(elements, plan) {
   const byId = new Map((plan.rooms || []).map((r) => [r.id, r]));
   const rows = elements.filter((e) => e.type === 'door').map((e) => {
     const room = byId.get(e.meta?.room);
+    const sides = e.meta?.programs ??
+      (e.meta?.between ?? []).map((id) => byId.get(id)?.program).filter(Boolean);
+    const programs = sides.length ? sides : [room?.program];
     return {
       tag: e.meta?.tag || '—',
       room: e.meta?.room || '—',
+      between: e.meta?.between ?? [],
       size: `${mm(e.meta?.leafW || e.aabb.w)} × ${mm(e.aabb.h)}`,
       swing: e.meta?.swing || 'single',
-      rating: RATING[room?.program] || 'FD30',
+      rating: ratingFor(programs),
       leaf: 'solid core'
     };
   });
