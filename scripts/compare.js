@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { list, get } from '../server/lib/fixtures/index.js';
 import { runPipeline } from '../server/pipeline.js';
-import { loadBaseline, saveBaseline, check, tolerance } from './thresholds.js';
+import { loadBaseline, saveBaseline, check, tolerance, assertBaselineWritable } from './thresholds.js';
 import { append } from './history.js';
 import { describe } from './git.js';
 
@@ -90,6 +90,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.argv.includes('--history')) append(rows);
 
   if (process.argv.includes('--update')) {
+    assertBaselineWritable();
     saveBaseline(rows);
     print(rows, { checked: false });
     console.log('\nbaseline updated');

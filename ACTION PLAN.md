@@ -16,7 +16,7 @@ the engine) before the next week starts. A red gate stops the line. Failing test
 
 ## 0. Shipped baseline (evidence, not opinion)
 
-The engine and the learner layer are real and green: `npm test` → **173 pass / 0 fail** across 17 files.
+The engine and the learner layer are real and green: `npm test` → **218 pass / 0 fail** across 24 files.
 
 | Ship | Evidence |
 | --- | --- |
@@ -245,29 +245,88 @@ one of them. Weeks 1–4 close content; Weeks 5–13 clear the engine backlog; W
   reconciles (`qty × rate === total`) with no fitting charged on straight-only plates; `npm test` → **181 pass / 0 fail**;
   `npm run compare` within baseline. ✅
 
-### Week 9 — Import fidelity (B-11, B-12)
-- **Deliverables:** bulge→arc, block explode, spline approximation to tolerance; ODA/LibreDWG sidecar with
-  the same `parsePlan` contract.
-- **Files:** [geom.js](file:///e:/Rajkumar/3d-arch-model/server/lib/geom.js), [plan.js](file:///e:/Rajkumar/3d-arch-model/server/lib/plan.js), new `scripts/dwg2dxf.*`, tests.
-- **Gate:** curved-shopfront fixture round-trips; suite green.
+### Week 9 — Import fidelity (B-11, B-12) — ✅ shipped 2026-12-26
+- **B-11 — block explode, and a spline approximated to tolerance.** [plan.js](file:///e:/Rajkumar/3d-arch-model/server/lib/plan.js)
+  now reads the DXF `BLOCKS` table alongside `ENTITIES` and explodes every `INSERT`: a 2×3 affine matrix folds the drawing
+  unit scale and each insert's translation, rotation and scale, so a block's entities (including its bulge arcs) land on the
+  plate in millimetres, and nested inserts compose to a depth cap. Splines are evaluated properly — a bare control polygon
+  goes through De Boor's algorithm as a B-spline and the dense sweep is thinned by the existing RDP `simplify` to a 5 mm chord
+  tolerance; fit points are still interpolated. [geom.js](file:///e:/Rajkumar/3d-arch-model/server/lib/geom.js) gains
+  `sampleBSpline` (clamped knot vector + De Boor, RDP-thinned).
+- **B-12 — a DWG sidecar on the same contract.** [dwg2dxf.js](file:///e:/Rajkumar/3d-arch-model/scripts/dwg2dxf.js) shells
+  out to an installed LibreDWG `dwg2dxf` or ODA File Converter (`DWG2DXF_BIN` overrides discovery), converts to a temp DXF
+  and hands the text to `parsePlan` — `dwgToPlan` returns exactly what a DXF upload returns. A missing converter, a missing
+  file and a non-zero exit each fail with a clear message instead of crashing.
+- **Files:** [geom.js](file:///e:/Rajkumar/3d-arch-model/server/lib/geom.js), [plan.js](file:///e:/Rajkumar/3d-arch-model/server/lib/plan.js),
+  [dwg2dxf.js](file:///e:/Rajkumar/3d-arch-model/scripts/dwg2dxf.js) (new), [geom.test.js](file:///e:/Rajkumar/3d-arch-model/test/geom.test.js),
+  [dwg.test.js](file:///e:/Rajkumar/3d-arch-model/test/dwg.test.js) (new).
+- **Gate:** a curved shopfront defined inside a block and placed by an `INSERT` round-trips onto the plate (the arc survives
+  the explode, the insert's translation/scale apply, rotation preserves area); a spline's polyline stays within its chord
+  tolerance of a dense evaluation; the DWG sidecar feeds `parsePlan` and reports its failures; `npm test` → **190 pass / 0 fail**;
+  `npm run compare` within baseline. ✅
 
-### Week 10 — Cost output (B-15, B-16)
-- **Deliverables:** labour / plant / preliminaries split per row, preliminaries as its own percentage line;
-  `GET /boq.csv` and `/boq.xlsx` on the done payload.
-- **Files:** [boq.js](file:///e:/Rajkumar/3d-arch-model/server/lib/boq.js), [server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js), tests.
-- **Gate:** CSV/XLSX parsed back and reconciled to the model total; suite green.
+### Week 10 — Cost output (B-15, B-16) — ✅ shipped 2026-12-26
+- **B-15 — labour / plant / material split, preliminaries as a line.** Every priced line in
+  [boq.js](file:///e:/Rajkumar/3d-arch-model/server/lib/boq.js) now carries the material / labour / plant it consumes,
+  apportioned by discipline (`COMPOSITION`: blockwork material-heavy, services labour-heavy) and summing exactly to the
+  line total; the takeoff rolls `labour`, `plant` and `material` up from its lines. The preliminaries ride as their own
+  7 % percentage line (`11.10`, unit `%`) of the measured works — a plate with nothing measurable carries none — so
+  `subtotal` (works + preliminaries) still equals the sum of the lines and `total = subtotal + contingency`.
+- **B-16 — CSV and XLSX on the done payload.** `toCsv` and `toXlsx` serialise the same header, lines and total line;
+  `GET /boq.csv` and `GET /boq.xlsx` ([server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js)) run the
+  pipeline for `?fixture=` (demo by default) and stream the bill off the resulting `done` payload. A dependency-free
+  [xlsx.js](file:///e:/Rajkumar/3d-arch-model/server/lib/xlsx.js) writes an OOXML workbook (uncompressed zip, inline
+  strings) and reads it straight back.
+- **Files:** [boq.js](file:///e:/Rajkumar/3d-arch-model/server/lib/boq.js), [xlsx.js](file:///e:/Rajkumar/3d-arch-model/server/lib/xlsx.js) (new),
+  [server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js), [boq.test.js](file:///e:/Rajkumar/3d-arch-model/test/boq.test.js),
+  [site.test.js](file:///e:/Rajkumar/3d-arch-model/test/site.test.js).
+- **Gate:** the CSV and the XLSX are parsed back and reconcile to the model total (the total line equals `boq.total` and
+  the lines equal `boq.subtotal`); every line splits into material + labour + plant that add up; the preliminaries are the
+  stated percentage of the works; the server exposes both routes with their content types; `npm test` → **196 pass / 0 fail**;
+  `npm run compare` within baseline. ✅
 
-### Week 11 — Sheet output (B-17, B-18)
-- **Deliverables:** `/sheets.pdf` headless print pass, one PDF per sheet number; revision block with `rev`
-  on `done` and superseded copies kept.
-- **Files:** new `scripts/sheets-pdf.js`, [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js), [server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js), tests.
-- **Gate:** PDF page-count + text golden test; revision round-trip; suite green.
+### Week 11 — Sheet output (B-17, B-18) — ✅ shipped 2026-12-26
+- **B-17 — the issue set as one PDF.** A dependency-free [sheets-pdf.js](file:///e:/Rajkumar/3d-arch-model/scripts/sheets-pdf.js)
+  lays each sheet's title block onto its own page (one page per sheet number) as real, extractable text and writes a
+  minimal PDF; `GET /sheets.pdf` ([server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js)) runs the pipeline
+  for `?fixture=` and prints the run's own sheet list. `readPdf` reads a PDF back (page count + text) so the gate can
+  assert both.
+- **B-18 — revisions.** A sheet register ([revisions.js](file:///e:/Rajkumar/3d-arch-model/server/lib/revisions.js)) starts
+  every sheet at `A`; reissuing bumps the letter (`A`…`Z`, then `AA`) and keeps the copy it superseded. The revision is
+  threaded through the title block ([drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js)) and echoed on
+  `done.rev` and on every `done.sheets[]` entry.
+- **Files:** [sheets-pdf.js](file:///e:/Rajkumar/3d-arch-model/scripts/sheets-pdf.js) (new),
+  [revisions.js](file:///e:/Rajkumar/3d-arch-model/server/lib/revisions.js) (new),
+  [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js), [pipeline.js](file:///e:/Rajkumar/3d-arch-model/server/pipeline.js),
+  [server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js), [sheets-pdf.test.js](file:///e:/Rajkumar/3d-arch-model/test/sheets-pdf.test.js) (new),
+  [revisions.test.js](file:///e:/Rajkumar/3d-arch-model/test/revisions.test.js) (new), [site.test.js](file:///e:/Rajkumar/3d-arch-model/test/site.test.js).
+- **Gate:** the PDF's page count equals the sheet count and each title block prints (golden first page, folded non-Latin);
+  reissuing a sheet bumps its revision and keeps the superseded copy; `done.rev` and `done.sheets[].rev` are stamped; the
+  server exposes `/sheets.pdf` with its content type; `npm test` → **205 pass / 0 fail**; `npm run compare` within baseline. ✅
 
-### Week 12 — Run persistence + streaming (B-19, B-21, B-22)
-- **Deliverables:** run id, `runs/` on disk, `GET /run/:id` replay; 15 s SSE heartbeat with
-  `Last-Event-ID` reconnect; baseline merged on main only.
-- **Files:** [server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js), [sse.js](file:///e:/Rajkumar/3d-arch-model/server/sse.js), [app.js](file:///e:/Rajkumar/3d-arch-model/public/app.js), CI.
-- **Gate:** replay returns the stored run; heartbeat frame asserted; suite green.
+### Week 12 — Run persistence + streaming (B-19, B-21, B-22) — ✅ shipped 2026-12-26
+- **B-19 — a run is not ephemeral.** Every run gets an id slugged from the plate ([runs.js](file:///e:/Rajkumar/3d-arch-model/server/lib/runs.js));
+  `runPipeline` ([pipeline.js](file:///e:/Rajkumar/3d-arch-model/server/pipeline.js)) stamps it on `done.id`, and the `/run`
+  route saves the record to `runs/` on disk. `GET /run/:id` replays the stored numbers (the heavy `model` and the rendered
+  SVG `drawings` are dropped), and `GET /runs` lists what the store holds.
+- **B-21 — the stream keeps itself alive.** [sse.js](file:///e:/Rajkumar/3d-arch-model/server/sse.js) now writes a 15 s
+  `: keep-alive` comment frame and stamps every frame with a monotonic `id`; a reconnect sends `Last-Event-ID` and the
+  numbering resumes from there. The client ([app.js](file:///e:/Rajkumar/3d-arch-model/public/app.js)) skips comment
+  frames, tracks the last id and reconnects to resume.
+- **B-22 — the baseline only moves on main.** `assertBaselineWritable` ([thresholds.js](file:///e:/Rajkumar/3d-arch-model/scripts/thresholds.js))
+  refuses a baseline write off `main`; the CLI (`--update`) and `POST /compare/baseline` both call it, and CI
+  ([compare.yml](file:///e:/Rajkumar/3d-arch-model/.github/workflows/compare.yml)) rejects a pull request that touches
+  `compare.baseline.json`.
+- **Files:** [runs.js](file:///e:/Rajkumar/3d-arch-model/server/lib/runs.js) (new), [sse.js](file:///e:/Rajkumar/3d-arch-model/server/sse.js),
+  [pipeline.js](file:///e:/Rajkumar/3d-arch-model/server/pipeline.js), [server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js),
+  [thresholds.js](file:///e:/Rajkumar/3d-arch-model/scripts/thresholds.js), [compare.js](file:///e:/Rajkumar/3d-arch-model/scripts/compare.js),
+  [app.js](file:///e:/Rajkumar/3d-arch-model/public/app.js), [.gitignore](file:///e:/Rajkumar/3d-arch-model/.gitignore),
+  [compare.yml](file:///e:/Rajkumar/3d-arch-model/.github/workflows/compare.yml), [runs.test.js](file:///e:/Rajkumar/3d-arch-model/test/runs.test.js) (new),
+  [sse.test.js](file:///e:/Rajkumar/3d-arch-model/test/sse.test.js) (new), [baseline.test.js](file:///e:/Rajkumar/3d-arch-model/test/baseline.test.js) (new),
+  [site.test.js](file:///e:/Rajkumar/3d-arch-model/test/site.test.js), [pipeline.test.js](file:///e:/Rajkumar/3d-arch-model/test/pipeline.test.js).
+- **Gate:** a saved run reads back with its id and numbers; an unknown id is a miss; every frame carries a monotonic id and
+  the reconnect resumes from `Last-Event-ID`; the heartbeat comment lands on the interval and stops when the client leaves;
+  the baseline guard refuses a feature branch; `npm test` → **218 pass / 0 fail**; `npm run compare` within baseline. ✅
 
 ### Week 13 — Platform hardening (B-20, B-23, B-24)
 - **Deliverables:** signed-cookie auth + per-session rate limit on `/run`; viewer keyboard orbit and

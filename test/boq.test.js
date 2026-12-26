@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { takeoff } from '../server/lib/boq.js';
+import { takeoff, toCsv, toXlsx } from '../server/lib/boq.js';
+import { readXlsx } from '../server/lib/xlsx.js';
 import { polygonElement } from '../server/lib/model.js';
 import { routeAabb, bendCount } from '../server/lib/route.js';
 
@@ -101,4 +102,77 @@ test('a duct bend fitting is charged per route bend and the row reconciles', () 
 test('a plate of straight runs is never charged a fitting', () => {
   const boq = takeoff([run(straight)]);
   assert.equal(boq.rows.some((r) => r.code === '07.20'), false);
+});
+
+// B-15: every priced line carries the material/labour/plant split it was built
+// from, the takeoff rolls those up, and the preliminaries ride as their own
+// percentage line so the bill reads like a contractor's.
+test('every line splits into material, labour and plant that sum to its total', () => {
+  const boq = takeoff([wall(4000), run(straight), run(jog(1))]);
+  assert.ok(boq.rows.length >= 3);
+  for (const r of boq.rows) {
+    assert.equal(+(r.material + r.labour + r.plant).toFixed(2), r.total, `${r.code} split must add up to its total`);
+  }
+});
+
+test('the takeoff rolls labour, plant and material up from its lines', () => {
+  const boq = takeoff([wall(4000), run(straight)]);
+  for (const k of ['material', 'labour', 'plant']) {
+    assert.equal(boq[k], +boq.rows.reduce((s, r) => s + r[k], 0).toFixed(2), `${k} must be the sum of its lines`);
+  }
+});
+
+test('preliminaries are a percentage line of the measured works', () => {
+  const boq = takeoff([wall(4000), wall(8000)]);
+  const prelim = boq.rows.find((r) => r.type === 'preliminaries');
+  assert.ok(prelim, 'the takeoff must carry a preliminaries line');
+  assert.equal(prelim.unit, '%');
+  assert.ok(prelim.pct > 0 && prelim.pct < 100, 'the preliminaries line must be a sensible percentage');
+  assert.equal(boq.preliminaries.amount, prelim.total);
+
+  const works = +(boq.subtotal - prelim.total).toFixed(2);
+  assert.equal(prelim.total, +(works * (prelim.pct / 100)).toFixed(2), 'preliminaries must be the stated percentage of the works');
+});
+
+// B-16: the bill serialises to CSV and XLSX and, parsed back, reconciles to the
+// same subtotal and total the model produced.
+const parseCsv = (text) => {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+};
+
+const HEAD = ['CODE', 'DESCRIPTION', 'UNIT', 'QTY', 'RATE', 'MATERIAL', 'LABOUR', 'PLANT', 'TOTAL'];
+const reconcile = (grid, boq) => {
+  const [head, ...body] = grid;
+  assert.deepEqual(head, HEAD);
+  const items = body.filter((r) => r[0]);
+  const totalRow = body.find((r) => r[1] === 'Total');
+  assert.ok(totalRow, 'the bill must end with a total line');
+  assert.equal(+totalRow[8], boq.total, 'the total line must reconcile to the model total');
+  assert.equal(+items.reduce((s, r) => s + Number(r[8]), 0).toFixed(2), boq.subtotal, 'the lines must reconcile to the subtotal');
+};
+
+test('the CSV export round-trips and reconciles to the model total', () => {
+  const boq = takeoff([wall(4000), wall(8000), run(jog(1))]);
+  reconcile(parseCsv(toCsv(boq)), boq);
+});
+
+test('the XLSX export round-trips and reconciles to the model total', () => {
+  const boq = takeoff([wall(4000), wall(8000), run(jog(1))]);
+  reconcile(readXlsx(toXlsx(boq)), boq);
 });

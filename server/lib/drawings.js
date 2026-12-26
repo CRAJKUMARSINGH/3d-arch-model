@@ -68,11 +68,11 @@ function titleBlock({ no, name, title, scale, date, rev = 'A' }) {
   </g>`;
 }
 
-function frame({ no, name, title, scale, date }, inner) {
+function frame({ no, name, title, scale, date, rev }, inner) {
   return G(`<rect width="${SHEET.w}" height="${SHEET.h}" fill="#fff"/>
     <rect x="${M - 26}" y="${M - 26}" width="${SHEET.w - (M - 26) * 2}" height="${SHEET.h - (M - 26) * 2}" fill="none" stroke="#111" stroke-width="1.4"/>
     ${inner}
-    ${titleBlock({ no, name, title, scale, date })}`, SHEET.w, SHEET.h);
+    ${titleBlock({ no, name, title, scale, date, rev })}`, SHEET.w, SHEET.h);
 }
 
 const STAMP = new Date().toISOString().slice(0, 10);
@@ -80,7 +80,7 @@ const STAMP = new Date().toISOString().slice(0, 10);
 // The sheet the announcement centres on: every discipline on one plate, drawn
 // after the resolver has run, with the clashes that survived marked in red and
 // the element count this run actually produced (not the ad's 110+).
-function coordinationSheet(model, plan, open) {
+function coordinationSheet(model, plan, open, rev = 'A') {
   const { project, s } = makeProjector(plan.bbox);
   const els = model.elements;
   const clashes = [...open].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
@@ -106,25 +106,27 @@ function coordinationSheet(model, plan, open) {
     no: 'C-001',
     name: 'Coordination plan',
     title: 'Level 01 — COORDINATION PLAN',
+    rev,
     scale: 1 / s,
-    svg: frame({ no: 'C-001', name: 'Coordination plan', title: `Level 01 — coordination plan · ${els.length} elements`, scale: 1 / s, date: STAMP }, inner)
+    svg: frame({ no: 'C-001', name: 'Coordination plan', title: `Level 01 — coordination plan · ${els.length} elements`, scale: 1 / s, date: STAMP, rev }, inner)
   };
 }
 
-function planSheet(model, plan, { no, name, title, include, annotation }) {
+function planSheet(model, plan, { no, name, title, include, annotation, rev = 'A' }) {
   const { project, s } = makeProjector(plan.bbox);
   const els = model.elements.filter((e) => include.includes(e.discipline));
   const inner = drawElements(els, project, s) + annotation(els, project, s);
-  return { no, name, title, scale: 1 / s, svg: frame({ no, name, title, scale: 1 / s, date: STAMP }, inner) };
+  return { no, name, title, rev, scale: 1 / s, svg: frame({ no, name, title, scale: 1 / s, date: STAMP, rev }, inner) };
 }
 
-export function sheets(model, plan, { open = [] } = {}) {
+export function sheets(model, plan, { open = [], revFor = () => 'A' } = {}) {
+  const rev = (no) => revFor(no) ?? 'A';
   const out = [];
 
-  out.push(coordinationSheet(model, plan, open));
+  out.push(coordinationSheet(model, plan, open, rev('C-001')));
 
   out.push(planSheet(model, plan, {
-    no: 'A-101', name: 'General arrangement plan', title: 'Level 01 — fit-out',
+    no: 'A-101', name: 'General arrangement plan', title: 'Level 01 — fit-out', rev: rev('A-101'),
     include: ['archA', 'archB'],
     annotation: (els, project) => {
       const tags = doorTags(els, project);
@@ -133,7 +135,7 @@ export function sheets(model, plan, { open = [] } = {}) {
   }));
 
   out.push(planSheet(model, plan, {
-    no: 'A-102', name: 'Reflected ceiling plan', title: `Level 01 — ceiling at ${CEIL_H} mm`,
+    no: 'A-102', name: 'Reflected ceiling plan', title: `Level 01 — ceiling at ${CEIL_H} mm`, rev: rev('A-102'),
     include: ['archA', 'mepA', 'mepB'],
     annotation: (els, project, s) => {
       const grid = [];
@@ -147,22 +149,22 @@ export function sheets(model, plan, { open = [] } = {}) {
   }));
 
   out.push(planSheet(model, plan, {
-    no: 'S-201', name: 'Structural framing plan', title: 'Level 01 — steel and slab',
+    no: 'S-201', name: 'Structural framing plan', title: 'Level 01 — steel and slab', rev: rev('S-201'),
     include: ['strA', 'strB'],
     annotation: () => ''
   }));
 
   out.push(planSheet(model, plan, {
-    no: 'M-301', name: 'MEP services plan', title: 'Level 01 — ductwork, pipe, sprinkler',
+    no: 'M-301', name: 'MEP services plan', title: 'Level 01 — ductwork, pipe, sprinkler', rev: rev('M-301'),
     include: ['mepA', 'mepB'],
     annotation: () => ''
   }));
 
-  out.push(scheduleSheet(model, plan));
+  out.push(scheduleSheet(model, plan, rev('D-501')));
   return out;
 }
 
-function scheduleSheet(model, plan) {
+function scheduleSheet(model, plan, rev = 'A') {
   const { rows } = doorSchedule(model.elements, plan);
   const cols = [70, 260, 150, 130, 130, 150];
   const heads = ['TAG', 'ROOM', 'SIZE (mm)', 'SWING', 'RATING', 'LEAF'];
@@ -188,10 +190,10 @@ function scheduleSheet(model, plan) {
     <text x="${M}" y="${M + 22}" font-family="monospace" font-size="9" fill="#64748b">Tags cross-reference A-101. Ratings per room program.</text>
     ${head}<line x1="${x0}" y1="${y + 6}" x2="${x0 + cols.reduce((a, b) => a + b, 0)}" y2="${y + 6}" stroke="#111" stroke-width="1"/>${body}`;
 
-  return { no: 'D-501', name: 'Door schedule', title: 'Level 01 — all doors', scale: 1, svg: frame({ no: 'D-501', name: 'Door schedule', title: 'Level 01', scale: 1, date: STAMP }, inner) };
+  return { no: 'D-501', name: 'Door schedule', title: 'Level 01 — all doors', rev, scale: 1, svg: frame({ no: 'D-501', name: 'Door schedule', title: 'Level 01', scale: 1, date: STAMP, rev }, inner) };
 }
 
-export function boqSheet(boq) {
+export function boqSheet(boq, rev = 'A') {
   const cols = [90, 340, 90, 120, 130];
   const heads = ['CODE', 'DESCRIPTION', 'QTY', 'RATE', 'TOTAL'];
   const x0 = M;
@@ -222,5 +224,5 @@ export function boqSheet(boq) {
     <text x="${x0 + 400}" y="${y + 82}" font-family="Georgia, serif" font-size="14" fill="#111">Total</text>
     <text x="${x0 + 560}" y="${y + 82}" font-family="Georgia, serif" font-size="14" fill="#111" text-anchor="end">${boq.total.toFixed(2)}</text>`;
 
-  return { no: 'Q-401', name: 'Bill of quantities', title: 'Level 01 — measured', scale: 1, svg: frame({ no: 'Q-401', name: 'Bill of quantities', title: 'Measured', scale: 1, date: STAMP }, inner) };
+  return { no: 'Q-401', name: 'Bill of quantities', title: 'Level 01 — measured', rev, scale: 1, svg: frame({ no: 'Q-401', name: 'Bill of quantities', title: 'Measured', scale: 1, date: STAMP, rev }, inner) };
 }

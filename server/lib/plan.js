@@ -92,46 +92,106 @@ function fromJson(text, filename) {
   };
 }
 
-function readEntities(text) {
+// Read the ENTITIES list and the BLOCKS table in one pass. A block definition
+// is a named list of entities in local coordinates; an INSERT references it and
+// places it with a translation, rotation and scale, which `fromDxf` explodes.
+function readSections(text) {
   const lines = text.split(/\r?\n/);
-  const out = [];
+  const entities = [];
+  const blocks = new Map();
   let section = '';
   let current = null;
+  let block = null;
   for (let i = 0; i < lines.length - 1; i += 2) {
     const code = lines[i].trim();
     const value = lines[i + 1]?.trim();
     if (code === '0' && value === 'SECTION') { section = 'pending'; continue; }
     if (code === '2' && section === 'pending') { section = value; continue; }
-    if (code === '0' && value === 'ENDSEC') { section = ''; current = null; continue; }
+    if (code === '0' && value === 'ENDSEC') { section = ''; current = null; block = null; continue; }
+
+    if (section === 'BLOCKS') {
+      if (code === '0' && value === 'BLOCK') { block = { name: null, entities: [] }; continue; }
+      if (code === '0' && value === 'ENDBLK') { if (block?.name) blocks.set(block.name, block.entities); block = null; continue; }
+      if (!block) continue;
+      if (code === '0') { const e = { type: value, codes: [] }; block.entities.push(e); continue; }
+      if (code === '2' && block.name === null && block.entities.length === 0) { block.name = value; continue; }
+      const last = block.entities[block.entities.length - 1];
+      if (last) last.codes.push([code, value]);
+      continue;
+    }
+
     if (section !== 'ENTITIES') continue;
     if (code === '0') {
       if (value === 'SEQEND') { current = null; continue; }
       current = { type: value, codes: [] };
-      out.push(current);
+      entities.push(current);
       continue;
     }
     if (current) current.codes.push([code, value]);
   }
-  return out;
+  return { entities, blocks };
 }
 
 const nums = (entity, code) => entity.codes.filter(([c]) => c === code).map(([, v]) => Number(v));
 const first = (entity, code) => Number(entity.codes.find(([c]) => c === code)?.[1]);
+const opt = (entity, code, dflt = 0) => {
+  const v = first(entity, code);
+  return Number.isFinite(v) ? v : dflt;
+};
+
+// 2×3 affine matrix, point-major: [x'] = [a c e][x], [y'] = [b d f][y].
+const applyMat = (m, p) => ({ x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f });
+const applyVec = (m, v) => ({ x: m.a * v.x + m.c * v.y, y: m.b * v.x + m.d * v.y });
+const mulMat = (m, n) => ({
+  a: m.a * n.a + m.c * n.b, b: m.b * n.a + m.d * n.b,
+  c: m.a * n.c + m.c * n.d, d: m.b * n.c + m.d * n.d,
+  e: m.a * n.e + m.c * n.f + m.e, f: m.b * n.e + m.d * n.f + m.f
+});
+// The uniform scale a matrix applies, for anything measured in drawing units
+// under it (arc radii, ellipse major axes).
+const scaleOfMat = (m) => Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+
+const SPLINE_TOL = 5;
+const MAX_EXPLODE = 8;
 
 function fromDxf(text, filename) {
   const header = text.match(/\$INSUNITS\s*\r?\n\s*(\d+)/);
-  const scale = UNITS[Number(header?.[1])] ?? 1;
+  const unit = UNITS[Number(header?.[1])] ?? 1;
+  const { entities, blocks } = readSections(text);
   const segments = [];
   const rings = [];
   const labels = [];
 
-  for (const entity of readEntities(text)) {
+  // The unit scale is folded into the root matrix, so every sampled point comes
+  // out in millimetres and a nested block transform composes on top of it.
+  const root = { a: unit, b: 0, c: 0, d: unit, e: 0, f: 0 };
+
+  const insertMatrix = (entity) => {
+    const rot = (opt(entity, '50') * Math.PI) / 180;
+    const sx = opt(entity, '41', 1) || 1;
+    const sy = opt(entity, '42', 1) || 1;
+    const c = Math.cos(rot);
+    const s = Math.sin(rot);
+    return { a: c * sx, b: s * sx, c: -s * sy, d: c * sy, e: opt(entity, '10'), f: opt(entity, '20') };
+  };
+
+  const ingest = (entity, mat, depth) => {
+    if (entity.type === 'INSERT') {
+      const name = entity.codes.find(([c]) => c === '2')?.[1];
+      const children = name && blocks.get(name);
+      if (children && depth < MAX_EXPLODE) {
+        const inner = mulMat(mat, insertMatrix(entity));
+        for (const child of children) ingest(child, inner, depth + 1);
+      }
+      return;
+    }
+
     if (entity.type === 'LWPOLYLINE' || entity.type === 'POLYLINE') {
       const xs = nums(entity, '10');
       const ys = nums(entity, '20');
       const bulges = nums(entity, '42');
-      const pts = xs.map((x, i) => ({ x: x * scale, y: ys[i] * scale })).filter((p) => Number.isFinite(p.y));
-      if (pts.length < 2) continue;
+      const pts = xs.map((x, i) => applyMat(mat, { x, y: ys[i] })).filter((p) => Number.isFinite(p.y));
+      if (pts.length < 2) return;
       const closed = (first(entity, '70') & 1) === 1;
       const ring = [pts[0]];
       const pairs = closed ? pts.length : pts.length - 1;
@@ -143,55 +203,55 @@ function fromDxf(text, filename) {
       }
       if (closed) rings.push(ring);
       else for (let i = 1; i < ring.length; i++) segments.push([ring[i - 1], ring[i]]);
-      continue;
-    }
-
-    if (entity.type === 'VERTEX') {
-      const x = first(entity, '10') * scale;
-      const y = first(entity, '20') * scale;
-      if (Number.isFinite(x) && Number.isFinite(y)) (entity._holder ||= { pts: [] }).pts.push({ x, y });
-      continue;
+      return;
     }
 
     if (entity.type === 'ARC') {
-      const c = { x: first(entity, '10') * scale, y: first(entity, '20') * scale };
-      const r = first(entity, '40') * scale;
-      const a1 = (first(entity, '50') * Math.PI) / 180;
-      const a2 = (first(entity, '51') * Math.PI) / 180;
+      const c = applyMat(mat, { x: opt(entity, '10'), y: opt(entity, '20') });
+      const r = opt(entity, '40') * scaleOfMat(mat);
+      const a1 = (opt(entity, '50') * Math.PI) / 180;
+      const a2 = (opt(entity, '51') * Math.PI) / 180;
       const pts = G.sampleArc(c, r, a1, a2);
       for (let i = 1; i < pts.length; i++) segments.push([pts[i - 1], pts[i]]);
-      continue;
+      return;
     }
 
     if (entity.type === 'CIRCLE') {
-      const c = { x: first(entity, '10') * scale, y: first(entity, '20') * scale };
-      const r = first(entity, '40') * scale;
-      rings.push(G.sampleCircle(c, r));
-      continue;
+      const c = applyMat(mat, { x: opt(entity, '10'), y: opt(entity, '20') });
+      rings.push(G.sampleCircle(c, opt(entity, '40') * scaleOfMat(mat)));
+      return;
     }
 
     if (entity.type === 'ELLIPSE') {
-      const c = { x: first(entity, '10') * scale, y: first(entity, '20') * scale };
-      const major = { x: first(entity, '11') * scale, y: first(entity, '21') * scale };
-      rings.push(G.sampleEllipse(c, major, first(entity, '40') || 1, first(entity, '41') || 0, first(entity, '42') || Math.PI * 2));
-      continue;
+      const c = applyMat(mat, { x: opt(entity, '10'), y: opt(entity, '20') });
+      const major = applyVec(mat, { x: opt(entity, '11'), y: opt(entity, '21') });
+      rings.push(G.sampleEllipse(c, major, opt(entity, '40', 1) || 1, opt(entity, '41'), opt(entity, '42', Math.PI * 2) || Math.PI * 2));
+      return;
     }
 
     if (entity.type === 'SPLINE') {
-      const xs = nums(entity, '10');
-      const ys = nums(entity, '20');
-      const ctrl = xs.map((x, i) => ({ x: x * scale, y: ys[i] * scale })).filter((p) => Number.isFinite(p.y));
-      const pts = G.catmullRom(ctrl, 8);
+      const ctrl = nums(entity, '10').map((x, i) => applyMat(mat, { x, y: nums(entity, '20')[i] }))
+        .filter((p) => Number.isFinite(p.y));
+      const fit = nums(entity, '11').map((x, i) => applyMat(mat, { x, y: nums(entity, '21')[i] }))
+        .filter((p) => Number.isFinite(p.y));
+      const closed = (opt(entity, '70') & 1) === 1;
+      // Fit points sit on the curve, so they are interpolated then thinned to
+      // the tolerance; a bare control polygon is evaluated as a B-spline.
+      const pts = fit.length >= 2
+        ? G.simplify(G.catmullRom(fit, 8), SPLINE_TOL)
+        : G.sampleBSpline(ctrl, { degree: opt(entity, '71', 3), knots: nums(entity, '40'), tol: SPLINE_TOL, closed });
       for (let i = 1; i < pts.length; i++) segments.push([pts[i - 1], pts[i]]);
-      continue;
+      return;
     }
 
     if (entity.type === 'TEXT' || entity.type === 'MTEXT') {
       const value = entity.codes.find(([c]) => c === '1')?.[1];
-      const at = { x: first(entity, '10') * scale, y: first(entity, '20') * scale };
+      const at = applyMat(mat, { x: opt(entity, '10'), y: opt(entity, '20') });
       if (value) labels.push({ text: value, at });
     }
-  }
+  };
+
+  for (const entity of entities) ingest(entity, root, 0);
 
   for (const ring of G.chainSegments(segments)) rings.push(ring);
 

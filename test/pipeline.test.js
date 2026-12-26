@@ -9,6 +9,7 @@ test('a full run completes and reports every stage', async () => {
 
   const done = events.find((e) => e.type === 'done');
   assert.ok(done, 'pipeline must emit done');
+  assert.match(done.data.id, /^demo-\d{3}$/, 'the run must carry an id slugged from the plate');
   assert.equal(done.data.sheets.length, 7);
   assert.deepEqual(done.data.sheets.map((s) => s.no), ['C-001', 'A-101', 'A-102', 'S-201', 'M-301', 'D-501', 'Q-401']);
   assert.ok(done.data.elements > 100);

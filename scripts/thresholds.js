@@ -1,8 +1,22 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { describe } from './git.js';
 
 export const BASELINE_PATH = new URL('../compare.baseline.json', import.meta.url);
 const file = () => process.env.COMPARE_BASELINE || BASELINE_PATH;
 export const tolerance = () => Number(process.env.COMPARE_TOLERANCE || 0);
+
+export const BASELINE_BRANCH = 'main';
+
+// The baseline is the whole pipeline's shared measure. A feature branch that
+// moved it would hand every other branch its own optimism, so only main may
+// accept a new one. An explicit override exists for local recovery runs.
+export function assertBaselineWritable(branch = describe().branch, override = process.env.COMPARE_ALLOW_BASELINE) {
+  const allowed = branch === BASELINE_BRANCH || branch === 'nogit' || Boolean(override);
+  if (!allowed) {
+    throw new Error(`compare.baseline.json may only be accepted on '${BASELINE_BRANCH}' (currently on '${branch}'); set COMPARE_ALLOW_BASELINE=1 to override`);
+  }
+  return true;
+}
 
 const DEFAULT_RATE = 5;
 export const raiseShare = 0.25;

@@ -163,6 +163,55 @@ export function catmullRom(pts, samplesPerSpan = 8) {
   return out;
 }
 
+// --- B-spline sampling, approximated to a chord tolerance ---------------------
+// A DXF SPLINE gives control points, a degree and (optionally) a knot vector.
+// Evaluate the curve with De Boor's algorithm over a dense parameter sweep, then
+// drop vertices with Ramer–Douglas–Peucker so the polyline stays within `tol` of
+// the curve. `tol <= 0` keeps the dense sweep, which is what a test compares to.
+function clampedKnots(count, degree) {
+  const m = count + degree + 1;
+  const U = new Array(m);
+  for (let i = 0; i < m; i++) {
+    if (i <= degree) U[i] = 0;
+    else if (i >= count) U[i] = 1;
+    else U[i] = (i - degree) / (count - degree);
+  }
+  return U;
+}
+
+function deBoor(degree, x, U, P) {
+  const last = P.length - 1;
+  let k = degree;
+  while (k < last && x >= U[k + 1]) k++;
+  const d = [];
+  for (let j = 0; j <= degree; j++) d[j] = { x: P[j + k - degree].x, y: P[j + k - degree].y };
+  for (let r = 1; r <= degree; r++) {
+    for (let j = degree; j >= r; j--) {
+      const i = j + k - degree;
+      const denom = U[i + degree - r + 1] - U[i];
+      const a = denom === 0 ? 0 : (x - U[i]) / denom;
+      d[j] = { x: d[j - 1].x * (1 - a) + d[j].x * a, y: d[j - 1].y * (1 - a) + d[j].y * a };
+    }
+  }
+  return d[degree];
+}
+
+export function sampleBSpline(ctrl, { degree = 3, knots, tol = 5, closed = false } = {}) {
+  const count = ctrl.length;
+  if (count < 3) return ctrl.map((p) => ({ x: p.x, y: p.y }));
+  const p = Math.max(1, Math.min(degree, count - 1));
+  const U = knots && knots.length === count + p + 1 ? knots.map(Number) : clampedKnots(count, p);
+  const lo = U[p];
+  const hi = U[count];
+  const steps = Math.max(48, count * 24);
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    pts.push(deBoor(p, lo + ((hi - lo) * i) / steps, U, ctrl));
+  }
+  if (closed) pts.push({ x: pts[0].x, y: pts[0].y });
+  return tol > 0 ? simplify(pts, tol) : pts;
+}
+
 export const segKey = (a, b) =>
   [a, b].map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).sort().join('|');
 

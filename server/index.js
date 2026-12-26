@@ -9,9 +9,12 @@ import { WORKFLOWS } from './lib/workflows.js';
 import { createStore as createEnrolStore } from './lib/enrol.js';
 import { render as renderCertificate } from './lib/certificate.js';
 import { compareAll } from '../scripts/compare.js';
-import { loadBaseline, saveBaseline, check, tolerance } from '../scripts/thresholds.js';
+import { loadBaseline, saveBaseline, check, tolerance, assertBaselineWritable } from '../scripts/thresholds.js';
 import { read as readHistory } from '../scripts/history.js';
 import { openStream, emitter } from './sse.js';
+import { save as saveRun, load as loadRun, list as listRuns } from './lib/runs.js';
+import { toCsv, toXlsx } from './lib/boq.js';
+import { toPdf } from '../scripts/sheets-pdf.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
@@ -48,10 +51,50 @@ app.post('/run', async (req, res) => {
   if (!plan) return res.status(400).json({ error: 'unknown fixture' });
 
   openStream(res);
-  const emit = emitter(res);
-  try { await runPipeline(plan, emit); }
+  // A reconnect sends Last-Event-ID; frame numbering continues from there.
+  const emit = emitter(res, { start: Number(req.headers['last-event-id']) || 0 });
+  try { await runPipeline(plan, (type, data) => { if (type === 'done') saveRun(data); emit(type, data); }); }
   catch (err) { emit('error', { message: err.message }); }
   finally { res.end(); }
+});
+
+// A reloaded page replays the run it already paid for instead of re-running it.
+app.get('/run/:id', (req, res) => {
+  const run = loadRun(req.params.id);
+  if (!run) return res.status(404).json({ error: 'unknown run' });
+  res.json({ run });
+});
+
+app.get('/runs', (_, res) => res.json({ runs: listRuns() }));
+
+// The bill of quantities off the same done payload the run streams out, as a
+// spreadsheet-ready CSV or a working XLSX. The fixture picks the plate.
+const boqFor = async (query) => {
+  const plan = query.fixture ? getFixture(query.fixture) : demoPlan();
+  if (!plan) throw new Error('unknown fixture');
+  return (await runPipeline(plan, () => {})).boq;
+};
+
+app.get('/boq.csv', async (req, res) => {
+  try { res.type('text/csv').send(toCsv(await boqFor(req.query))); }
+  catch (err) { res.status(400).json({ error: err.message }); }
+});
+
+app.get('/boq.xlsx', async (req, res) => {
+  try { res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(toXlsx(await boqFor(req.query))); }
+  catch (err) { res.status(400).json({ error: err.message }); }
+});
+
+// The drawing issue set printed to a single PDF, one page per sheet number,
+// straight off the run's own sheet list.
+app.get('/sheets.pdf', async (req, res) => {
+  try {
+    const plan = req.query.fixture ? getFixture(req.query.fixture) : demoPlan();
+    if (!plan) return res.status(400).json({ error: 'unknown fixture' });
+    let done = null;
+    await runPipeline(plan, (type, data) => { if (type === 'done') done = data; });
+    res.type('application/pdf').send(toPdf(done.drawings));
+  } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
 app.get('/compare', async (_, res) => {
@@ -59,7 +102,12 @@ app.get('/compare', async (_, res) => {
   res.json({ rows, baseline: loadBaseline(), ...check(rows, loadBaseline(), tolerance()) });
 });
 
-app.post('/compare/baseline', async (_, res) => res.json({ baseline: saveBaseline(await compareAll()) }));
+app.post('/compare/baseline', async (_, res) => {
+  try {
+    assertBaselineWritable();
+    res.json({ baseline: saveBaseline(await compareAll()) });
+  } catch (err) { res.status(403).json({ error: err.message }); }
+});
 
 app.get('/history.json', (_, res) => res.json({ history: readHistory(), baseline: loadBaseline() }));
 

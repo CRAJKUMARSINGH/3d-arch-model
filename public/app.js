@@ -88,23 +88,23 @@ function startClock() {
   return () => { clearInterval(ticker); ticker = null; $('timer').textContent = clock(Date.now() - t0); };
 }
 
-$('run').addEventListener('click', async () => {
-  if (!plan) return;
-  reset();
-  chips = {};
-  $('run').disabled = true;
-  $('runMeta').textContent = 'Running…';
-  const stopClock = startClock();
-
+// One SSE pass. Returns the last frame id it saw and whether the run finished,
+// so the click handler can reconnect and resume from where the stream broke.
+async function stream(lastId = 0) {
   const res = await fetch('/run', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      ...(lastId ? { 'last-event-id': String(lastId) } : {})
+    },
     body: JSON.stringify({ fixture: plan })
   });
 
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  let id = lastId;
+  let finished = false;
 
   while (true) {
     const { value, done } = await reader.read();
@@ -114,9 +114,36 @@ $('run').addEventListener('click', async () => {
     const frames = buffer.split('\n\n');
     buffer = frames.pop();
     for (const frame of frames) {
+      if (!frame.trim() || frame.startsWith(':')) continue; // keep-alive comment
+      const seen = /^id: (\d+)$/m.exec(frame);
+      if (seen) id = Number(seen[1]);
       const event = /^event: (.+)$/m.exec(frame)?.[1];
       const data = JSON.parse(/^data: (.+)$/m.exec(frame)?.[1] || '{}');
+      if (event === 'done') finished = true;
       handle(event, data);
+    }
+  }
+
+  return { id, finished };
+}
+
+$('run').addEventListener('click', async () => {
+  if (!plan) return;
+  reset();
+  chips = {};
+  $('run').disabled = true;
+  $('runMeta').textContent = 'Running…';
+  const stopClock = startClock();
+
+  let lastId = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const { id, finished } = await stream(lastId);
+      lastId = id;
+      if (finished) break;
+      $('runMeta').textContent = `Reconnecting from event ${lastId}…`;
+    } catch {
+      // A dropped connection: reconnect and resume from the last frame we saw.
     }
   }
 

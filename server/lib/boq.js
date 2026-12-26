@@ -1,5 +1,6 @@
 import { area, length } from './model.js';
 import { routeLength, bendCount } from './route.js';
+import { buildXlsx } from './xlsx.js';
 
 export const RATES = {
   slab:       { code: '02.10', desc: 'Suspended slab',            unit: 'm2', rate: 95,  waste: 0.05 },
@@ -22,6 +23,27 @@ export const RATES = {
 
 // Each run type prices its fittings off the same centreline it is measured on.
 const BEND_TYPE = { duct: 'duct-bend', pipe: 'pipe-bend', conduit: 'conduit-bend' };
+
+// Every line is split into the material, labour and plant it consumes. The share
+// is set by discipline — blockwork is material-heavy, services are labour-heavy,
+// and the site preliminaries are almost all supervision and plant.
+const COMPOSITION = {
+  ARCH: { material: 0.62, labour: 0.30, plant: 0.08 },
+  STR:  { material: 0.70, labour: 0.22, plant: 0.08 },
+  MEP:  { material: 0.55, labour: 0.35, plant: 0.10 },
+  PRELIM: { material: 0.10, labour: 0.65, plant: 0.25 }
+};
+const DEFAULT_COMPOSITION = { material: 0.60, labour: 0.32, plant: 0.08 };
+
+// Preliminaries are carried as their own percentage line of the measured works.
+const PRELIM_CODE = '11.10';
+const PRELIM_PCT = 0.07;
+
+const split = (total, comp) => {
+  const material = +(total * comp.material).toFixed(2);
+  const labour = +(total * comp.labour).toFixed(2);
+  return { material, labour, plant: +(total - material - labour).toFixed(2) };
+};
 
 const quantity = (e) => {
   const r = RATES[e.type];
@@ -54,14 +76,73 @@ export function takeoff(elements, { multiplier = 1 } = {}) {
     }
   }
 
-  const rows = [...lines.values()].map((l) => {
+  const items = [...lines.values()].map((l) => {
     const qty = +(l.qty * (1 + l.waste)).toFixed(2);
     const rate = +(l.rate * multiplier).toFixed(2);
-    return { code: l.code, desc: l.desc, discipline: l.discipline, type: l.type, unit: l.unit, qty, rate, total: +(qty * rate).toFixed(2) };
-  }).sort((a, b) => a.code.localeCompare(b.code));
+    const total = +(qty * rate).toFixed(2);
+    const comp = COMPOSITION[l.discipline] ?? DEFAULT_COMPOSITION;
+    return { code: l.code, desc: l.desc, discipline: l.discipline, type: l.type, unit: l.unit, qty, rate, ...split(total, comp), total };
+  });
+
+  // The preliminaries ride as their own percentage line of the measured works,
+  // priced once so the bill reads like the contractor's summary. A plate with
+  // nothing measurable carries no preliminaries.
+  const works = +items.reduce((s, r) => s + r.total, 0).toFixed(2);
+  const prelimAmount = +(works * PRELIM_PCT).toFixed(2);
+  if (works > 0) {
+    items.push({
+      code: PRELIM_CODE,
+      desc: 'Preliminaries and site overheads',
+      discipline: 'PRELIM',
+      type: 'preliminaries',
+      unit: '%',
+      pct: +(PRELIM_PCT * 100).toFixed(2),
+      qty: 1,
+      rate: prelimAmount,
+      ...split(prelimAmount, COMPOSITION.PRELIM),
+      total: prelimAmount
+    });
+  }
+
+  const rows = items.sort((a, b) => a.code.localeCompare(b.code));
 
   const subtotal = +rows.reduce((s, r) => s + r.total, 0).toFixed(2);
   const contingency = +(subtotal * 0.1).toFixed(2);
+  const roll = (key) => +rows.reduce((s, r) => s + r[key], 0).toFixed(2);
 
-  return { rows, subtotal, contingency, total: +(subtotal + contingency).toFixed(2), currency: 'USD', multiplier };
+  return {
+    rows,
+    subtotal,
+    preliminaries: { code: PRELIM_CODE, pct: +(PRELIM_PCT * 100).toFixed(2), amount: prelimAmount },
+    contingency,
+    total: +(subtotal + contingency).toFixed(2),
+    material: roll('material'),
+    labour: roll('labour'),
+    plant: roll('plant'),
+    currency: 'USD',
+    multiplier
+  };
+}
+
+const CSV_HEAD = ['CODE', 'DESCRIPTION', 'UNIT', 'QTY', 'RATE', 'MATERIAL', 'LABOUR', 'PLANT', 'TOTAL'];
+const csvCell = (v) => {
+  const s = String(v ?? '');
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+const rowCells = (r) => [r.code, r.desc, r.unit, r.qty, r.rate, r.material, r.labour, r.plant, r.total];
+const tailRows = (boq) => [
+  ['', 'Subtotal (measured works)', '', '', '', '', '', '', boq.subtotal],
+  ['', 'Contingency', '%', 10, '', '', '', '', boq.contingency],
+  ['', 'Total', '', '', '', '', '', '', boq.total]
+];
+
+// B-16: the bill leaves as CSV for a spreadsheet import and as XLSX for a
+// workbook, both carrying the same header, lines and total line.
+export function toCsv(boq) {
+  const lines = [CSV_HEAD, ...boq.rows.map(rowCells), ...tailRows(boq)];
+  return lines.map((line) => line.map(csvCell).join(',')).join('\n') + '\n';
+}
+
+export function toXlsx(boq) {
+  return buildXlsx([CSV_HEAD, ...boq.rows.map(rowCells), ...tailRows(boq)], { sheet: 'BOQ' });
 }

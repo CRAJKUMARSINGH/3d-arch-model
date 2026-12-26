@@ -2,6 +2,8 @@ import { detect, buildIndex } from './lib/clash.js';
 import { resolveIterative } from './lib/resolve.js';
 import { takeoff } from './lib/boq.js';
 import { sheets, boqSheet } from './lib/drawings.js';
+import { current as currentRev } from './lib/revisions.js';
+import { nextId } from './lib/runs.js';
 import { resetIds as resetInteriorIds } from './lib/interiors.js';
 import { resetIds as resetElementIds } from './lib/model.js';
 import { planner } from './agents/planner.js';
@@ -66,8 +68,10 @@ export async function runPipeline(plan, emit) {
   const boq = takeoff(elements, { multiplier });
   const model = { elements, counts, brief, boq, plan };
 
-  const drawings = [...sheets(model, plan, { open: remaining }), boqSheet(boq)];
+  const drawings = [...sheets(model, plan, { open: remaining, revFor: currentRev }), boqSheet(boq, currentRev('Q-401'))];
+  const rev = drawings.map((d) => d.rev ?? 'A').sort().pop() ?? 'A';
   const done = {
+    id: nextId(plan.name ?? plan.source ?? plan.filename),
     seed: brief.seed,
     ms: Date.now() - started,
     elements: elements.length,
@@ -78,7 +82,8 @@ export async function runPipeline(plan, emit) {
     exceptions,
     passes: passes.length,
     boqTotal: boq.total,
-    sheets: drawings.map((d) => ({ no: d.no, name: d.name, title: d.title })),
+    rev,
+    sheets: drawings.map((d) => ({ no: d.no, name: d.name, title: d.title, rev: d.rev ?? 'A' })),
     detect: { queries: grid.stats.queries, candidates: grid.stats.candidates, byPair: grid.stats.byPair },
     model,
     clashesList: clashes,

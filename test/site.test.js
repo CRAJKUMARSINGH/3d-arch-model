@@ -94,6 +94,24 @@ test('the syllabus page is served', () => {
   assert.match(server, /'syllabus'/);
 });
 
+test('the bill of quantities downloads as CSV and XLSX', () => {
+  assert.match(server, /app\.get\('\/boq\.csv'/, 'the server must expose a CSV takeoff');
+  assert.match(server, /app\.get\('\/boq\.xlsx'/, 'the server must expose an XLSX takeoff');
+  assert.match(server, /text\/csv/, 'the CSV route must set the CSV content type');
+  assert.match(server, /spreadsheetml\.sheet/, 'the XLSX route must set the spreadsheet content type');
+});
+
+test('the drawing issue set downloads as a PDF', () => {
+  assert.match(server, /app\.get\('\/sheets\.pdf'/, 'the server must expose the issue-set PDF');
+  assert.match(server, /application\/pdf/, 'the PDF route must set the PDF content type');
+});
+
+test('a finished run is replayable after the stream closes', () => {
+  assert.match(server, /app\.get\('\/run\/:id'/, 'the server must expose a run replay');
+  assert.match(server, /app\.get\('\/runs'/, 'the server must list the stored runs');
+  assert.match(server, /last-event-id/i, 'the run stream must honour a reconnect header');
+});
+
 test('the examples index links all five workflow demonstrations', () => {
   for (const n of ['1-massing.html', '2-documentation.html', '3-interiors.html', '4-walkthrough.html', '5-boq.html']) {
     assert.ok(examplesIndex.includes(n), `examples index is missing ${n}`);

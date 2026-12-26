@@ -18,29 +18,22 @@ keeps every swing clear.
 
 ## P1 — fidelity
 
-| ID | Item | Why | Acceptance | Effort |
-| --- | --- | --- | --- | --- |
-| B-09 | Rerouted services are translated boxes | No bends, so the takeoff over-runs and the drawing lies | Polyline route per service, bends priced as fittings | L |
-| B-11 | DXF importer drops block refs | Bulges, splines, arcs and ellipses are in; block/INSERT explode is not | Block explode on the same `parsePlan` contract | M |
-| B-12 | No DWG | Half the real submissions are DWG | ODA or LibreDWG sidecar, same `parsePlan` contract | L |
+Closed in full — the service model is a polyline with priced bends (B-09), the DXF importer explodes
+blocks and approximates splines to a chord tolerance (B-11), and a DWG sidecar feeds the same
+`parsePlan` contract (B-12).
 
 ## P2 — output
 
-| ID | Item | Why | Acceptance | Effort |
-| --- | --- | --- | --- | --- |
-| B-15 | BOQ has no labour, plant or preliminaries split | Materials-only total is not a cost plan | Three columns per row, preliminaries as a percentage line | M |
-| B-16 | No CSV or XLSX export | Nobody takes a bill off a web page | `/boq.csv` and `/boq.xlsx` on the done payload | S |
-| B-17 | Sheets are SVG only | Issue sets are PDF | `/sheets.pdf` via a headless pass, one file per sheet number | M |
-| B-18 | No sheet revision or issue date | Drawing numbers have no status | Revision block, `rev` on `done`, superseded copies kept | S |
+Closed in full — every BOQ line carries a material/labour/plant split and the preliminaries ride as their
+own percentage line (B-15), the bill downloads as CSV or XLSX off the done payload (B-16), the issue set
+prints to one PDF page per sheet number (B-17), and each sheet carries a revision with its superseded
+copies kept (B-18).
 
 ## P3 — platform
 
 | ID | Item | Why | Acceptance | Effort |
 | --- | --- | --- | --- | --- |
-| B-19 | Every run is ephemeral | Cannot compare a run to itself after reload | Run id, `runs/` on disk, `/run/:id` replay | L |
 | B-20 | No auth on `/run` | Open compute | Signed cookie, per-session rate limit | M |
-| B-21 | SSE has no heartbeat | Idle proxies close the stream mid-run | 15 s comment frame, client reconnect with `Last-Event-ID` | S |
-| B-22 | Baseline is a committed file | Parallel branches fight over it | Baseline per branch, merged on main only | S |
 | B-23 | Viewer has no keyboard or reduced-motion path | Cannot be driven without a mouse | Orbit keys, `prefers-reduced-motion` disables the camera path | M |
 | B-24 | Sheets are English-only | Metric sheets get read outside the UK | Locale bundle for title block and notes | M |
 | B-25 | No fixture with three agents in one cell | The interesting resolver cases are under-tested | `test/lib/fixtures/crowded.js`, all three disciplines overlapping | S |
@@ -60,6 +53,16 @@ keeps every swing clear.
 | B-14 | wk8 | FNV-1a seed from the plate in the brief, echoed in `planner:done`/`done`; elements sorted by id after the agents join; two-run byte-identity test |
 | B-10 | wk8 | Ducts carry a flow rate; the shrink rung refuses any cut whose `ductVelocity` exceeds `RATES.duct.maxVelocity` (6 m/s) |
 | B-13 | wk8 | Eye height from the program underfoot, dwell at interior waypoints, turn-gain-weighted timeline; viewer reconciled to the same 1650 mm base |
+| B-09 | wk8 | Run services carry a polyline `route` + `profile` with `aabb = routeAabb(...)`; takeoff measures the route and bills a priced fitting per bend; reroutes splice a two-bend jog; drawings emit a `<polyline>` |
+| B-11 | wk9 | DXF `BLOCKS` table read; `INSERT` exploded through a 2×3 affine matrix (unit scale + translation/rotation/scale, nested to a depth cap); splines evaluated by De Boor and thinned to a 5 mm chord tolerance |
+| B-12 | wk9 | `scripts/dwg2dxf.js` converts DWG via LibreDWG/ODA to DXF and feeds `parsePlan`; `DWG2DXF_BIN` overrides discovery; missing converter/file/exit each fail clearly |
+| B-15 | wk10 | Every BOQ line carries the material/labour/plant it consumes, apportioned by discipline and summing to the line total; the takeoff rolls them up and prices preliminaries as their own 7 % line (`11.10`, unit `%`) of the measured works |
+| B-16 | wk10 | `toCsv`/`toXlsx` serialise the bill; `GET /boq.csv` and `GET /boq.xlsx` run the pipeline for `?fixture=` and stream it; a dependency-free `server/lib/xlsx.js` writes and reads an OOXML workbook |
+| B-17 | wk11 | `scripts/sheets-pdf.js` prints each sheet's title block to its own PDF page (real, extractable text) and reads it back; `GET /sheets.pdf` prints the run's own sheet list |
+| B-18 | wk11 | `server/lib/revisions.js` starts each sheet at `A`, bumps on reissue (`A`…`Z`, then `AA`) and keeps the superseded copy; the rev is threaded through the title block and echoed on `done.rev` / `done.sheets[]` |
+| B-19 | wk12 | `server/lib/runs.js` slugs a run id from the plate; `runPipeline` stamps `done.id`; `/run` saves the record (model and SVG dropped) to `runs/`; `GET /run/:id` replays it and `GET /runs` lists the store |
+| B-21 | wk12 | `server/sse.js` writes a 15 s `: keep-alive` comment frame and stamps every frame with a monotonic `id`; the run stream resumes the numbering from `Last-Event-ID`; the client skips comments and reconnects |
+| B-22 | wk12 | `assertBaselineWritable` refuses a baseline write off `main`; the CLI `--update` path and `POST /compare/baseline` both call it, and CI rejects a pull request that touches `compare.baseline.json` |
 
 ## Not doing
 

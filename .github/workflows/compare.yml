@@ -18,6 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: baseline only moves on main
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "${{ github.base_ref }}"
+          changed="$(git diff --name-only FETCH_HEAD HEAD)"
+          if printf '%s\n' "$changed" | grep -qx 'compare.baseline.json'; then
+            echo '::error::compare.baseline.json may only be accepted on main'
+            exit 1
+          fi
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
