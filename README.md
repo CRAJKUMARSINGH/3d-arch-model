@@ -219,6 +219,13 @@ week on a red gate. Content first (catalogue parity), then the engine backlog
 [docs/backlog.md](docs/backlog.md). The week-by-week build — branch, failing test,
 files and gate, one week per file — is the [weeks/](weeks/00-index.md) series.
 
+The design notes behind that work sit alongside the plan: the [v1.1 cycle
+plan](ACTION PLAN v1.1.md), the [void audit](docs/void-audit.md) (default the
+plate to zero), the [B-04 rollback note](docs/design/B-04-rollback.md), the
+[audio-lessons design](docs/design/audio-lessons.md), and the
+[baseline-commit template](docs/baseline-commit.md) (`git config commit.template
+docs/baseline-commit.md`). Baseline drift is read with `npm run baseline:diff`.
+
 ## Standing orders
 
 These hold for every working session, and the log that proves them lives in

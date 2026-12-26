@@ -162,6 +162,14 @@ refreshed at least every 12 minutes and summarised in `README.md`.
   it first, so CI refuses an unsigned tag at the door.
   `docs/release-log-example.md` is the worked read that fails on a boundary
   struck for work that has not landed. `test/tag.test.js` holds the chain.
+- **Live app audit.** A throwaway harness spawned the real server and walked every
+  route, asset, skill, download, the SSE run, the enrol → certificate flow, the
+  rate limiter and a 172-link crawl — 58/58 green, and three personas each
+  consuming 90% of the surface met no dead end. No orphaned app data exists. Wired
+  the dead `scripts/baseline-diff.js` as `npm run baseline:diff` (its own printed
+  command never existed) and indexed the five unlinked design notes from the
+  README. That diff surfaced one real gap: `compare.baseline.json` guards demo /
+  clinic / mall but not `stack`, so `stack`'s exception budget is unenforced.
 
 ### Current state
 - `npm test`: **350 pass / 0 fail** (344 + the six tag-guard tests added this
