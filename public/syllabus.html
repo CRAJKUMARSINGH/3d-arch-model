@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — syllabus</title>
+<style>
+  :root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --acc:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 ui-sans-serif, system-ui, -apple-system, sans-serif; color:var(--ink); background:#fff; }
+  header { border-bottom:1px solid var(--line); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
+  header b { font-family:Georgia, serif; font-size:18px; }
+  nav a { color:var(--mut); text-decoration:none; margin-left:16px; font-size:14px; }
+  main { max-width:820px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font-family:Georgia, serif; font-size:34px; margin:0 0 8px; }
+  .lede { color:var(--mut); margin:0 0 28px; }
+  .mod { border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:14px; }
+  .mod h2 { font-family:Georgia, serif; font-size:20px; margin:0 0 6px; display:flex; gap:10px; align-items:baseline; }
+  .mod h2 em { font-family:monospace; font-size:11px; color:var(--acc); font-style:normal; }
+  .mod p { margin:0 0 10px; color:#334155; }
+  .mod dl { margin:0 0 10px; display:grid; grid-template-columns:120px 1fr; gap:6px 14px; font-size:14px; }
+  .mod dt { color:var(--mut); }
+  .mod dd { margin:0; }
+  .mod code { background:#f1f5f9; padding:1px 5px; border-radius:3px; font-size:13px; }
+  .mod a { color:var(--acc); font-size:14px; }
+  footer { border-top:1px solid var(--line); padding:24px 20px; color:var(--mut); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <b>AEC Forge</b>
+  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav>
+</header>
+<main>
+  <h1>Course syllabus</h1>
+  <p class="lede">Five modules, in order. Each one ends with a skill file you can read, a sheet you can open and a checkpoint you can run.</p>
+
+  <section class="mod">
+    <h2>01 — Claude Code &amp; Codex foundations for AEC workflows <em>01-plan-intake</em></h2>
+    <p>Set up the tools, the repo and the deterministic planner, so every later module runs with no API key.</p>
+    <dl>
+      <dt>You build</dt><dd>An intake contract that normalises a plan into rooms, programs and a bounding box.</dd>
+      <dt>Skill</dt><dd><a href="/skills/01-plan-intake">01-plan-intake.md</a></dd>
+      <dt>Sheet</dt><dd>—</dd>
+      <dt>Checkpoint</dt><dd><code>npm test -- test/plan.test.js</code></dd>
+    </dl>
+  </section>
+
+  <section class="mod">
+    <h2>02 — From brief to editable 3D model <em>02-massing-from-plan</em></h2>
+    <p>Turn the plate into floors, columns, beams and a grid, and coordinate six agents on one model.</p>
+    <dl>
+      <dt>You build</dt><dd>The massing, the spatial index and the clash/resolve loop that the agents share.</dd>
+      <dt>Skill</dt><dd><a href="/skills/02-massing-from-plan">02-massing-from-plan.md</a></dd>
+      <dt>Sheet</dt><dd>A-101, S-201</dd>
+      <dt>Checkpoint</dt><dd><code>npm test -- test/clash.test.js test/resolve.test.js</code></dd>
+    </dl>
+  </section>
+
+  <section class="mod">
+    <h2>03 — Drawing documentation and interior design automation <em>03-documentation-sheets</em></h2>
+    <p>Six titled sheets, plus furniture, partitions and door swing placed from room program.</p>
+    <dl>
+      <dt>You build</dt><dd>Dimensions measured in model space, door tags that cross-reference the schedule, a bill that agrees with the geometry.</dd>
+      <dt>Skills</dt><dd><a href="/skills/03-documentation-sheets">03-documentation-sheets.md</a> · <a href="/skills/06-interior-automation">06-interior-automation.md</a></dd>
+      <dt>Sheet</dt><dd>A-101 → Q-401</dd>
+      <dt>Checkpoint</dt><dd><code>npm test -- test/dims.test.js test/interiors.test.js</code></dd>
+    </dl>
+  </section>
+
+  <section class="mod">
+    <h2>04 — Walkthroughs, BOQ and project tasks <em>05-walkthrough-camera</em></h2>
+    <p>A camera path through the resolved model and a measured bill priced from the brief.</p>
+    <dl>
+      <dt>You build</dt><dd>The corridor-driven camera path and the takeoff that reads rates once, by multiplier.</dd>
+      <dt>Skills</dt><dd><a href="/skills/05-walkthrough-camera">05-walkthrough-camera.md</a> · <a href="/skills/04-boq-takeoff">04-boq-takeoff.md</a></dd>
+      <dt>Sheet</dt><dd>Q-401</dd>
+      <dt>Checkpoint</dt><dd><code>npm test -- test/boq.test.js test/pipeline.test.js</code></dd>
+    </dl>
+  </section>
+
+  <section class="mod">
+    <h2>05 — Interior design &amp; space planning automation <em>06-interior-automation</em></h2>
+    <p>Program-driven kits, 900 mm circulation strips and partitions that the resolver treats as solids.</p>
+    <dl>
+      <dt>You build</dt><dd>Kit layout against the room polygon's long edge, and door swing that follows the smaller room.</dd>
+      <dt>Skill</dt><dd><a href="/skills/06-interior-automation">06-interior-automation.md</a></dd>
+      <dt>Sheet</dt><dd>A-101, D-501</dd>
+      <dt>Checkpoint</dt><dd><code>npm test -- test/interiors.test.js</code></dd>
+    </dl>
+  </section>
+
+  <p class="lede">Run the whole loop from a clean clone: <code>npm install</code> → <code>npm test</code> → <code>npm start</code>, then open the app.</p>
+</main>
+<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+</body>
+</html>

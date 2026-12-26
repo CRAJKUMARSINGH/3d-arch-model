@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — workflow 3 · interior automation</title>
+<link rel="stylesheet" href="/examples/examples.css">
+</head>
+<body>
+<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav></header>
+<main>
+  <h1>Workflow 3 — Interior automation</h1>
+  <p class="lede">Furniture, partitions and door swing placed from room program. The plate below keeps the room colours and overlays only the interior elements, so you can see kits land against their programs.</p>
+
+  <div class="controls">
+    <select id="fixture"></select>
+    <button id="run" class="primary">Run this workflow</button>
+  </div>
+  <p id="meta" class="meta">Pick a plan and run.</p>
+  <div id="out"></div>
+
+  <h2>Why it works</h2>
+  <ul class="notes">
+    <li>Each program has a kit: desks for office, gondolas for retail, counter and sink for wet, racks for plant, nothing for circulation.</li>
+    <li>Kits lay out against the room polygon's long edge with a 900 mm circulation strip kept clear.</li>
+    <li>Partitions sit between rooms of different programs and are solids for the resolver, so they clash-check like walls.</li>
+  </ul>
+  <p class="lede">Skill <a href="/skills/06-interior-automation">06-interior-automation.md</a> · lesson module 6 at <a href="/learn">/learn</a>.</p>
+</main>
+<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<script type="module">
+import { planSvg, countBy, bind } from '/examples/shared.js';
+
+const KIT = {
+  office: 'Desk and chair runs', retail: 'Gondola rows', wet: 'Counter and sink',
+  plant: 'Rack rows', storage: 'Shelving', circulation: 'No kit — kept clear',
+  atrium: 'No kit — kept clear', boh: 'Back-of-house benches'
+};
+
+bind((done) => {
+  const model = done.model;
+  const interior = model.elements.filter((e) => ['furniture', 'partition', 'door'].includes(e.type));
+  const byProgram = countBy(model.plan.rooms, (r) => r.program);
+  const rows = Object.entries(byProgram).sort()
+    .map(([p, n]) => `<tr><td>${p}</td><td class="num">${n}</td><td>${KIT[p] || '—'}</td></tr>`).join('');
+
+  return `
+    <figure>${planSvg(model.plan, { elements: interior, types: ['furniture', 'partition', 'door'] })}</figure>
+    <h2>Rooms by program and the kit each one receives</h2>
+    <table><tr><th>Program</th><th class="num">Rooms</th><th>Kit</th></tr>${rows}</table>`;
+});
+</script>
+</body>
+</html>

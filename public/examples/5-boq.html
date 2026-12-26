@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — workflow 5 · project tasks</title>
+<link rel="stylesheet" href="/examples/examples.css">
+</head>
+<body>
+<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav></header>
+<main>
+  <h1>Workflow 5 — Project tasks</h1>
+  <p class="lede">The model prices itself. Quantities are measured from the geometry that survived the resolver, rates come from the brief, contingency is ten percent and its own line — and the Q-401 sheet prints the same numbers.</p>
+
+  <div class="controls">
+    <select id="fixture"></select>
+    <button id="run" class="primary">Run this workflow</button>
+  </div>
+  <p id="meta" class="meta">Pick a plan and run.</p>
+  <div id="out"></div>
+
+  <h2>Why it works</h2>
+  <ul class="notes">
+    <li>Every row carries a code, a description, a quantity and a rate — no lump sums, so the bill reconciles row by row.</li>
+    <li>Waste factors live on the rate card per type, applied once at takeoff, never fudged afterwards.</li>
+    <li>Taking off after resolution is the whole point: ducts that moved are measured at their final length.</li>
+  </ul>
+  <p class="lede">Skill <a href="/skills/04-boq-takeoff">04-boq-takeoff.md</a> · lesson module 4 at <a href="/learn">/learn</a>.</p>
+</main>
+<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<script type="module">
+import { sheetFigure, bind } from '/examples/shared.js';
+
+bind((done) => {
+  const boq = done.boq;
+  const rows = boq.rows.map((r) => `
+    <tr>
+      <td>${r.code}</td><td>${r.desc}</td>
+      <td class="num">${r.qty}</td><td>${r.unit}</td>
+      <td class="num">${r.rate.toFixed(2)}</td><td class="num">${r.total.toFixed(2)}</td>
+    </tr>`).join('');
+
+  const q401 = done.drawings.find((d) => d.no === 'Q-401');
+
+  return `
+    <h2>Bill of quantities</h2>
+    <table>
+      <tr><th>Code</th><th>Description</th><th class="num">Qty</th><th>Unit</th><th class="num">Rate</th><th class="num">Total</th></tr>
+      ${rows}
+      <tr><td colspan="5">Subtotal</td><td class="num">${boq.subtotal.toFixed(2)}</td></tr>
+      <tr><td colspan="5">Contingency (10%)</td><td class="num">${boq.contingency.toFixed(2)}</td></tr>
+      <tr><td colspan="5"><b>Total (${boq.currency})</b></td><td class="num"><b>${boq.total.toFixed(2)}</b></td></tr>
+    </table>
+    ${q401 ? sheetFigure(q401) : ''}`;
+});
+</script>
+</body>
+</html>

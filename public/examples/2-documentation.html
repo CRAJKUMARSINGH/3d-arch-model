@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — workflow 2 · documentation set</title>
+<link rel="stylesheet" href="/examples/examples.css">
+</head>
+<body>
+<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav></header>
+<main>
+  <h1>Workflow 2 — Documentation set</h1>
+  <p class="lede">Six titled sheets, drawn from the resolved model the moment the run finishes. Dimensions are measured in model space, door tags cross-reference the schedule, and every sheet downloads as SVG.</p>
+
+  <div class="controls">
+    <select id="fixture"></select>
+    <button id="run" class="primary">Run this workflow</button>
+  </div>
+  <p id="meta" class="meta">Pick a plan and run.</p>
+  <div id="out"></div>
+
+  <h2>Why it works</h2>
+  <ul class="notes">
+    <li>Each sheet is a pure function of the model, so a sheet can never disagree with the geometry it draws.</li>
+    <li>Door tags are written onto the elements once, on A-101, and the schedule reads them back — one numbering run, not two.</li>
+    <li>The bill is taken off after the resolver, so rerouted services are measured where they ended up.</li>
+  </ul>
+  <p class="lede">Skill <a href="/skills/03-documentation-sheets">03-documentation-sheets.md</a> · lesson module 3 at <a href="/learn">/learn</a>.</p>
+</main>
+<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<script type="module">
+import { sheetFigure, bind } from '/examples/shared.js';
+
+bind((done) => done.drawings.map(sheetFigure).join(''));
+</script>
+</body>
+</html>

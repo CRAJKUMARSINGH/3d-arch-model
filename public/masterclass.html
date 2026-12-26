@@ -28,9 +28,38 @@
   ol.wf li::before { content:counter(w); font-family:Georgia, serif; font-size:22px; color:var(--acc); }
   ol.wf b { display:block; }
   ol.wf code { font-size:12px; color:var(--mut); }
+  ol.learn { list-style:none; padding:0; margin:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+  ol.learn li { border-left:3px solid var(--acc); padding:8px 12px; background:#f8fafc; font-size:15px; }
+  .stats { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 8px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:#f8fafc; }
+  .stats b { font-family:Georgia, serif; font-size:15px; }
+  .stats span { color:var(--mut); font-size:14px; }
+  .stats i { color:var(--line); font-style:normal; }
+  ol.syl { list-style:none; counter-reset:s; padding:0; margin:0; }
+  ol.syl li { counter-increment:s; border-top:1px solid var(--line); padding:14px 0; display:grid; grid-template-columns:34px 1fr; gap:14px; }
+  ol.syl li::before { content:"0" counter(s); font-family:monospace; color:var(--acc); }
+  ol.syl b { display:block; }
+  ol.syl span { color:var(--mut); font-size:14px; }
+  .who { display:grid; grid-template-columns:96px 1fr; gap:18px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:18px; }
+  .who .av { width:96px; height:96px; border-radius:10px; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-family:Georgia, serif; font-size:34px; color:#64748b; }
+  .who b { font-family:Georgia, serif; font-size:18px; }
+  .who .links { margin-top:8px; display:flex; gap:14px; }
+  .who .links a { color:var(--acc); font-size:14px; text-decoration:none; }
   .price { display:flex; align-items:baseline; gap:10px; margin:36px 0 8px; }
   .price b { font-family:Georgia, serif; font-size:34px; }
   .price s { color:var(--mut); }
+  .enrol { border:1px solid var(--line); border-radius:10px; padding:18px; margin:40px 0 8px; }
+  .enrol h2 { margin:0 0 6px; }
+  .enrol p { margin:0 0 12px; }
+  .enrol input { display:block; width:100%; max-width:420px; font:inherit; padding:10px 12px; margin:0 0 10px; border:1px solid var(--line); border-radius:8px; }
+  .enrol input:focus { outline:2px solid var(--acc); outline-offset:1px; }
+  .enrol button { font:inherit; padding:10px 18px; border-radius:8px; border:1px solid var(--acc); background:var(--acc); color:#fff; cursor:pointer; }
+  .enrol button:disabled { opacity:.5; cursor:not-allowed; }
+  .enrol .msg { margin-top:10px; color:#334155; font-size:14px; }
+  .enrol .msg a { color:var(--acc); }
+  ul.skills { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
+  ul.skills li { border-left:3px solid var(--line); padding:6px 12px; font-size:14px; color:#334155; background:#f8fafc; }
+  ul.skills a { color:var(--acc); text-decoration:none; }
+  ul.skills code { font-size:12px; color:var(--mut); }
   footer { border-top:1px solid var(--line); padding:24px 20px; color:var(--mut); font-size:13px; }
   nav a { color:var(--mut); text-decoration:none; margin-left:16px; font-size:14px; }
 </style>
@@ -38,16 +67,34 @@
 <body>
 <header>
   <b>AEC Forge</b>
-  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/masterclass">Masterclass</a></nav>
+  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav>
 </header>
 <main>
   <span class="pill">Last 3 seats left</span>
   <h1>Master Claude Code and Codex in 3 hours for architecture and ID</h1>
-  <p class="lede">A 2D plan, six AI agents, one coordinated mall fit-out in thirty minutes. Then you build the same pipeline yourself.</p>
+  <p class="lede">A 2D plan, six AI agents, one coordinated mall fit-out in thirty minutes — then you build the same pipeline yourself.</p>
   <div class="cta">
     <a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register — $120</a>
     <a href="/learn">Start the free lessons</a>
   </div>
+
+  <div class="stats">
+    <b>5 practical AI workflows for architecture</b>
+    <i>·</i><span>3+ hours saved</span>
+    <i>·</i><span>2 core scripts</span>
+    <i>·</i><span>English</span>
+  </div>
+
+  <h2>What you'll learn</h2>
+  <ol class="learn">
+    <li>Build Claude Code &amp; Codex workflows</li>
+    <li>Generate 3D models</li>
+    <li>Create project deliverables</li>
+    <li>Automate drawing documentation</li>
+    <li>Automate project deliverables</li>
+    <li>Build AI workflows</li>
+    <li>Streamline interior design</li>
+  </ol>
 
   <h2>What is included</h2>
   <div class="grid">
@@ -70,11 +117,105 @@
 
   <h2>The six agents</h2>
   <p>Two architecture, two structural, two MEP, working in parallel on the same model and clearing each other's clashes through the resolver. The whole run is the demo you build in workflow 1.</p>
+  <div class="grid">
+    <div class="card"><b>2 MEP agents</b><span>Routing services and utilities.</span></div>
+    <div class="card"><b>2 structural agents</b><span>Handling load-bearing elements and framing.</span></div>
+    <div class="card"><b>2 architecture agents</b><span>Managing spatial layout, partitions and interior elements.</span></div>
+  </div>
+
+  <h2>Course syllabus</h2>
+  <ol class="syl">
+    <li><b>Claude Code &amp; Codex foundations for AEC workflows</b><span>Set up the tools, the repo and the deterministic planner fallback.</span></li>
+    <li><b>From brief to editable 3D model</b><span>Plan intake, massing, columns, beams and grid. Workflow one.</span></li>
+    <li><b>Drawing documentation and interior design automation</b><span>Six titled sheets, plus furniture, partitions and door swing from program. Workflows two and three.</span></li>
+    <li><b>Walkthroughs, BOQ and project tasks</b><span>A camera path through the resolved model and a measured bill. Workflows four and five.</span></li>
+    <li><b>Interior design &amp; space planning automation</b><span>Program-driven kits, circulation strips and partitions that the resolver understands.</span></li>
+  </ol>
+  <p class="lede"><a href="/syllabus">Read the full syllabus →</a></p>
+
+  <h2>You'll also get</h2>
+  <div class="grid">
+    <div class="card"><b>5+ ready-made skills</b><span>Five ready-made skills you can use for architecture, interior design and engineering.</span></div>
+    <div class="card"><b>Reusable resources</b><span>The plan fixtures, the rate table and the six sheet generators, ready to drop into your own projects.</span></div>
+    <div class="card"><b>Updated AI skills</b><span>Updated AI skills for architecture, design and engineering.</span></div>
+  </div>
+  <ul class="skills">
+    <li><a href="/skills/01-plan-intake" download>01-plan-intake.md</a> — the intake contract every agent trusts. <code>skills/01-plan-intake.md</code></li>
+    <li><a href="/skills/02-massing-from-plan" download>02-massing-from-plan.md</a> — plan to plate to frame. <code>skills/02-massing-from-plan.md</code></li>
+    <li><a href="/skills/03-documentation-sheets" download>03-documentation-sheets.md</a> — six sheets, dimensions, tags. <code>skills/03-documentation-sheets.md</code></li>
+    <li><a href="/skills/04-boq-takeoff" download>04-boq-takeoff.md</a> — the measured bill. <code>skills/04-boq-takeoff.md</code></li>
+    <li><a href="/skills/05-walkthrough-camera" download>05-walkthrough-camera.md</a> — the corridor-driven camera path. <code>skills/05-walkthrough-camera.md</code></li>
+    <li><a href="/skills/06-interior-automation" download>06-interior-automation.md</a> — program-driven interiors. <code>skills/06-interior-automation.md</code></li>
+    <li><a href="/examples/">Run the five workflow examples</a> — live, in-browser, against the real pipeline. <code>public/examples/</code></li>
+    <li><a href="/certificate">Certificate artefact</a> — what your attendance certificate looks like. <code>public/certificate.html</code></li>
+  </ul>
+
+  <h2>Who runs it</h2>
+  <div class="who">
+    <div class="av">NM</div>
+    <div>
+      <b>Naman Mehta</b>
+      <div class="lede" style="margin:4px 0 0; font-size:15px">Founder, IntelliBuild Group. Transforming the AEC industry with BIM, generative design and agents.</div>
+      <div class="links">
+        <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">YouTube</a>
+      </div>
+    </div>
+  </div>
+
+  <form class="enrol" id="enrolForm">
+    <h2>Reserve a seat</h2>
+    <p class="lede" id="seatNote" style="margin:0 0 12px">3 seats left of 3.</p>
+    <input id="enrolName" placeholder="Full name" autocomplete="name" required>
+    <input id="enrolEmail" type="email" placeholder="Email" autocomplete="email" required>
+    <button id="enrolBtn" type="submit">Reserve — $120</button>
+    <p class="msg" id="enrolMsg"></p>
+  </form>
 
   <div class="price"><b>$120</b><s>$500</s><span>one seat</span></div>
-  <p class="lede">Run by Naman Mehta, founder of IntelliBuild Group.</p>
   <div class="cta"><a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register</a><a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">See the original post</a></div>
 </main>
 <footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<script type="module">
+  const note = document.getElementById('seatNote');
+  const msg = document.getElementById('enrolMsg');
+  let left = null;
+
+  async function seats() {
+    try {
+      const s = await (await fetch('/seats')).json();
+      left = s.left;
+      note.textContent = `${s.left} seat${s.left === 1 ? '' : 's'} left of ${s.seats}.`;
+    } catch { note.textContent = 'Seat count unavailable.'; }
+  }
+  seats();
+
+  document.getElementById('enrolForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = 'Reserving…';
+    document.getElementById('enrolBtn').disabled = true;
+    try {
+      const res = await fetch('/enrol', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('enrolName').value,
+          email: document.getElementById('enrolEmail').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'reservation failed');
+      msg.innerHTML = `Reserved as <b>${data.record.ref}</b>. ` +
+        `<a href="/certificate?ref=${encodeURIComponent(data.record.ref)}">Open your certificate</a>, ` +
+        `or complete payment at the register link above.`;
+      if (left !== null && left > 0) { left -= 1; note.textContent = `${left} seat${left === 1 ? '' : 's'} left.`; }
+    } catch (err) {
+      msg.textContent = err.message;
+    } finally {
+      document.getElementById('enrolBtn').disabled = false;
+    }
+  });
+</script>
 </body>
 </html>

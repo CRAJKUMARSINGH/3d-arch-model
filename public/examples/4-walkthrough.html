@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — workflow 4 · walkthrough camera</title>
+<link rel="stylesheet" href="/examples/examples.css">
+</head>
+<body>
+<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav></header>
+<main>
+  <h1>Workflow 4 — Walkthrough camera</h1>
+  <p class="lede">The camera path is derived from the plan's circulation and atrium rooms, ordered nearest-neighbour, smoothed, and paced at a walking speed. The plate below shows the path over the rooms it threads.</p>
+
+  <div class="controls">
+    <select id="fixture"></select>
+    <button id="run" class="primary">Run this workflow</button>
+  </div>
+  <p id="meta" class="meta">Pick a plan and run.</p>
+  <div id="out"></div>
+
+  <h2>Why it works</h2>
+  <ul class="notes">
+    <li>Waypoints are room centroids, so the route follows the design's own circulation instead of an invented spline.</li>
+    <li>The path is Chaikin-smoothed then Catmull-Rom sampled, and the camera looks ahead and slightly down — the walk reads as a walk.</li>
+    <li>The same keyframe manifest drives the three.js viewer on the app page: press Walkthrough after a run there.</li>
+  </ul>
+  <p class="lede">Skill <a href="/skills/05-walkthrough-camera">05-walkthrough-camera.md</a> · lesson module 5 at <a href="/learn">/learn</a>.</p>
+</main>
+<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<script type="module">
+import { run, walkthroughPath, planSvg, fillFixtures } from '/examples/shared.js';
+
+const $ = (id) => document.getElementById(id);
+fillFixtures($('fixture'));
+
+function render(done, path) {
+  const m = path.manifest;
+  const rows = [
+    ['Waypoints', m.waypoints], ['Curve points', m.curvePoints],
+    ['Path length', `${m.lengthM} m`], ['Duration', `${m.durationS} s`],
+    ['Speed', `${m.speedMs} m/s`], ['Eye height', `${m.eyeMm} mm`]
+  ].map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('');
+
+  return `
+    <figure>${planSvg(done.model.plan, { path })}</figure>
+    <h2>Camera manifest</h2>
+    <table><tr><th>Property</th><th class="num">Value</th></tr>${rows}</table>`;
+}
+
+$('run').addEventListener('click', async () => {
+  $('run').disabled = true;
+  $('meta').textContent = 'Running the pipeline, then building the camera path…';
+  try {
+    // The run supplies the plan (rooms, bbox) the path is drawn over; the
+    // walkthrough endpoint derives the path from the same plan's circulation.
+    const done = await run($('fixture').value);
+    const path = await walkthroughPath();
+    $('out').innerHTML = render(done, path);
+    $('meta').textContent = `${path.manifest.waypoints} waypoints · ${path.manifest.lengthM} m · ${path.manifest.durationS} s`;
+  } catch (err) {
+    $('meta').textContent = err.message;
+  } finally {
+    $('run').disabled = false;
+  }
+});
+</script>
+</body>
+</html>

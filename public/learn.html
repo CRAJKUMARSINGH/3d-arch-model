@@ -28,6 +28,9 @@
   .mod label { display:inline-flex; gap:8px; align-items:center; font-size:14px; font-weight:600; cursor:pointer; }
   .run { background:#0f172a; color:#e2e8f0; border-radius:8px; padding:14px 16px; font-family:monospace; font-size:13px; overflow-x:auto; }
   .run b { color:#7dd3fc; font-weight:400; }
+  .port { display:flex; gap:8px; align-items:center; margin:-16px 0 28px; }
+  .port button, .port label.btn { font:inherit; font-size:14px; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .port button:hover, .port label.btn:hover { border-color:var(--acc); color:var(--acc); }
 
   /* --- resolver lesson: dark, scoped under .lesson so the light page above is untouched --- */
   .lesson {
@@ -86,7 +89,7 @@
 </style>
 </head>
 <body>
-<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/masterclass">Masterclass</a></nav></header>
+<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav></header>
 <main>
   <h1>Lessons</h1>
   <p class="lede">Six modules, in order. Each one ends with a file you can read and a sheet you can open.</p>
@@ -94,6 +97,11 @@
   <div class="bar">
     <div class="track"><i id="fill"></i></div>
     <strong id="count">0 / 6</strong>
+  </div>
+
+  <div class="port">
+    <button id="exportProgress" type="button">Export progress</button>
+    <label class="btn">Import progress<input id="importProgress" type="file" accept="application/json,.json" hidden></label>
   </div>
 
   <div class="mod" data-mod="01">
@@ -263,6 +271,33 @@
   }));
 
   paintProgress();
+
+  // --- portable progress: the JSON leaves this browser and restores anywhere ---
+  document.getElementById('exportProgress').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'aecforge', modules: [...state] }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'aecforge-progress.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importProgress').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const doc = JSON.parse(await file.text());
+      const mods = Array.isArray(doc.modules) ? doc.modules.map(String) : [];
+      const valid = new Set(boxes.map((b) => b.dataset.done));
+      mods.forEach((m) => { if (valid.has(m)) state.add(m); });
+      localStorage.setItem(KEY, JSON.stringify([...state]));
+      paintProgress();
+    } catch {
+      alert('That file is not an AEC Forge progress export.');
+    }
+    e.target.value = '';
+  });
 
   // --- the ladder lesson ---
   const HEADROOM = 2400;

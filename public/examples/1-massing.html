@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC Forge — workflow 1 · plan to massing</title>
+<link rel="stylesheet" href="/examples/examples.css">
+</head>
+<body>
+<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav></header>
+<main>
+  <h1>Workflow 1 — Plan to massing</h1>
+  <p class="lede">A 2D plan becomes a 3D plate. Rooms are coloured by program, the structural grid is drawn from the brief, and the columns and beams the structural agents placed are overlaid in ink. No manual tracing.</p>
+
+  <div class="controls">
+    <select id="fixture"></select>
+    <button id="run" class="primary">Run this workflow</button>
+  </div>
+  <p id="meta" class="meta">Pick a plan and run.</p>
+  <div id="out"></div>
+
+  <h2>Why it works</h2>
+  <ul class="notes">
+    <li>Intake normalises the plan once: rooms, programs, bounding box. Every agent reads that contract, so nothing downstream re-derives it.</li>
+    <li>The planner brief splits zones between the six agents before any element exists, which is why the plate arrives coordinated instead of stitched.</li>
+    <li>Massing is elements with AABBs, not meshes — the same geometry the clash index and the takeoff read later.</li>
+  </ul>
+  <p class="lede">Skill <a href="/skills/02-massing-from-plan">02-massing-from-plan.md</a> · lesson module 2 at <a href="/learn">/learn</a>.</p>
+</main>
+<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<script type="module">
+import { planSvg, countBy, bind } from '/examples/shared.js';
+
+bind((done) => {
+  const counts = done.model.counts;
+  const byType = countBy(done.model.elements, (e) => e.type);
+  const agents = Object.entries(counts).map(([k, n]) => `<tr><td>${k}</td><td class="num">${n}</td></tr>`).join('');
+  const types = Object.entries(byType).sort((a, b) => b[1] - a[1])
+    .map(([t, n]) => `<tr><td>${t}</td><td class="num">${n}</td></tr>`).join('');
+
+  return `
+    <figure>${planSvg(done.model.plan, { elements: done.model.elements, types: ['column', 'beam'] })}</figure>
+    <h2>Elements per agent</h2>
+    <table><tr><th>Agent</th><th class="num">Elements</th></tr>${agents}</table>
+    <h2>Elements by type</h2>
+    <table><tr><th>Type</th><th class="num">Count</th></tr>${types}</table>`;
+});
+</script>
+</body>
+</html>
