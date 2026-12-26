@@ -221,11 +221,29 @@ one of them. Weeks 1–4 close content; Weeks 5–13 clear the engine backlog; W
 - **Files:** [planner.js](file:///e:/Rajkumar/3d-arch-model/server/agents/planner.js), [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js), [walkthrough.js](file:///e:/Rajkumar/3d-arch-model/server/lib/walkthrough.js), [viewer.js](file:///e:/Rajkumar/3d-arch-model/public/viewer.js), [pipeline.test.js](file:///e:/Rajkumar/3d-arch-model/test/pipeline.test.js), [resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js), [examples.test.js](file:///e:/Rajkumar/3d-arch-model/test/examples.test.js), [4-walkthrough.html](file:///e:/Rajkumar/3d-arch-model/public/examples/4-walkthrough.html).
 - **Gate:** two-run determinism, velocity rejection and walkthrough-fidelity tests all pass; `npm test` → **173 pass / 0 fail**; `npm run compare` within baseline. ✅
 
-### Week 8 — Services as polylines + fittings (B-09)
-- **Deliverables:** polyline route per service with priced bends, so takeoff stops over-running and
-  drawings stop drawing reroutes as parallel translations.
-- **Files:** [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js), [boq.js](file:///e:/Rajkumar/3d-arch-model/server/lib/boq.js), [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js), tests.
-- **Gate:** bend count and fitting lines asserted; `npm run compare` within baseline.
+### Week 8 — Services as polylines + fittings (B-09) — ✅ shipped 2026-12-26
+- **B-09 — a run is a polyline, and its fittings are priced off that centreline.** [route.js](file:///e:/Rajkumar/3d-arch-model/server/lib/route.js)
+  adds the route model: `routeAabb(route, profile)` derives the swept box (so clash detection and the compare baseline are
+  unchanged), `routeLength` measures the run end to end and `bendCount` counts interior vertices. [mep.js](file:///e:/Rajkumar/3d-arch-model/server/agents/mep.js)
+  now emits every duct, pipe and conduit as a `route` + `profile` with `aabb = routeAabb(...)`, reproducing the old hard-coded
+  boxes exactly.
+- **Reroutes splice a jog, not a slide.** [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js) turns the
+  `reroute-x`/`reroute-y` rungs into a real detour: the ends are nudged clear of the host by the old clearance offset and a
+  `JOG` (300 mm) is spliced into the middle, leaving exactly two bends (four points) with `aabb = routeAabb(...)`; the snapshot/
+  rollback captures `route` alongside `aabb`. Routeless point heads (sprinklers) keep the whole-box translation.
+- **Takeoff and drawings follow the run.** [boq.js](file:///e:/Rajkumar/3d-arch-model/server/lib/boq.js) measures `m` rows on
+  `routeLength` and bills a priced fitting per interior vertex (`07.20` duct-bend 85/ea, `08.20` pipe-bend 40/ea, `09.20`
+  conduit-bend 18/ea) only when a route actually bends; [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js)
+  emits an SVG `<polyline>` for routed elements so a spliced jog reads as a detour instead of a sideways copy of the same box.
+- **Files:** [route.js](file:///e:/Rajkumar/3d-arch-model/server/lib/route.js) (new),
+  [mep.js](file:///e:/Rajkumar/3d-arch-model/server/agents/mep.js), [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js),
+  [boq.js](file:///e:/Rajkumar/3d-arch-model/server/lib/boq.js), [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js),
+  [route.test.js](file:///e:/Rajkumar/3d-arch-model/test/route.test.js) (new),
+  [boq.test.js](file:///e:/Rajkumar/3d-arch-model/test/boq.test.js), [resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js).
+- **Gate:** the three route-derived boxes match their hard-coded formulas, a straight run measures its box and bends zero times
+  while a jog measures longer with two bends, a reroute splices two bends and clears its host, and the bend fitting line
+  reconciles (`qty × rate === total`) with no fitting charged on straight-only plates; `npm test` → **181 pass / 0 fail**;
+  `npm run compare` within baseline. ✅
 
 ### Week 9 — Import fidelity (B-11, B-12)
 - **Deliverables:** bulge→arc, block explode, spline approximation to tolerance; ODA/LibreDWG sidecar with

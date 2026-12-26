@@ -66,16 +66,20 @@ seats left". `POST /enrol` reserves, `GET /seats` reports the counter,
 
 ## How resolution works
 
-Clashes are found against a spatial index, one grid for solids and one for
-services. Each clash walks a ladder — lower, reroute on x, reroute on y, shrink,
-raise into the void — and keeps a move only if a local re-check drops the count,
-the element stays inside the plate, and headroom survives. Six passes, eight
-moves per element. What the ladder cannot fix is reported as an exception with a
-reason, never silently dropped.
+Clashes are found against a spatial index with one grid per discipline family,
+so a service only queries the host buckets it can actually clash with; the
+compare gate budgets the candidate count each fixture may produce. Each clash
+walks a ladder — lower, reroute on x, reroute on y, shrink (never past the duct
+velocity limit), raise into the void — and keeps a move only if a local re-check
+drops the count, the element stays inside the plate, and headroom survives. Six
+passes, eight moves per element. What the ladder cannot fix is reported as one
+exception per surviving clash, with a reason, never silently dropped. Runs are
+seeded from the plate and echoed in the result, so two runs of the same plate
+agree element-for-element.
 
 ## Tests
 
-Twenty files, run with `npm test`. Nothing in the suite touches the network.
+Twenty-two files, run with `npm test`. Nothing in the suite touches the network.
 `npm run compare` gates fixture regressions against `compare.baseline.json`;
 after a deliberate fixture change, re-cut the baseline with
 `npm run compare:update`.
