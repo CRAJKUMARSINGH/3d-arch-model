@@ -22,7 +22,9 @@ planner when no model is configured.
     POST /run               {"fixture":"mall"} for the 120 × 40 m retail plate
 
 `demo` is the default and is small enough to read in one screen. `mall` is the
-realistic load: 19 rooms, food court, anchor, plant core, wet services.
+realistic load: 19 rooms, food court, anchor, plant core, wet services. Its
+single corridor still walks: the camera path spans the corridor when a plate
+offers only one circulation room.
 
 ## What the run produces
 
@@ -45,7 +47,22 @@ Six sheets, in order:
 4. **Walkthrough camera** — skill `05-walkthrough-camera`
 5. **Project tasks** — skill `04-boq-takeoff`
 
-Lessons at `/learn`, course details at `/masterclass`.
+Each one has a live demonstration at `/examples/`: the page runs the real
+pipeline over SSE against any fixture and renders the artefact the workflow
+promises, with a short "why it works" note.
+
+## Course surfaces
+
+| Route | Content |
+| --- | --- |
+| `/learn` | Six lesson modules, plus the resolver ladder lesson; progress exports and imports as JSON |
+| `/syllabus` | The five-module course syllabus |
+| `/masterclass` | The offer page, skill downloads, seat counter and enrolment capture |
+| `/certificate?ref=AEF-0001` | Attendance certificate, server-rendered at `/certificate/:ref` |
+
+Enrolment is in-memory with a three-seat cap, matching the offer's "last 3
+seats left". `POST /enrol` reserves, `GET /seats` reports the counter,
+`GET /enrol/:ref` reads the record back.
 
 ## How resolution works
 
@@ -58,12 +75,15 @@ reason, never silently dropped.
 
 ## Tests
 
-Sixteen files, run with `npm test`. Nothing in the suite touches the network.
+Twenty files, run with `npm test`. Nothing in the suite touches the network.
+`npm run compare` gates fixture regressions against `compare.baseline.json`;
+after a deliberate fixture change, re-cut the baseline with
+`npm run compare:update`.
 
 ## Layout
 
-    public/     app, viewer, lessons, masterclass
-    server/     pipeline, agents, geometry, clash, resolve, drawings, fixtures
+    public/     app, viewer, lessons, masterclass, syllabus, examples, certificate
+    server/     pipeline, agents, geometry, clash, resolve, drawings, fixtures, enrol, certificate
     skills/     the six skill files
     test/       the suite
 

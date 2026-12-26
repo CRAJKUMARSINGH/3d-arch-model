@@ -1,18 +1,18 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEC Forge — workflow example 3: interior automation</title>
+<title>AEC Forge â€” workflow example 3: interior automation</title>
 <link rel="stylesheet" href="/examples/examples.css">
 </head>
 <body>
 <header>
   <b>AEC Forge</b>
-  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav>
+  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav>
 </header>
 <main>
-  <h1>Workflow example 3 — interior automation</h1>
+  <h1>Workflow example 3 â€” interior automation</h1>
   <p class="lede">Furniture, partitions and door swing set from room program, not by hand. Skill <a href="/skills/06-interior-automation">06-interior-automation</a>.</p>
   <div class="controls">
     <select id="fixture" aria-label="Fixture"></select>
@@ -22,15 +22,15 @@
   <div id="out"></div>
   <h2>Why it works</h2>
   <ul class="notes">
-    <li>Each room carries a program — office, retail, wet, plant, circulation — and the interior kit is chosen from it.</li>
+    <li>Each room carries a program â€” office, retail, wet, plant, circulation â€” and the interior kit is chosen from it.</li>
     <li>Partitions follow room edges; doors take their swing width from the program of the rooms they serve.</li>
     <li>The layer shown is the interiors set: furniture, partitions, doors, finishes and storefront.</li>
     <li>Clearance against live door swings is backlog B-07; what you see is placement, not final code compliance.</li>
   </ul>
 </main>
-<footer>AEC Forge — catalogue parity demo.</footer>
+<footer>AEC Forge â€” catalogue parity demo.</footer>
 <script type="module">
-  import { bind, planSvg, countBy } from '/examples/shared.js';
+  import { bind, planSvg, countBy } from './shared.js';
   const SET = ['furniture', 'partition', 'door', 'finish', 'storefront'];
   bind((done) => {
     const m = done.model;

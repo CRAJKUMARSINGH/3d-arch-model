@@ -1,43 +1,70 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createStore } from '../server/lib/enrol.js';
+import { render, COURSE, INSTRUCTOR, ORG } from '../server/lib/certificate.js';
+const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 
-test('a missing name is refused, not defaulted', () => {
-  const store = createStore();
-  assert.throws(() => store.enrol({ email: 'a@b.co' }), /Name is required/);
+test('enrolment requires a real name', () => {
+  const s = createStore();
+  assert.throws(() => s.enrol({ name: ' A ', email: 'a@b.co' }), /Name is required/);
 });
 
-test('a malformed email is refused', () => {
-  const store = createStore();
-  assert.throws(() => store.enrol({ name: 'Rajkumar', email: 'not-an-email' }), /valid email/);
-  assert.throws(() => store.enrol({ name: 'Rajkumar', email: '' }), /valid email/);
+test('enrolment requires a valid email and normalises it', () => {
+  const s = createStore();
+  assert.throws(() => s.enrol({ name: 'Ash', email: 'nope' }), /valid email/);
+  const r = s.enrol({ name: 'Ash Rao', email: '  Ash@Rao.COM ' });
+  assert.equal(r.email, 'ash@rao.com');
 });
 
-test('a valid reservation gets a stable reference and round-trips', () => {
-  const store = createStore();
-  const rec = store.enrol({ name: '  Naman Mehta ', email: 'Naman@Example.COM ' });
-  assert.match(rec.ref, /^AEF-\d{4}$/);
-  assert.equal(rec.name, 'Naman Mehta');
-  assert.equal(rec.email, 'naman@example.com');
-  assert.deepEqual(store.get(rec.ref), rec);
+test('the seat cap is enforced and reported', () => {
+  const s = createStore({ seats: 2 });
+  s.enrol({ name: 'One Rao', email: 'one@rao.com' });
+  s.enrol({ name: 'Two Rao', email: 'two@rao.com' });
+  assert.throws(() => s.enrol({ name: 'Three Rao', email: 'three@rao.com' }), /No seats left/);
+  assert.deepEqual(s.seatInfo(), { seats: 2, taken: 2, left: 0 });
 });
 
-test('the seat counter tracks the cap and the third seat closes the list', () => {
-  const store = createStore({ seats: 3 });
-  assert.deepEqual(store.seatInfo(), { seats: 3, taken: 0, left: 3 });
-
-  store.enrol({ name: 'One', email: 'one@b.co' });
-  store.enrol({ name: 'Two', email: 'two@b.co' });
-  assert.equal(store.seatInfo().left, 1);
-
-  store.enrol({ name: 'Three', email: 'three@b.co' });
-  assert.deepEqual(store.seatInfo(), { seats: 3, taken: 3, left: 0 });
-
-  assert.throws(() => store.enrol({ name: 'Four', email: 'four@b.co' }), /No seats left/);
-  assert.equal(store.seatInfo().taken, 3, 'a refused enrolment must not take a seat');
+test('references are sequential and lookups only find real ones', () => {
+  const s = createStore();
+  const a = s.enrol({ name: 'Ash Rao', email: 'a@rao.com' });
+  const b = s.enrol({ name: 'Bee Rao', email: 'b@rao.com' });
+  assert.equal(a.ref, 'AEF-0001');
+  assert.equal(b.ref, 'AEF-0002');
+  assert.equal(s.get(a.ref).name, 'Ash Rao');
+  assert.equal(s.get('AEF-9999'), null);
 });
 
-test('an unknown reference is a miss, not a throw', () => {
-  const store = createStore();
-  assert.equal(store.get('AEF-9999'), null);
+test('a record carries an ISO reservation date', () => {
+  const s = createStore();
+  const r = s.enrol({ name: 'Ash Rao', email: 'a@rao.com' });
+  assert.ok(!Number.isNaN(Date.parse(r.at)), 'at must be an ISO date');
+});
+
+test('the certificate renders the learner, the course and the instructor', () => {
+  const html = render({ ref: 'AEF-0001', name: 'Ash Rao', email: 'ash@rao.com', at: '2026-12-26T00:00:00.000Z' });
+  for (const expected of ['Ash Rao', 'AEF-0001', 'ash@rao.com', '2026-12-26', COURSE, INSTRUCTOR, ORG]) {
+    assert.ok(html.includes(expected), `certificate is missing ${expected}`);
+  }
+});
+
+test('the certificate escapes a hostile name', () => {
+  const html = render({ ref: 'AEF-0001', name: '<script>alert(1)</script>', email: 'x@y.co', at: '2026-12-26T00:00:00.000Z' });
+  assert.ok(!html.includes('<script>'), 'raw script tag leaked into the certificate');
+  assert.ok(html.includes('&lt;script&gt;'));
+});
+
+test('the server wires the enrolment and certificate routes', () => {
+  const server = read('server/index.js');
+  for (const route of ["'/seats'", "'/enrol'", "'/certificate/:ref'"]) {
+    assert.ok(server.includes(route), `server is missing route ${route}`);
+  }
+  assert.ok(server.includes("'certificate'"), 'the /certificate page route is missing');
+});
+
+test('the certificate page exists and talks to those routes', () => {
+  const page = read('public/certificate.html');
+  assert.match(page, /\/enrol\//);
+  assert.match(page, /\/certificate\//);
+  assert.match(page, /window\.print/);
 });

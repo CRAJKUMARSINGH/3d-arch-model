@@ -1,18 +1,18 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEC Forge — workflow example 2: documentation set</title>
+<title>AEC Forge â€” workflow example 2: documentation set</title>
 <link rel="stylesheet" href="/examples/examples.css">
 </head>
 <body>
 <header>
   <b>AEC Forge</b>
-  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a></nav>
+  <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav>
 </header>
 <main>
-  <h1>Workflow example 2 — documentation set</h1>
+  <h1>Workflow example 2 â€” documentation set</h1>
   <p class="lede">Six titled sheets with dimensions, tags, schedules and a measured bill. Skill <a href="/skills/03-documentation-sheets">03-documentation-sheets</a>.</p>
   <div class="controls">
     <select id="fixture" aria-label="Fixture"></select>
@@ -22,15 +22,15 @@
   <div id="out"></div>
   <h2>Why it works</h2>
   <ul class="notes">
-    <li>Every sheet is generated from the resolved model — there is no second source of truth to drift from.</li>
+    <li>Every sheet is generated from the resolved model â€” there is no second source of truth to drift from.</li>
     <li>A-101 carries the dimension set, room tags and element tags; A-102 the ceiling; S-201 framing; M-301 services.</li>
     <li>D-501 is the door schedule and Q-401 the measured bill, so documentation and cost agree by construction.</li>
-    <li>Each figure downloads as SVG — issue-set printing is backlog B-17 and is not claimed yet.</li>
+    <li>Each figure downloads as SVG â€” issue-set printing is backlog B-17 and is not claimed yet.</li>
   </ul>
 </main>
-<footer>AEC Forge — catalogue parity demo.</footer>
+<footer>AEC Forge â€” catalogue parity demo.</footer>
 <script type="module">
-  import { bind, sheetFigure } from '/examples/shared.js';
+  import { bind, sheetFigure } from './shared.js';
   bind((done) => done.drawings.map(sheetFigure).join('\n'));
 </script>
 </body>

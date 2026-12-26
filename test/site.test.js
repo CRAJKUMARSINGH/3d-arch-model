@@ -6,6 +6,11 @@ const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'
 
 const masterclass = read('public/masterclass.html');
 const syllabus = read('public/syllabus.html');
+const certificate = read('public/certificate.html');
+const examplesIndex = read('public/examples/index.html');
+const examplePages = ['1-massing', '2-documentation', '3-interiors', '4-walkthrough', '5-boq']
+  .map((n) => read(`public/examples/${n}.html`));
+const sharedClient = read('public/examples/shared.js');
 const server = read('server/index.js');
 
 test('the masterclass page carries every catalogue block', () => {
@@ -60,11 +65,44 @@ test('the syllabus page is served', () => {
   assert.match(server, /'syllabus'/);
 });
 
-test('every internal link in the two pages resolves to a known route', () => {
+test('the examples index links all five workflow demonstrations', () => {
+  for (const n of ['1-massing.html', '2-documentation.html', '3-interiors.html', '4-walkthrough.html', '5-boq.html']) {
+    assert.ok(examplesIndex.includes(n), `examples index is missing ${n}`);
+  }
+});
+const EXAMPLE_SKILLS = {
+  '1-massing': '02-massing-from-plan',
+  '2-documentation': '03-documentation-sheets',
+  '3-interiors': '06-interior-automation',
+  '4-walkthrough': '05-walkthrough-camera',
+  '5-boq': '04-boq-takeoff'
+};
+test('every example page runs the real pipeline and explains itself', () => {
+  const names = Object.keys(EXAMPLE_SKILLS);
+  assert.equal(examplePages.length, names.length);
+  examplePages.forEach((page, i) => {
+    const name = names[i];
+    assert.ok(page.includes(`from './shared.js'`), `${name} must import the shared pipeline client`);
+    assert.ok(page.includes('id="run"') && page.includes('id="fixture"') && page.includes('id="out"'), `${name} needs the shared controls`);
+    assert.ok(page.includes('Why it works'), `${name} needs its why-it-works notes`);
+    assert.ok(page.includes(`/skills/${EXAMPLE_SKILLS[name]}`), `${name} must link its skill`);
+    assert.ok(page.includes('/examples/examples.css'), `${name} must load the example stylesheet`);
+  });
+});
+test('the shared example client keeps its contract with the pages', () => {
+  for (const api of ['fillFixtures', 'walkthroughPath', 'planSvg', 'sheetFigure', 'bind']) {
+    assert.ok(new RegExp(`export (async )?(function|const) ${api}`).test(sharedClient), `shared.js is missing ${api}`);
+  }
+  assert.ok(sharedClient.includes('/run'), 'the shared client must call the pipeline');
+});
+test('every internal link in the site pages resolves to a known route', () => {
   const known = new Set(['/', '/learn', '/masterclass', '/syllabus', '/examples/', '/certificate', '/skills/01-plan-intake',
     '/skills/02-massing-from-plan', '/skills/03-documentation-sheets', '/skills/04-boq-takeoff',
-    '/skills/05-walkthrough-camera', '/skills/06-interior-automation']);
-  for (const page of [masterclass, syllabus]) {
+    '/skills/05-walkthrough-camera', '/skills/06-interior-automation',
+    '/styles.css', '/examples/examples.css',
+    '/examples/1-massing.html', '/examples/2-documentation.html', '/examples/3-interiors.html',
+    '/examples/4-walkthrough.html', '/examples/5-boq.html', '/compare-page', '/history']);
+  for (const page of [masterclass, syllabus, certificate, examplesIndex, ...examplePages]) {
     for (const [, href] of page.matchAll(/href="(\/[^"]*)"/g)) {
       const route = href.split('?')[0];
       assert.ok(known.has(route), `unresolved internal link: ${href}`);

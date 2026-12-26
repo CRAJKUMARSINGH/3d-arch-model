@@ -1,82 +1,62 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { list as listFixtures, get as getFixture } from '../server/lib/fixtures/index.js';
+import { runPipeline } from '../server/pipeline.js';
+import { buildPath } from '../server/lib/walkthrough.js';
 
-const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
+// The five example pages render straight from the pipeline's done payload and
+// from buildPath. This is the cold-load gate: every artefact a page can show
+// must be non-empty for every fixture the fixture picker offers.
+for (const fixture of listFixtures()) {
+  test(`example artefacts are non-empty for fixture ${fixture.id}`, async () => {
+    const plan = getFixture(fixture.id);
+    assert.ok(plan, 'fixture must build a plan');
+    // The client-side plan projection reads exactly these fields.
+    assert.ok(plan.bbox && plan.bbox.w > 0 && plan.bbox.d > 0, 'plan needs a bbox for the SVG');
+    assert.ok(Array.isArray(plan.rooms) && plan.rooms.length > 0, 'plan needs rooms');
+    assert.ok(Array.isArray(plan.gridLines), 'plan needs grid lines');
 
-const EXAMPLES = ['index', '1-massing', '2-documentation', '3-interiors', '4-walkthrough', '5-boq'];
-const server = read('server/index.js');
-const shared = read('public/examples/shared.js');
+    const done = await new Promise((resolve, reject) => {
+      runPipeline(plan, (event, payload) => { if (event === 'done') resolve(payload); })
+        .catch(reject);
+    });
 
-test('all five workflow example pages exist and run the shared client', () => {
-  for (const name of EXAMPLES.slice(1)) {
-    const file = `public/examples/${name}.html`;
-    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `missing ${file}`);
-    assert.match(read(file), /\/examples\/shared\.js/, `${file} must bind the shared runner`);
-    assert.match(read(file), /id="run"/, `${file} must expose a run control`);
-  }
-});
+    // Shared wiring on every example page.
+    assert.ok(done.elements > 0, 'workflow 1 needs elements to draw');
+    assert.ok(done.model.counts && Object.keys(done.model.counts).length === 6, 'six agents must report counts');
+    assert.ok(done.clashes >= done.open, 'open clashes cannot exceed clashes found');
+    assert.equal(done.resolved, done.clashes - done.open);
 
-test('the examples index links exactly the five advertised workflows', () => {
-  const index = read('public/examples/index.html');
-  for (const name of EXAMPLES.slice(1)) {
-    assert.ok(index.includes(`/examples/${name}.html`), `index must link ${name}`);
-  }
-  for (const skill of ['02-massing-from-plan', '03-documentation-sheets', '06-interior-automation',
-    '05-walkthrough-camera', '04-boq-takeoff']) {
-    assert.ok(index.includes(`/skills/${skill}`), `index must link skill ${skill}`);
-  }
-});
+    // Workflow 2: six titled sheets, each with drawable SVG.
+    const nos = done.drawings.map((d) => d.no);
+    assert.deepEqual(nos, ['A-101', 'A-102', 'S-201', 'M-301', 'D-501', 'Q-401']);
+    for (const d of done.drawings) {
+      assert.ok(d.name && d.title, `sheet ${d.no} needs a name and title`);
+      assert.ok(d.svg && d.svg.includes('<svg'), `sheet ${d.no} needs renderable SVG`);
+    }
 
-test('each example page points at its own skill and the lesson track', () => {
-  const pairs = [
-    ['1-massing', '02-massing-from-plan'],
-    ['2-documentation', '03-documentation-sheets'],
-    ['3-interiors', '06-interior-automation'],
-    ['4-walkthrough', '05-walkthrough-camera'],
-    ['5-boq', '04-boq-takeoff']
-  ];
-  for (const [page, skill] of pairs) {
-    const html = read(`public/examples/${page}.html`);
-    assert.ok(html.includes(`/skills/${skill}`), `${page} must link its skill`);
-    assert.ok(html.includes('href="/learn"'), `${page} must link the lesson track`);
-    assert.ok(html.includes('Why it works'), `${page} must carry the why-it-works notes`);
-  }
-});
+    // Workflow 3: the interiors layer must place kit elements.
+    const kit = done.model.elements.filter((e) =>
+      ['furniture', 'partition', 'door', 'finish', 'storefront'].includes(e.type));
+    assert.ok(kit.length > 0, 'workflow 3 needs interior elements');
 
-test('the shared client only talks to real routes and renders real artefacts', () => {
-  assert.match(shared, /fetch\('\/run'/);
-  assert.match(shared, /fetch\('\/walkthrough'/);
-  assert.match(shared, /fetch\('\/fixtures'\)/);
-  assert.match(shared, /event === 'done'/);
-  assert.match(shared, /data:image\/svg\+xml/);
-});
+    // Workflow 5: a measured bill whose rows reconcile.
+    assert.ok(done.boq.rows.length > 0, 'workflow 5 needs BOQ rows');
+    for (const r of done.boq.rows) {
+      assert.ok(Math.abs(r.qty * r.rate - r.total) < 0.05, `row ${r.code} does not multiply out`);
+    }
+    assert.ok(Math.abs(done.boq.subtotal + done.boq.contingency - done.boq.total) < 0.05);
+    assert.equal(done.boqTotal, done.boq.total);
+  });
 
-test('the server exposes the enrolment and certificate routes', () => {
-  for (const route of ["'/seats'", "'/enrol'", "'/enrol/:ref'", "'certificate'"]) {
-    assert.ok(server.includes(route), `server must wire ${route}`);
-  }
-  assert.match(server, /createEnrolStore\(\{ seats: 3 \}\)/);
-});
-
-test('the certificate page is driven by an enrolment reference', () => {
-  const cert = read('public/certificate.html');
-  assert.match(cert, /\/enrol\//);
-  assert.match(cert, /window\.print/);
-  assert.match(cert, /Certificate of participation/);
-});
-
-test('the masterclass page carries enrolment capture and the seat counter', () => {
-  const page = read('public/masterclass.html');
-  assert.match(page, /id="enrolForm"/);
-  assert.match(page, /id="seatNote"/);
-  assert.match(page, /fetch\('\/seats'\)/);
-  assert.match(page, /\/certificate\?ref=/);
-});
-
-test('lesson progress is portable: export and import both exist', () => {
-  const page = read('public/learn.html');
-  assert.match(page, /id="exportProgress"/);
-  assert.match(page, /id="importProgress"/);
-  assert.match(page, /aecforge-progress\.json/);
-});
+  test(`the walkthrough example builds a camera path for fixture ${fixture.id}`, () => {
+    const path = buildPath(getFixture(fixture.id));
+    assert.ok(path.points.length >= 2, 'the camera path needs at least two points');
+    assert.equal(path.keyframes.length, path.points.length, 'one keyframe per camera point');
+    assert.ok(path.manifest.waypoints >= 2, 'the manifest must report its waypoints');
+    assert.ok(path.manifest.lengthM > 0 && path.manifest.durationS > 0);
+    for (const p of path.points) {
+      assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z));
+    }
+  });
+}

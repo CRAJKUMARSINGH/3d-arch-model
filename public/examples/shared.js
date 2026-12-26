@@ -47,11 +47,11 @@ export async function run(fixture = 'demo') {
   throw new Error('stream ended without a done event');
 }
 
-export async function walkthroughPath() {
+export async function walkthroughPath(plan = null) {
   const res = await fetch('/walkthrough', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: '{}'
+    body: JSON.stringify(plan ? { plan } : {})
   });
   if (!res.ok) throw new Error(`walkthrough failed (${res.status})`);
   return res.json();

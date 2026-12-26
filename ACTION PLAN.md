@@ -58,6 +58,15 @@ in 15 weeks.
 
 ## 1. Gap register
 
+> **Status update (this pass):** catalogue parity is now closed end to end. G-01/G-02 ship in
+> `public/masterclass.html` and `public/syllabus.html`; G-03 ships as five live demo pages under
+> `public/examples/` with cold-load assertions in `test/examples.test.js`; G-04's extras bundle is
+> presented on the masterclass page with working skill downloads; G-05/G-06 ship as the three-seat
+> enrolment store (`server/lib/enrol.js`, `POST /enrol`, `GET /seats`) plus the server-rendered
+> certificate (`server/lib/certificate.js`, `/certificate/:ref`, `public/certificate.html`); G-07 ships
+> as JSON export/import of lesson progress on `/learn`. The walkthrough builder now spans a lone
+> corridor when a plate has only one circulation room, so the camera path exists for every fixture.
+
 ### A. Catalogue content parity (what the ad promises vs. what exists)
 
 | ID | Gap | Catalogue source | Week |

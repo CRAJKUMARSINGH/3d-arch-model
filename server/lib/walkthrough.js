@@ -8,9 +8,25 @@ const MIN_S = 20;
 const MAX_S = 120;
 
 export function buildPath(plan) {
-  const waypoints = (plan.rooms || [])
+  let waypoints = (plan.rooms || [])
     .filter((r) => ['circulation', 'atrium'].includes(r.program) && r.poly?.length)
     .map((r) => G.centroid(r.poly));
+
+  // A plate with one corridor still gets a walk: use the corridor's own west
+  // and east edge midpoints as the two waypoints, so the camera traverses it
+  // instead of refusing the plan.
+  if (waypoints.length === 1) {
+    const room = (plan.rooms || []).find((r) => ['circulation', 'atrium'].includes(r.program) && r.poly?.length);
+    const xs = room.poly.map((p) => p.x);
+    const ys = room.poly.map((p) => p.y);
+    const yMid = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const lo = Math.min(...xs);
+    const hi = Math.max(...xs);
+    waypoints = [
+      { x: lo + Math.min(1500, (hi - lo) / 4), y: yMid },
+      { x: hi - Math.min(1500, (hi - lo) / 4), y: yMid }
+    ];
+  }
 
   if (waypoints.length < 2) throw new Error('Need at least two circulation or atrium rooms.');
 
