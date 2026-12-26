@@ -1,4 +1,5 @@
 import { esc } from './svg.js';
+import { stringsFor } from './i18n.js';
 
 const FONT = 'monospace';
 const MIN_SEG = 700;
@@ -51,7 +52,7 @@ export function verticalChain(list, x, offset, project) {
   return parts.join('');
 }
 
-export function dimensionSet(bbox, grid, project) {
+export function dimensionSet(bbox, grid, project, strings = stringsFor()) {
   const xs = stations([bbox.x, ...(grid || []), bbox.x + bbox.w]);
   const ys = stations([bbox.y, bbox.y + bbox.d]);
   const [nx, ny] = project(bbox.x, bbox.y + bbox.d);
@@ -61,7 +62,7 @@ export function dimensionSet(bbox, grid, project) {
     ${horizontalChain(xs, bbox.y, -34, project)}
     ${verticalChain(ys, bbox.x, -34, project)}
     ${verticalChain(ys, bbox.x + bbox.w, 34, project)}
-    <text x="${nx.toFixed(1)}" y="${(ny + 58).toFixed(1)}" font-family="${FONT}" font-size="8" fill="#111">Overall ${mm(bbox.w)} × ${mm(bbox.d)} mm — Do not scale</text>
+    <text x="${nx.toFixed(1)}" y="${(ny + 58).toFixed(1)}" font-family="${FONT}" font-size="8" fill="#111">${esc(strings.overall)} ${mm(bbox.w)} × ${mm(bbox.d)} mm — ${esc(strings.doNotScale)}</text>
   </g>`;
 }
 

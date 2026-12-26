@@ -112,6 +112,24 @@ test('a finished run is replayable after the stream closes', () => {
   assert.match(server, /last-event-id/i, 'the run stream must honour a reconnect header');
 });
 
+test('the compute endpoints sit behind a signed session and a rate limit', () => {
+  assert.match(server, /app\.post\('\/run',\s*requireSession,/, 'the run route must carry the session guard');
+  assert.match(server, /requireSession/, 'the guard must be imported');
+  for (const route of ['/boq\\.csv', '/boq\\.xlsx', '/sheets\\.pdf']) {
+    assert.match(server, new RegExp(`app\\.get\\('${route}',\\s*requireSession,`), `${route} must carry the session guard too`);
+  }
+});
+
+test('the viewer can be driven without a mouse and honours reduced motion', () => {
+  const viewer = read('public/viewer.js');
+  assert.ok(viewer.includes('prefers-reduced-motion'), 'the viewer must read the reduced-motion preference');
+  assert.ok(viewer.includes('if (reducedMotion) return false'), 'reduced motion must disable the camera path');
+  assert.ok(viewer.includes("addEventListener('keydown'"), 'the viewer must listen for keys');
+  for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+    assert.ok(viewer.includes(k), `the viewer must handle ${k}`);
+  }
+});
+
 test('the examples index links all five workflow demonstrations', () => {
   for (const n of ['1-massing.html', '2-documentation.html', '3-interiors.html', '4-walkthrough.html', '5-boq.html']) {
     assert.ok(examplesIndex.includes(n), `examples index is missing ${n}`);

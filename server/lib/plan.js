@@ -75,7 +75,11 @@ function plateBbox(rooms, planVoid = 0) {
 }
 
 function fromJson(text, filename) {
-  const doc = JSON.parse(text);
+  let doc;
+  try { doc = JSON.parse(text); }
+  catch { throw new Error('Plan JSON is not valid JSON.'); }
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new Error('Plan must be a JSON object.');
+
   const planVoid = Math.max(0, Math.round(Number(doc.void ?? 0)));
   const rooms = normalise(doc.rooms, { void: planVoid });
   return {

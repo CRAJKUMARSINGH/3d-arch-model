@@ -31,12 +31,9 @@ copies kept (B-18).
 
 ## P3 — platform
 
-| ID | Item | Why | Acceptance | Effort |
-| --- | --- | --- | --- | --- |
-| B-20 | No auth on `/run` | Open compute | Signed cookie, per-session rate limit | M |
-| B-23 | Viewer has no keyboard or reduced-motion path | Cannot be driven without a mouse | Orbit keys, `prefers-reduced-motion` disables the camera path | M |
-| B-24 | Sheets are English-only | Metric sheets get read outside the UK | Locale bundle for title block and notes | M |
-| B-25 | No fixture with three agents in one cell | The interesting resolver cases are under-tested | `test/lib/fixtures/crowded.js`, all three disciplines overlapping | S |
+Closed in full — the compute routes are gated by a signed session cookie and a per-session rate limit (B-20),
+the viewer orbits on the keyboard and honours `prefers-reduced-motion` (B-23), the sheets print in the chosen
+locale (B-24), and the crowded stress plate puts all three disciplines in one throat (B-25).
 
 ## Closed
 
@@ -63,6 +60,10 @@ copies kept (B-18).
 | B-19 | wk12 | `server/lib/runs.js` slugs a run id from the plate; `runPipeline` stamps `done.id`; `/run` saves the record (model and SVG dropped) to `runs/`; `GET /run/:id` replays it and `GET /runs` lists the store |
 | B-21 | wk12 | `server/sse.js` writes a 15 s `: keep-alive` comment frame and stamps every frame with a monotonic `id`; the run stream resumes the numbering from `Last-Event-ID`; the client skips comments and reconnects |
 | B-22 | wk12 | `assertBaselineWritable` refuses a baseline write off `main`; the CLI `--update` path and `POST /compare/baseline` both call it, and CI rejects a pull request that touches `compare.baseline.json` |
+| B-20 | wk13 | `server/lib/auth.js` issues an `HttpOnly` HMAC-SHA256 session cookie verified with `timingSafeEqual` and holds each session to a fixed run budget per rolling minute (429 + `retryAfter`); `requireSession` gates `/run`, `/boq.csv`, `/boq.xlsx`, `/sheets.pdf` |
+| B-23 | wk13 | `public/viewer.js` orbits on the four arrow keys and reads `prefers-reduced-motion`; `playPath` returns early for a visitor who asked for less motion |
+| B-24 | wk13 | `server/lib/i18n.js` holds an English and a German bundle; `stringsFor`/`fill` thread it through `drawings.js` and `dims.js`, so `boqSheet(boq, 'A', 'de')` prints German title-block and bill labels |
+| B-25 | wk14 | `test/lib/fixtures/crowded.js` converges both MEP agents and the structural frame on one 2 m throat; the resolver fuzz runs it as the fourth plate alongside demo, clinic and mall |
 
 ## Not doing
 

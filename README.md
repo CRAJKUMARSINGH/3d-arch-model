@@ -4,8 +4,6 @@ A plan goes in. Six agents build architecture, structure and services on the sam
 model, clash them, resolve what they can, and document the result. Sheets and a
 measured bill come out. Nothing is traced by hand.
 
-## Run
-
     npm install
     npm test
     npm start
@@ -13,25 +11,42 @@ measured bill come out. Nothing is traced by hand.
 Then open http://localhost:3000. Press **Run**. Press **Walkthrough** to fly the
 corridor.
 
+## Run
+
 Requires Node 20 or newer. No API key: every agent falls back to the deterministic
-planner when no model is configured.
+planner when no model is configured, so a fresh clone produces the same model on
+every machine.
 
-## Fixtures
+| Command | What it does |
+| --- | --- |
+| `npm start` | Serve the app on http://localhost:3000 (`PORT` overrides) |
+| `npm test` | The whole suite, no network |
+| `npm run compare` | Gate fixture regressions against `compare.baseline.json` |
+| `npm run compare:update` | Re-cut the baseline after a deliberate fixture change (main only) |
 
-    GET  /fixtures          list the built-in plans
-    POST /run               {"fixture":"mall"} for the 120 × 40 m retail plate
+Plan a run from the shell:
+
+    GET  /fixtures            list the built-in plans
+    POST /run                 {"fixture":"mall"} for the 120 × 40 m retail plate
 
 `demo` is the default and is small enough to read in one screen. `mall` is the
 realistic load: 19 rooms, food court, anchor, plant core, wet services. Its
 single corridor still walks: the camera path spans the corridor when a plate
 offers only one circulation room.
 
-## What the run produces
+The compute routes cost real CPU, so `/run`, `/boq.csv`, `/boq.xlsx` and
+`/sheets.pdf` sit behind a signed `HttpOnly` session cookie and a per-session run
+budget; an over-budget caller gets a `429` with `retryAfter`. A finished run is
+replayable at `GET /run/:id` and listed at `GET /runs`.
 
-Six sheets, in order:
+## Sheets
+
+A finished run produces seven sheets, in order — a coordination plan plate first,
+then the disciplines:
 
 | Sheet | Content |
 | --- | --- |
+| C-001 | Level 01 coordination plan — every discipline, the legends, this run's element count, one marker per open clash |
 | A-101 | GA plan — dimensions, room tags, door tags |
 | A-102 | Reflected ceiling plan |
 | S-201 | Structural framing |
@@ -39,25 +54,54 @@ Six sheets, in order:
 | D-501 | Door schedule, cross-referenced to A-101 |
 | Q-401 | Bill of quantities, measured after resolution |
 
-## The five workflows
+Each sheet carries a revision (`A`…`Z`, then `AA`); reissuing a sheet bumps the
+letter and keeps the copy it superseded. The whole issue set prints to a single
+PDF, one page per sheet number, at `GET /sheets.pdf`; the bill downloads as CSV
+(`/boq.csv`) or XLSX (`/boq.xlsx`) off the same done payload. Sheets print in
+the chosen locale (`en` or `de`) via `server/lib/i18n.js`.
 
-1. **Plan to massing** — skill `02-massing-from-plan`
-2. **Documentation set** — skill `03-documentation-sheets`
-3. **Interior automation** — skill `06-interior-automation`
-4. **Walkthrough camera** — skill `05-walkthrough-camera`
-5. **Project tasks** — skill `04-boq-takeoff`
+## Workflows
 
-Each one has a live demonstration at `/examples/`: the page runs the real
-pipeline over SSE against any fixture and renders the artefact the workflow
-promises, with a short "why it works" note.
+The five workflows the offer promises, each with a live demonstration at
+`/examples/` that runs the real pipeline over SSE against any fixture and renders
+the artefact the workflow promises:
+
+| # | Workflow | Skill | Sheet |
+| --- | --- | --- | --- |
+| 1 | Plan to massing | `02-massing-from-plan` | A-101 |
+| 2 | Documentation set | `03-documentation-sheets` | A-101 → Q-401 |
+| 3 | Interior automation | `06-interior-automation` | A-101 |
+| 4 | Walkthrough camera | `05-walkthrough-camera` | — |
+| 5 | Project tasks | `04-boq-takeoff` | Q-401 |
+
+`GET /workflows` returns the same list. The example pages are presented as the
+offer's **Workflow Example #1–#5**; each names the catalogue example it answers
+and the artefact that proves it.
+
+## Skills
+
+Six skill files live in `skills/`, one per stage of the pipeline, and are served
+verbatim at `GET /skills/<name>`:
+
+| Skill | What it does |
+| --- | --- |
+| `01-plan-intake` | Read a plan (JSON or DXF/DWG) into the intake contract |
+| `02-massing-from-plan` | Turn the plate into rooms, columns and a grid |
+| `03-documentation-sheets` | Lay out the titled sheets, dimensions, tags and schedules |
+| `04-boq-takeoff` | Measure the model and price it from the brief's rates |
+| `05-walkthrough-camera` | Build a camera path from the plan's circulation |
+| `06-interior-automation` | Set furniture, partitions and door swings from program |
+
+Each skill also has a written narration script under `skills/narration/`; the
+lesson pages print that script word for word, and a test holds the two in step.
 
 ## Course surfaces
 
 | Route | Content |
 | --- | --- |
-| `/learn` | Six lesson modules, plus the resolver ladder lesson; progress exports and imports as JSON |
-| `/syllabus` | The five-module course syllabus |
-| `/masterclass` | The offer page, skill downloads, seat counter and enrolment capture |
+| `/masterclass` | The offer page, catalogue copy, skill downloads, seat counter and enrolment capture |
+| `/syllabus` | The five-module · 19-lesson course syllabus |
+| `/learn` | Six lesson modules plus the resolver lesson; module 1 is a free preview, the rest unlock with an enrolment reference |
 | `/certificate?ref=AEF-0001` | Attendance certificate, server-rendered at `/certificate/:ref` |
 
 Enrolment is in-memory with a three-seat cap, matching the offer's "last 3
@@ -77,29 +121,41 @@ exception per surviving clash, with a reason, never silently dropped. Runs are
 seeded from the plate and echoed in the result, so two runs of the same plate
 agree element-for-element.
 
+## Limits
+
+- **Scope is one plate, one storey.** IFC round-trip, structural analysis, a live
+  cost database and multi-user editing are each their own product and are not here.
+- **The bill is measured, not tendered.** Quantities come from geometry and rates
+  from the brief; the tie-out to `boq.total` is exact, but it is not a cost plan.
+- **Clash detection is axis-aligned.** Hosts and services are boxes or swept
+  polylines; a true solid-BREP intersection is out of scope, so curved geometry is
+  approximated to a chord tolerance.
+- **Enrolment and run history are in-memory / on-disk, not a database.** They reset
+  with the process (runs persist under `runs/`, dropped from git).
+- **The planner is deterministic by default.** It is not a large model; when no
+  model is configured the run is reproducible on purpose, not "AI-free".
+- **DXF import reads `ENTITIES` and `BLOCKS`.** DWG needs an installed converter
+  (LibreDWG `dwg2dxf` or ODA File Converter; `DWG2DXF_BIN` overrides discovery).
+
 ## Tests
 
-Twenty-two files, run with `npm test`. Nothing in the suite touches the network.
+Thirty files, run with `npm test`. Nothing in the suite touches the network.
 `npm run compare` gates fixture regressions against `compare.baseline.json`;
 after a deliberate fixture change, re-cut the baseline with
-`npm run compare:update`.
+`npm run compare:update` — and only on `main`, which the guard enforces.
 
 ## Layout
 
     public/     app, viewer, lessons, masterclass, syllabus, examples, certificate
-    server/     pipeline, agents, geometry, clash, resolve, drawings, fixtures, enrol, certificate
-    skills/     the six skill files
+    server/     pipeline, agents, geometry, clash, resolve, drawings, fixtures, i18n, auth, enrol
+    scripts/    compare, thresholds, sheets-pdf, dwg2dxf, history
+    skills/     the six skill files and their narration scripts
     test/       the suite
 
-## Six-week build order
+## Build order
 
-| Week | Ships | Checkpoint |
-| --- | --- | --- |
-| 1 | Intake contract, `GridIndex` | `npm test -- test/plan.test.js test/index.test.js` |
-| 2 | Indexed clash detection | `npm test -- test/clash.test.js` |
-| 3 | Resolver, pipeline, SSE | `npm test -- test/resolve.test.js` |
-| 4 | Dimensions, six sheets, routes | `npm test -- test/dims.test.js` |
-| 5 | Interiors filter, BOQ contract | `npm test -- test/interiors.test.js test/boq.test.js` |
-| 6 | Client, comparison pages, CI | `npm test && npm run compare` |
-
-Each week's checkpoint is a gate: do not start the next week on a red one.
+Shipped over 15 weeks, one branch per week, failing test first, never starting a
+week on a red gate. Content first (catalogue parity), then the engine backlog
+(B-01…B-25), then hardening and the 1.0.0 release. The plan of record is
+[ACTION PLAN.md](ACTION PLAN.md); the closed engine items are in
+[docs/backlog.md](docs/backlog.md).

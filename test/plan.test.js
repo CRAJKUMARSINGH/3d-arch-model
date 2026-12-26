@@ -59,3 +59,39 @@ test('plan height includes the void', () => {
   const plan = parsePlan(JSON.stringify({ void: 900, rooms: [{ program: 'office', w: 4000, d: 4000 }] }), 'p.json');
   assert.equal(plan.bbox.h, 2700 + 900);
 });
+
+// Week 14: fuzz the intake. Garbage in must be a clear, caught domain Error —
+// never a crash from a property access on a missing field, and never a plan
+// that half-built itself.
+test('the intake never crashes on a malformed document', () => {
+  const prng = (seed) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const NOISE = [
+    '', '   ', 'not json', '{', '}', 'null', 'true', '42', '[]', '{}',
+    '{"rooms":null}', '{"rooms":[]}', '{"rooms":5}', '{"rooms":[{}]}',
+    '{"rooms":[{"name":"x"}]}', '{"rooms":[{"program":"office"}]}',
+    '{"rooms":[{"program":"office","w":"wide","d":4000}]}',
+    '{"rooms":[{"program":"office","poly":[]}]}',
+    '{"rooms":[{"program":"office","poly":[{"x":0}]}]}',
+    'SECTION\n', '0\nSECTION\n2\nENTITIES\n0\nENDSEC\n'
+  ];
+
+  for (let seed = 0; seed < 300; seed++) {
+    const pick = NOISE[Math.floor(prng(seed + 1)() * NOISE.length)];
+    let result;
+    try {
+      result = parsePlan(pick, seed % 2 ? 'plan.json' : 'plan.dxf');
+    } catch (err) {
+      assert.ok(err instanceof Error, `seed ${seed}: threw a non-Error`);
+      assert.equal(typeof err.message, 'string', `seed ${seed}: no message`);
+      assert.equal(/Cannot read|undefined is not/.test(err.message), false, `seed ${seed}: raw crash — ${err.message}`);
+      continue;
+    }
+    assert.ok(Array.isArray(result.rooms) && result.rooms.length > 0, `seed ${seed}: empty plan`);
+    assert.ok(result.bbox && Number.isFinite(result.bbox.w), `seed ${seed}: no derived bbox`);
+  }
+});

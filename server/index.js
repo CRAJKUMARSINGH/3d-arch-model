@@ -15,6 +15,7 @@ import { openStream, emitter } from './sse.js';
 import { save as saveRun, load as loadRun, list as listRuns } from './lib/runs.js';
 import { toCsv, toXlsx } from './lib/boq.js';
 import { toPdf } from '../scripts/sheets-pdf.js';
+import { requireSession } from './lib/auth.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
@@ -46,7 +47,9 @@ app.post('/walkthrough', (req, res) => {
   catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-app.post('/run', async (req, res) => {
+// The compute routes cost real CPU, so a signed session cookie gates them and
+// each session gets a per-minute run budget.
+app.post('/run', requireSession, async (req, res) => {
   const plan = req.body.fixture ? getFixture(req.body.fixture) : (req.body.plan ?? demoPlan());
   if (!plan) return res.status(400).json({ error: 'unknown fixture' });
 
@@ -75,19 +78,19 @@ const boqFor = async (query) => {
   return (await runPipeline(plan, () => {})).boq;
 };
 
-app.get('/boq.csv', async (req, res) => {
+app.get('/boq.csv', requireSession, async (req, res) => {
   try { res.type('text/csv').send(toCsv(await boqFor(req.query))); }
   catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-app.get('/boq.xlsx', async (req, res) => {
+app.get('/boq.xlsx', requireSession, async (req, res) => {
   try { res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(toXlsx(await boqFor(req.query))); }
   catch (err) { res.status(400).json({ error: err.message }); }
 });
 
 // The drawing issue set printed to a single PDF, one page per sheet number,
 // straight off the run's own sheet list.
-app.get('/sheets.pdf', async (req, res) => {
+app.get('/sheets.pdf', requireSession, async (req, res) => {
   try {
     const plan = req.query.fixture ? getFixture(req.query.fixture) : demoPlan();
     if (!plan) return res.status(400).json({ error: 'unknown fixture' });

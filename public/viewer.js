@@ -30,6 +30,36 @@ export function mount(container) {
   controls.minDistance = 2000;
   controls.maxDistance = 260000;
 
+  // B-23: the plate must be drivable without a mouse, and a visitor who has
+  // asked the OS for less motion must not be flown through the model.
+  const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function orbit(dTheta, dPhi) {
+    const offset = camera.position.clone().sub(controls.target);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    spherical.theta += dTheta;
+    spherical.phi = Math.max(0.15, Math.min(Math.PI / 2.04, spherical.phi + dPhi));
+    camera.position.copy(controls.target).add(offset.setFromSpherical(spherical));
+    camera.lookAt(controls.target);
+  }
+
+  const KEY_STEP = 0.12;
+  function onKeydown(event) {
+    if (!controls.enabled) return;
+    let moved = true;
+    switch (event.key) {
+      case 'ArrowLeft': orbit(-KEY_STEP, 0); break;
+      case 'ArrowRight': orbit(KEY_STEP, 0); break;
+      case 'ArrowUp': orbit(0, -KEY_STEP); break;
+      case 'ArrowDown': orbit(0, KEY_STEP); break;
+      default: moved = false;
+    }
+    if (!moved) return;
+    event.preventDefault();
+    controls.update();
+  }
+  window.addEventListener('keydown', onKeydown);
+
   scene.add(new THREE.HemisphereLight(0xbfdbfe, 0x0f172a, 1.1));
   const sun = new THREE.DirectionalLight(0xffffff, 1.5);
   sun.position.set(30000, 60000, 24000);
@@ -190,6 +220,7 @@ export function mount(container) {
   function playPath(seconds = 20) {
     const curve = pathGroup.userData.curve;
     if (!curve) return false;
+    if (reducedMotion) return false;
     pathSeconds = seconds;
     pathT = 0;
     controls.enabled = false;
@@ -249,6 +280,7 @@ export function mount(container) {
   function dispose() {
     cancelAnimationFrame(raf);
     ro.disconnect();
+    window.removeEventListener('keydown', onKeydown);
     controls.dispose();
     for (const g of groups.values()) clear(g);
     clear(clashGroup);

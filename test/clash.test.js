@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { detect, buildIndex } from '../server/lib/clash.js';
+import { runPipeline } from '../server/pipeline.js';
+import { mallPlan } from '../server/lib/fixtures/mall.js';
 
 const svc = (id, x, z, type = 'duct') => ({ id, discipline: 'MEP', type, aabb: { x, y: 0, z, w: 600, d: 600, h: 300 } });
 const solid = (id, x, type = 'beam') => ({ id, discipline: 'STR', type, aabb: { x, y: -300, z: 2800, w: 6000, d: 1200, h: 600 } });
@@ -87,4 +89,26 @@ test('candidates stay under the pair ceiling at plate scale', () => {
   const pairs = Object.keys(grid.stats.byPair);
   assert.ok(pairs.includes('MEP>STR') && pairs.includes('MEP>ARCH'), `pairs seen: ${pairs.join(', ')}`);
   assert.equal(Object.values(grid.stats.byPair).reduce((s, v) => s + v, 0), grid.stats.candidates);
+});
+
+// Week 14: the same ceiling, measured on the real mall plate rather than a
+// hand-built scene. Detection cost is bounded by the service's own cells, so a
+// 500+ element plate still touches only a few hundred solid candidates.
+test('the mall plate stays inside its detection budget', async () => {
+  let stats = null;
+  let elements = 0;
+  await runPipeline(mallPlan(), (type, data) => {
+    if (type === 'clash:found') stats = { ...data.stats, byPair: { ...data.stats.byPair } };
+    if (type === 'done') elements = data.elements;
+  });
+
+  assert.ok(stats, 'the run must report its detection stats');
+  assert.ok(elements > 400, `mall plate is smaller than expected: ${elements}`);
+  assert.ok(stats.queries <= elements, `one query per service expected, got ${stats.queries} for ${elements} elements`);
+  assert.ok(stats.candidates <= 500, `candidate budget breached: ${stats.candidates}`);
+  assert.equal(Object.values(stats.byPair).reduce((s, v) => s + v, 0), stats.candidates, 'byPair must sum to candidates');
+  for (const pair of Object.keys(stats.byPair)) {
+    const [a, b] = pair.split('>');
+    assert.notEqual(a, b, `same-discipline pair was queried: ${pair}`);
+  }
 });

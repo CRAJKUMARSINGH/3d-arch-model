@@ -50,6 +50,22 @@ test('two identical runs agree element-for-element and echo the same seed', asyn
   assert.deepEqual(boxes(a.done), boxes(b.done), 'every resolved box must be identical across runs');
 });
 
+// Week 14: the suite must be deterministic — no assertion may flake on run
+// order or wall clock. Three runs of the same plate must serialise to the same
+// payload once the run's own id and elapsed-ms are set aside.
+test('three runs of the same plate serialise identically', async () => {
+  const runOnce = async () => {
+    let done = null;
+    await runPipeline(demoPlan(), (type, data) => { if (type === 'done') done = data; });
+    const { ms, id, ...stable } = done;
+    return JSON.stringify(stable);
+  };
+
+  const a = await runOnce();
+  assert.equal(a, await runOnce(), 'run 2 drifted from run 1');
+  assert.equal(a, await runOnce(), 'run 3 drifted from run 1');
+});
+
 test('the coordination plan sheet states the run own element count and marks the open clashes', async () => {
   const done = await new Promise((resolve, reject) => {
     runPipeline(demoPlan(), (event, payload) => { if (event === 'done') resolve(payload); }).catch(reject);

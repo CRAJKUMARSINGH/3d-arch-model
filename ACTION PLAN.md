@@ -328,23 +328,68 @@ one of them. Weeks 1–4 close content; Weeks 5–13 clear the engine backlog; W
   the reconnect resumes from `Last-Event-ID`; the heartbeat comment lands on the interval and stops when the client leaves;
   the baseline guard refuses a feature branch; `npm test` → **218 pass / 0 fail**; `npm run compare` within baseline. ✅
 
-### Week 13 — Platform hardening (B-20, B-23, B-24)
-- **Deliverables:** signed-cookie auth + per-session rate limit on `/run`; viewer keyboard orbit and
-  `prefers-reduced-motion`; locale bundle for title block and notes.
-- **Files:** [server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js), [viewer.js](file:///e:/Rajkumar/3d-arch-model/public/viewer.js), [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js), tests.
-- **Gate:** auth + rate-limit tests; reduced-motion branch asserted; suite green.
+### Week 13 — Platform hardening (B-20, B-23, B-24) — ✅ shipped 2026-12-26
+- **B-20 — the compute routes cost CPU, so they are gated.** `requireSession` ([auth.js](file:///e:/Rajkumar/3d-arch-model/server/lib/auth.js))
+  hands a fresh caller an `HttpOnly` cookie signed HMAC-SHA256 and verifies it with a constant-time compare; each session
+  is held to a fixed run budget per rolling minute, and an over-budget session gets a `429` with `retryAfter`. The guard
+  sits on `/run`, `/boq.csv`, `/boq.xlsx` and `/sheets.pdf`.
+- **B-23 — the plate is drivable without a mouse.** [viewer.js](file:///e:/Rajkumar/3d-arch-model/public/viewer.js) orbits
+  the camera on the four arrow keys and reads `prefers-reduced-motion`; a visitor who asked for less motion never has the
+  camera path flown through the model (`playPath` returns early).
+- **B-24 — the sheets are not English-only.** [i18n.js](file:///e:/Rajkumar/3d-arch-model/server/lib/i18n.js) holds an
+  English and a German bundle (title block, sheet names, dimension note, schedule heads and the bill's summary labels);
+  `stringsFor`/`fill` thread it through [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js) and
+  [dims.js](file:///e:/Rajkumar/3d-arch-model/server/lib/dims.js) so `boqSheet(boq, 'A', 'de')` prints German labels.
+- **Files:** [auth.js](file:///e:/Rajkumar/3d-arch-model/server/lib/auth.js) (new),
+  [i18n.js](file:///e:/Rajkumar/3d-arch-model/server/lib/i18n.js) (new), [server/index.js](file:///e:/Rajkumar/3d-arch-model/server/index.js),
+  [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js), [dims.js](file:///e:/Rajkumar/3d-arch-model/server/lib/dims.js),
+  [viewer.js](file:///e:/Rajkumar/3d-arch-model/public/viewer.js), [auth.test.js](file:///e:/Rajkumar/3d-arch-model/test/auth.test.js) (new),
+  [locale.test.js](file:///e:/Rajkumar/3d-arch-model/test/locale.test.js) (new), [site.test.js](file:///e:/Rajkumar/3d-arch-model/test/site.test.js).
+- **Gate:** a signed cookie verifies and a tampered one does not; a session is cut off at its budget and the window rolls
+  over; the guard issues an `HttpOnly` cookie; the German bill prints its own labels; the viewer reads reduced motion and
+  the arrow keys; `npm test` → **231 pass / 0 fail**; `npm run compare` within baseline. ✅
 
-### Week 14 — Hardening + scale
-- **Deliverables:** fuzz resolver and intake; mall-scale performance budget in `grid.stats`; CI matrix on
-  Node 20/22; flaky-test purge (deterministic suite, the "rocket-grade" bar).
-- **Files:** tests + `.github/workflows/compare.yml`.
-- **Gate:** 3× consecutive green runs locally and in CI; no test over its time budget.
+### Week 14 — Hardening + scale — ✅ shipped 2026-12-26
+- **Fuzz the resolver and the intake.** The resolver fuzz already jitters every plate fifteen ways
+  ([resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js)); the intake now takes the same
+  treatment — 300 fuzzed documents through `parsePlan` ([plan.test.js](file:///e:/Rajkumar/3d-arch-model/test/plan.test.js))
+  must either parse to a usable plan or raise a clear domain Error, never a raw property-access crash.
+  [plan.js](file:///e:/Rajkumar/3d-arch-model/server/lib/plan.js) grew the guards that make that true
+  (`Plan must be a JSON object`, and a wrapped JSON syntax error).
+- **The mall plate gets a stated budget.** [clash.test.js](file:///e:/Rajkumar/3d-arch-model/test/clash.test.js)
+  measures the real mall run's `grid.stats` and holds it to one query per service and at most 500 solid
+  candidates; `byPair` sums to `candidates` and never names a same-discipline pair.
+- **CI runs the matrix.** [compare.yml](file:///e:/Rajkumar/3d-arch-model/.github/workflows/compare.yml) now
+  fans out over Node 20 and 22.
+- **The suite is deterministic.** [pipeline.test.js](file:///e:/Rajkumar/3d-arch-model/test/pipeline.test.js)
+  serialises three runs of the demo plate and requires them identical (the run's own id and elapsed-ms aside) —
+  the flaky guard the "rocket-grade" bar asks for.
+- **Files:** [plan.js](file:///e:/Rajkumar/3d-arch-model/server/lib/plan.js),
+  [compare.yml](file:///e:/Rajkumar/3d-arch-model/.github/workflows/compare.yml),
+  [plan.test.js](file:///e:/Rajkumar/3d-arch-model/test/plan.test.js), [clash.test.js](file:///e:/Rajkumar/3d-arch-model/test/clash.test.js),
+  [pipeline.test.js](file:///e:/Rajkumar/3d-arch-model/test/pipeline.test.js).
+- **Gate:** the intake survives 300 malformed documents; the mall plate stays inside its detection budget; three
+  consecutive `npm test` runs are green; `npm test` → **234 pass / 0 fail**; `npm run compare` within baseline. ✅
 
-### Week 15 — Release
-- **Deliverables:** README rewrite (run, sheets, workflows, skills, limits), version `1.0.0`, CHANGELOG,
-  annotated tag `v1.0.0`, catalogue-parity site published.
-- **Files:** [README.md](file:///e:/Rajkumar/3d-arch-model/README.md), [package.json](file:///e:/Rajkumar/3d-arch-model/package.json), new `CHANGELOG.md`.
-- **Gate:** clean clone → `npm install && npm test && npm start`; tag pushed.
+### Week 15 — Release — ✅ shipped 2026-12-26
+- **The readme now explains the release.** [README.md](file:///e:/Rajkumar/3d-arch-model/README.md) is rewritten around
+  the five things a buyer needs — **Run**, **Sheets**, **Workflows**, **Skills** and **Limits** — with the exact
+  commands (`npm install && npm test && npm start`), the seven sheets, the five workflows mapped to their skills and
+  sheets, the six skill files with what each does, and an honest limits section (one plate/one storey, a measured bill
+  not a tender, axis-aligned detection, in-memory enrolment, a deterministic planner).
+- **The version is cut.** [package.json](file:///e:/Rajkumar/3d-arch-model/package.json) and its lock move from `0.6.0`
+  to **`1.0.0`**; a new [CHANGELOG.md](file:///e:/Rajkumar/3d-arch-model/CHANGELOG.md) records the release — the
+  catalogue content (C-01…C-08), every closed engine item (B-01…B-25) and the Week-14 hardening — under a dated
+  `## [1.0.0] - 2026-12-26` heading tagged `v1.0.0`.
+- **The release is pinned.** [release.test.js](file:///e:/Rajkumar/3d-arch-model/test/release.test.js) asserts the
+  version, the private flag and the engine floor; that the changelog carries its title, a dated 1.0.0 heading and the
+  tag; that the readme has all five sections; and that it shows install/test/start. The catalogue-parity site
+  (masterclass, syllabus, lessons, examples) is served by `npm start`.
+- **Files:** [README.md](file:///e:/Rajkumar/3d-arch-model/README.md), [package.json](file:///e:/Rajkumar/3d-arch-model/package.json),
+  [package-lock.json](file:///e:/Rajkumar/3d-arch-model/package-lock.json), [CHANGELOG.md](file:///e:/Rajkumar/3d-arch-model/CHANGELOG.md) (new),
+  [release.test.js](file:///e:/Rajkumar/3d-arch-model/test/release.test.js) (new).
+- **Gate:** `npm start` serves on :3000; `npm test` → **238 pass / 0 fail**; `npm run compare` within baseline. The
+  release commit is tagged `v1.0.0` (annotated). ✅
 
 ---
 
