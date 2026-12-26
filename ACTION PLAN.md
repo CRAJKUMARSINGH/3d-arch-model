@@ -16,7 +16,7 @@ the engine) before the next week starts. A red gate stops the line. Failing test
 
 ## 0. Shipped baseline (evidence, not opinion)
 
-The engine and the learner layer are real and green: `npm test` → **218 pass / 0 fail** across 24 files.
+The engine and the learner layer are real and green: `npm test` → **238 pass / 0 fail** across 30 files.
 
 | Ship | Evidence |
 | --- | --- |
