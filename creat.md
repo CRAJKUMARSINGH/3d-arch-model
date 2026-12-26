@@ -51,14 +51,37 @@ refreshed at least every 12 minutes and summarised in `README.md`.
   compute routes, viewer keyboard orbit + `prefers-reduced-motion`, locale
   bundles (`/locales`, `?lang=`).
 
-### Current state
-- `npm test`: **295 pass / 0 fail**.
-- Live routes verified: `/`, `/learn`, `/locales`, `/runs`, `/boq.csv`,
-  `/boq.xlsx`, `/sheets.pdf`, `/sheets.dxf`, `/clashes.bcf`, `/run/:id`,
-  `/certificate/:ref`, `/skills/:name`.
-- Repo: `https://github.com/CRAJKUMARSINGH/3d-arch-model.git`, branch `main`.
+### v1.1 cycle (Weeks 1–6)
+- **Week 1 — audio lessons & narrated walkthrough.** 19 lesson scripts
+  (`skills/narration/lessons.md`), `scripts/render-audio.js` (offline μ-law,
+  `--pcm`, `--tts`), `audio/manifest.json` with measured chapters, cued
+  captions from the walk's own dwells (`server/lib/{speech,mulaw,audio,captions}.js`,
+  `public/{audio-player,audio-progress}.js`).
+- **Week 2 — CAD round-trip.** `GET /sheets.dxf` (inverse of DXF import) and
+  `GET /clashes.bcf` (BCF-style report of open exceptions).
+- **Week 3 — multi-storey levels.** A plan is a stack of storeys; level-aware
+  clash and walk; `stack` two-storey fixture; level-named sheets.
+- **Week 4 — depth schedules & annotation.** W-701/F-601/E-801 schedules join
+  D-501; storey key plan on every drawing sheet; revision clouds on reissued
+  sheets; issue set now ten sheets.
+- **Week 5 — run analysis & diffing.** `runs.js` keeps a light element snapshot
+  and `diff()`s two runs (added/removed/moved elements, resolved/opened
+  clashes); `GET /runs/diff`; the comparison dashboard renders the diff.
+- **Week 6 — release 1.1.0.** README + CHANGELOG cut to 1.1.0; committed
+  `2e419be` and tagged `v1.1.0` (local, `main`).
 
-### Standing orders (see README.md)
-- Session log kept in `creat.md`, refreshed every 12 minutes.
-- Folders are kept even when empty.
-- `CODE JUNCTION/` transcripts and assets stay on disk (gitignored).
+### Current state
+- `npm test`: **313 pass / 0 fail**; `npm run compare` within baseline
+  (tolerance 0) for demo / clinic / mall / stack.
+- `npm start` serves; run-diff verified live (identical runs diff to zero;
+  `demo → clinic` = 317 added, 29 resolved, 4 opened).
+- Live routes verified: `/`, `/learn`, `/locales`, `/runs`, `/runs/diff`,
+  `/compare-page`, `/boq.csv`, `/boq.xlsx`, `/sheets.pdf`, `/sheets.dxf`,
+  `/clashes.bcf`, `/run/:id`, `/certificate/:ref`, `/skills/:name`.
+- Repo: `https://github.com/CRAJKUMARSINGH/3d-arch-model.git`, branch `main`,
+  one commit ahead of `origin/main` (not pushed).
+
+### Standing orders (mirrored in README.md)
+1. Session log kept here in `creat.md`, refreshed at least every 12 minutes.
+2. Folders are kept — directories are never deleted, even when empty.
+3. `CODE JUNCTION/` transcripts and attached assets stay on disk (gitignored).

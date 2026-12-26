@@ -212,8 +212,12 @@ week on a red gate. Content first (catalogue parity), then the engine backlog
 
 ## Standing orders
 
-- **Session log** — the working session is logged in [creat.md](creat.md) and
-  refreshed at least every 12 minutes; this section is the pointer to it.
-- **Folders are kept** — directories are never deleted, even when empty.
-- **Assets** — the `CODE JUNCTION/` transcripts and attached assets stay on
-  disk at the repo root (gitignored, not shipped).
+These hold for every working session, and the log that proves them lives in
+[creat.md](creat.md).
+
+1. **Session log, every 12 minutes** — the working session is logged in
+   [creat.md](creat.md) and refreshed at least every 12 minutes; this section is
+   the pointer to it.
+2. **Folders are kept** — directories are never deleted, even when empty.
+3. **Assets stay** — the `CODE JUNCTION/` transcripts and attached assets stay on
+   disk at the repo root (gitignored, not shipped).
