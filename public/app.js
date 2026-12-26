@@ -52,14 +52,49 @@ function reset() {
   for (const id of ['clashes', 'boq', 'sheets']) $(id).innerHTML = '';
   $('boqTotal').textContent = '—';
   $('runMeta').textContent = '';
+  $('activity').innerHTML = '';
+  $('timer').textContent = '00:00';
+  $('coordMeta').textContent = 'Not run yet.';
   viewer.clearModel();
+}
+
+// The coordination strip: one chip per stage event, so the run reads as the
+// ad's agent-activity strip, and a clock that starts on run and stops on done.
+const clock = (ms) => {
+  const s = Math.floor(ms / 1000);
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+};
+
+let ticker = null;
+let chips = {};
+
+function chip(key, text, kind = '') {
+  let el = chips[key];
+  if (!el) {
+    el = document.createElement('span');
+    el.className = 'chip';
+    $('activity').appendChild(el);
+    chips[key] = el;
+  }
+  el.textContent = text;
+  el.className = 'chip' + (kind ? ' ' + kind : '');
+  return el;
+}
+
+function startClock() {
+  const t0 = Date.now();
+  clearInterval(ticker);
+  ticker = setInterval(() => { $('timer').textContent = clock(Date.now() - t0); }, 250);
+  return () => { clearInterval(ticker); ticker = null; $('timer').textContent = clock(Date.now() - t0); };
 }
 
 $('run').addEventListener('click', async () => {
   if (!plan) return;
   reset();
+  chips = {};
   $('run').disabled = true;
   $('runMeta').textContent = 'Running…';
+  const stopClock = startClock();
 
   const res = await fetch('/run', {
     method: 'POST',
@@ -84,23 +119,34 @@ $('run').addEventListener('click', async () => {
       handle(event, data);
     }
   }
+
+  stopClock();
 });
 
 function handle(event, data) {
   switch (event) {
-    case 'agent:start': $('agent-' + data.key)?.classList.add('run'); break;
+    case 'planner:start': chip('plan', '2D → 3D', 'run'); break;
+    case 'agent:start':
+      $('agent-' + data.key)?.classList.add('run');
+      chip(data.key, data.label, 'run');
+      break;
     case 'agent:elements':
       document.querySelector(`[data-count="${data.key}"]`).textContent = data.count;
       viewer.addElements(data.batch);
       break;
-    case 'agent:done': $('agent-' + data.key)?.classList.replace('run', 'done'); break;
+    case 'agent:done':
+      $('agent-' + data.key)?.classList.replace('run', 'done');
+      chip(data.key, `${data.label} · ${data.count}`, 'done');
+      break;
     case 'clash:found':
       $('runMeta').textContent = `${data.count} clashes detected`;
+      chip('clash', `${data.count} clashes`, 'run');
       $('clashes').innerHTML = data.clashes.slice(0, 40)
         .map((c) => `<li><code>${c.id}</code> ${c.serviceType} × ${c.hostType} <em>${c.severity}</em></li>`).join('');
       break;
     case 'resolve:pass':
       $('runMeta').textContent = `pass ${data.pass}: ${data.remaining} open, ${data.actions} moved`;
+      chip('pass', `resolve pass ${data.pass}`, 'run');
       break;
     case 'clash:resolved':
       $('runMeta').textContent = `${data.actions.length} resolved, ${data.remaining} open, ${data.exceptions.length} exceptions`;
@@ -108,6 +154,8 @@ function handle(event, data) {
     case 'done':
       viewer.setModel({ elements: data.model.elements, clashes: data.clashesList, plan: data.model.plan });
       $('runMeta').textContent = `${data.elements} elements in ${(data.ms / 1000).toFixed(1)}s · ${data.resolved}/${data.clashes} resolved · ${data.open} open`;
+      $('coordMeta').textContent = `LEVEL 01 — COORDINATION PLAN · ${data.elements} elements · ${data.open} open clashes · C-001`;
+      chip('done', `${data.elements} elements`, 'done');
       $('boqTotal').textContent = '$' + data.boq.total.toLocaleString();
       $('boq').innerHTML = data.boq.rows
         .map((r) => `<li>${r.code} ${r.desc} — ${r.qty} ${r.unit} @ $${r.rate}</li>`).join('');

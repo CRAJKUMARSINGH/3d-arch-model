@@ -20,6 +20,20 @@ function gridLinesFor(plan) {
 
 const box = (r) => r.bbox ?? { x: r.x, y: r.y, w: r.w, d: r.d };
 
+function planSeed(plan) {
+  const key = JSON.stringify({
+    bbox: plan.bbox,
+    rooms: (plan.rooms || []).map((r) => ({ id: r.id, program: r.program, poly: r.poly, holes: r.holes })),
+    grid: plan.gridLines ?? null
+  });
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
 export async function planner(plan) {
   const brief = await planBrief(plan);
 
@@ -43,6 +57,7 @@ export async function planner(plan) {
   return {
     zones,
     gridLines: gridLinesFor(plan),
+    seed: plan.seed ?? planSeed(plan),
     assign: { archA, archB, strA, strB, mepA, mepB },
     notes: plan.notes ?? brief.notes,
     rates: plan.rates ?? brief.rates,

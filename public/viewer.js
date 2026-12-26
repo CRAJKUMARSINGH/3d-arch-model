@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const EYE = 1600;
+const EYE = 1650;
 const TYPES = ['wall', 'partition', 'column', 'beam', 'slab', 'door', 'window', 'furniture', 'duct', 'pipe', 'conduit', 'sprinkler'];
 const COLOR = {
   wall: 0xe2e8f0, partition: 0xcbd5e1, column: 0x94a3b8, beam: 0x64748b, slab: 0x1e293b,

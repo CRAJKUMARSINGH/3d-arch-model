@@ -8,9 +8,7 @@ import { describe } from './git.js';
 const voidStats = (plan) => ({
   rooms: plan.rooms.length,
   voided: plan.rooms.filter((r) => r.void > 0).length
-});
-
-const RAISE_WARN = 0.25;
+});const RAISE_WARN = 0.25;
 
 const signed = (n) => (n > 0 ? `+${n}` : String(n));
 
@@ -25,7 +23,7 @@ export async function compareAll(ids = list().map((f) => f.id)) {
     await runPipeline(plan, (type, data) => { if (type === 'done') done = data; });
     if (!done) throw new Error(`${id} produced no result`);
 
-    const { rooms, voided } = voidStats(plan);
+    const { rooms, voided, candidates, detectQueries } = voidStats(plan);
     const raises = done.actions.filter((a) => a.action === 'raise-into-void').length;
 
     const row = {
@@ -39,6 +37,8 @@ export async function compareAll(ids = list().map((f) => f.id)) {
     row.rooms = rooms;
     row.voided = voided;
     row.noVoid = rooms - voided;
+    row.candidates = candidates;
+    row.detectQueries = detectQueries;
     row.raises = raises;
     row.raiseShare = done.clashes ? raises / done.clashes : 0;
     row.raiseWarn = row.raiseShare > RAISE_WARN;

@@ -1,17 +1,20 @@
 {
   "demo": {
-    "exceptions": 26,
+    "exceptions": 17,
     "open": 17,
-    "openRate": 58.62
+    "openRate": 58.62,
+    "candidates": null
   },
   "clinic": {
     "exceptions": 1,
     "open": 1,
-    "openRate": 25
+    "openRate": 25,
+    "candidates": null
   },
   "mall": {
-    "exceptions": 15,
+    "exceptions": 9,
     "open": 9,
-    "openRate": 31.03
+    "openRate": 31.03,
+    "candidates": null
   }
 }

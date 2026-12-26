@@ -1,6 +1,7 @@
-# Backlog — Week 7 onward
+# Backlog — remaining engine work
 
-Week 6 closes the six-week build. Everything below is post-gate work.
+The P0 correctness tier and the determinism/fidelity tier below it are closed; what is left is
+import fidelity, cost/sheet output and platform work.
 
 **How to pick up an item:** one branch per item, failing test first, gate is
 `npm test && npm run compare`. Items marked **P0** block any claim that the
@@ -11,23 +12,17 @@ Effort: S < half day · M < two days · L needs a design note first.
 
 ## P0 — correctness
 
-| ID | Item | Why | Acceptance | Effort |
-| --- | --- | --- | --- | --- |
-| B-04 | Rollback of out-of-order moves | Pass 4 can invalidate a pass 1 clearance; `open` is untrustworthy until fixed | `resolved + open + reverted === clashes` on every fixture; oscillation terminates | L · [design](design/B-04-rollback.md) |
-| B-01 | Bucket `detect()` by discipline pair | Still scans every service against every solid in its cells; mall-scale plates degrade | Candidate count logged in `grid.stats` and asserted under a ceiling in `clash.test.js` | M |
-| B-07 | Furniture ignores door swings | Desks land in door arcs, so the plan is not buildable | Clearance test in `interiors.test.js` for every room with a door | M |
-| B-08 | Door rating ignores compartment lines | `FD60S` keys off room program only; a door across a compartment boundary can come out `FD30` | Rating takes the higher of both rooms' programs | S |
+Closed in full — see the Closed table. The resolver's books balance on every plate, detection is
+bucketed by discipline pair under a gated candidate budget, doors rate off both rooms, and furniture
+keeps every swing clear.
 
 ## P1 — fidelity
 
 | ID | Item | Why | Acceptance | Effort |
 | --- | --- | --- | --- | --- |
 | B-09 | Rerouted services are translated boxes | No bends, so the takeoff over-runs and the drawing lies | Polyline route per service, bends priced as fittings | L |
-| B-10 | Duct shrink has no velocity check | 40% section cut can put the duct over 6 m/s | Velocity on the rate card, reject shrink above limit | M |
-| B-11 | DXF importer drops bulges, splines, block refs | Curved shopfronts come in as chords | Bulge-to-arc, block explode, spline approximation to tolerance | L |
+| B-11 | DXF importer drops block refs | Bulges, splines, arcs and ellipses are in; block/INSERT explode is not | Block explode on the same `parsePlan` contract | M |
 | B-12 | No DWG | Half the real submissions are DWG | ODA or LibreDWG sidecar, same `parsePlan` contract | L |
-| B-13 | Walkthrough is linear easing at fixed eye height | Reads as a fly-through, not a walk | Per-program eye height and dwell, ease in/out on corners | M |
-| B-14 | Agents are unseeded | Counts drift run to run, so the baseline chases noise | Seed in the brief, echoed in `done`, asserted equal on two runs | M |
 
 ## P2 — output
 
@@ -58,6 +53,13 @@ Effort: S < half day · M < two days · L needs a design note first.
 | B-03 | wk7 | Split into a per-pair attempt cap (2) and a per-element budget (8); capped pairs short-circuit before the ladder |
 | B-05 | wk7 | Exceptions keyed by clash id, deleted on accept, sorted numerically; `open` equals `exceptions.length` |
 | B-06 | wk7 | Void is a plan property with a per-room override, defaults to 0; rung refuses on a zero-void room |
+| B-04 | wk8 | Validate-then-commit revert ledger; `resolved + open + reverted === clashes` asserted on all four plates, plus a 15-seed fuzz per plate |
+| B-01 | wk8 | `PairIndex` buckets solids by discipline family (`archA`/`archB` → one `ARCH` grid); same-discipline hosts are never queried, candidates are counted per pair and gated against the baseline budget |
+| B-08 | wk8 | `ratingFor` ranks both rooms' programs and takes the stricter side; schedule rows carry `between` and `programs` |
+| B-07 | wk8 | `swingClearances` derives each door's swept quadrant from the partition edge; furniture covered by a swing is not emitted |
+| B-14 | wk8 | FNV-1a seed from the plate in the brief, echoed in `planner:done`/`done`; elements sorted by id after the agents join; two-run byte-identity test |
+| B-10 | wk8 | Ducts carry a flow rate; the shrink rung refuses any cut whose `ductVelocity` exceeds `RATES.duct.maxVelocity` (6 m/s) |
+| B-13 | wk8 | Eye height from the program underfoot, dwell at interior waypoints, turn-gain-weighted timeline; viewer reconciled to the same 1650 mm base |
 
 ## Not doing
 

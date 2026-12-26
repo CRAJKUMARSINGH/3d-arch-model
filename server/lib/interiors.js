@@ -22,9 +22,13 @@ const bboxOf = (poly) => {
   return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), d: Math.max(...ys) - Math.min(...ys) };
 };
 
-let seq = 0;
-const next = (prefix) => `${prefix}-${String(++seq).padStart(3, '0')}`;
-export const resetIds = () => { seq = 0; };
+const seqs = new Map();
+const next = (prefix) => {
+  const n = (seqs.get(prefix) || 0) + 1;
+  seqs.set(prefix, n);
+  return `${prefix}-${String(n).padStart(3, '0')}`;
+};
+export const resetIds = () => seqs.clear();
 
 const covers = (aabb, c) =>
   aabb.x < c.x + c.w && c.x < aabb.x + aabb.w &&

@@ -17,7 +17,8 @@ export function saveBaseline(rows) {
   const data = Object.fromEntries(rows.map((r) => [r.id, {
     exceptions: r.exceptions,
     open: r.open,
-    openRate: +(r.clashes ? (r.open / r.clashes) * 100 : 0).toFixed(2)
+    openRate: +(r.clashes ? (r.open / r.clashes) * 100 : 0).toFixed(2),
+    candidates: r.candidates ?? null
   }]));
   writeFileSync(file(), JSON.stringify(data, null, 2) + '\n');
   return data;
@@ -40,6 +41,12 @@ export function check(rows, baseline, tol = 0) {
     const rateLimit = (b.openRate ?? DEFAULT_RATE) + tol;
     if (rate > rateLimit) {
       breaches.push({ id: r.id, metric: 'openRate', value: rate, limit: +rateLimit.toFixed(2), over: +(rate - rateLimit).toFixed(2) });
+    }
+
+    // The mall-scale candidate budget: detection must not degrade into a
+    // scan of every host on the plate.
+    if (b.candidates != null && r.candidates != null && r.candidates > b.candidates + tol) {
+      breaches.push({ id: r.id, metric: 'candidates', value: r.candidates, limit: b.candidates + tol, over: r.candidates - b.candidates });
     }
 
     if (r.raiseWarn) {

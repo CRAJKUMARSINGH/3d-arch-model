@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveIterative } from '../server/lib/resolve.js';
+import { resolveIterative, ductVelocity } from '../server/lib/resolve.js';
 import { detect } from '../server/lib/clash.js';
 import { overlaps } from '../server/lib/model.js';
+import { runPipeline } from '../server/pipeline.js';
+import { demoPlan } from '../server/lib/plan.js';
+import { clinicPlan } from '../server/lib/fixtures/clinic.js';
+import { mallPlan } from '../server/lib/fixtures/mall.js';
+import { build as crowdedPlan } from './lib/fixtures/crowded.js';
 
 const plate = (w, d) => ({
   bbox: { x: 0, y: 0, w, d },
@@ -234,4 +239,139 @@ test('the ledger cannot outgrow the moves that were accepted', () => {
       }
     }
   }
+});
+
+// — Week 5: resolver correctness hold ———————————————————————————————————————
+// The four plates the repo ships: demo, clinic, mall and the crowded stress
+// fixture. The engine's headline promise is the accounting identity, so it is
+// asserted end-to-end through the real pipeline, not just on a hand-built box.
+
+const FIXTURES = {
+  demo: demoPlan,
+  clinic: clinicPlan,
+  mall: mallPlan,
+  crowded: crowdedPlan
+};
+
+// Run each plate once and reuse its plan and resolved element field.
+let PLATES = null;
+const plates = async () => {
+  if (PLATES) return PLATES;
+  PLATES = {};
+  for (const [id, build] of Object.entries(FIXTURES)) {
+    const plan = build();
+    const events = [];
+    await runPipeline(plan, (t, d) => events.push({ t, d }));
+    PLATES[id] = { plan, elements: events.find((e) => e.t === 'done').d.model.elements };
+  }
+  return PLATES;
+};
+
+test('resolved + open + reverted accounts for every clash on all four fixtures', async () => {
+  for (const [id, build] of Object.entries(FIXTURES)) {
+    const events = [];
+    await runPipeline(build(), (t, d) => events.push({ t, d }));
+    const done = events.find((e) => e.t === 'done').d;
+    assert.ok(done.resolved >= 0, `${id}: resolved went negative (${done.resolved})`);
+    assert.equal(
+      done.resolved + done.open + done.reverted,
+      done.clashes,
+      `${id}: ${done.resolved} + ${done.open} + ${done.reverted} ≠ ${done.clashes}`
+    );
+    assert.equal(done.exceptions.length, done.open, `${id}: exceptions list ${done.exceptions.length} but open is ${done.open}`);
+  }
+});
+
+// A deterministic PRNG (mulberry32) so a failure is reproducible from its seed.
+const prng = (seed) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+// Jitter every service on a real plate and push it back through the ladder. The
+// assembled plates are dense, so this produces genuine multi-pass work rather
+// than a scene the ladder clears in one. Run services now carry a centreline,
+// so the same delta is applied to their route to keep it consistent with the
+// box — otherwise a route-based reroute would snap the box back.
+const jitter = (elements, rand) => structuredClone(elements).map((e) => {
+  if (e.discipline === 'MEP') {
+    const dx = Math.round((rand() - 0.5) * 600);
+    const dy = Math.round((rand() - 0.5) * 600);
+    const dz = Math.round((rand() - 0.5) * 400);
+    e.aabb.x += dx;
+    e.aabb.y += dy;
+    e.aabb.z += dz;
+    if (e.route) for (const p of e.route) { p.x += dx; p.y += dy; p.z += dz; }
+  }
+  return e;
+});
+
+test('the ladder terminates, never oscillates and never breaks the books under fuzz', async () => {
+  for (const [id, { plan, elements }] of Object.entries(await plates())) {
+    let multipass = 0;
+
+    for (let seed = 1; seed <= 15; seed++) {
+      const out = resolveIterative(jitter(elements, prng(seed * 7919)), plan);
+
+      // The first pass records the plate's original clash count as its `before`.
+      const total = out.passes[0]?.before ?? 0;
+      const where = `${id} seed ${seed}`;
+      if (out.passes.length > 1) multipass++;
+
+      // Termination: the ladder always exits inside its pass budget.
+      assert.ok(out.passes.length <= 6, `${where}: ran ${out.passes.length} passes`);
+
+      // No oscillation: every pass that is not the last must have made progress.
+      for (const p of out.passes.slice(0, -1)) {
+        assert.ok(p.after < p.before, `${where}: pass ${p.pass} stalled (${p.before} → ${p.after})`);
+      }
+
+      // The books balance even when moves get reverted.
+      const resolved = total - out.remaining.length - out.reverted;
+      assert.ok(resolved >= 0, `${where}: negative resolved (${resolved})`);
+      assert.equal(resolved + out.remaining.length + out.reverted, total, `${where}: accounting leak`);
+
+      // Termination under the caps: no element moves more than 8 times, no pair
+      // is attempted more than twice.
+      const moves = new Map();
+      const attempts = new Map();
+      for (const a of out.actions) {
+        moves.set(a.element, (moves.get(a.element) || 0) + 1);
+        attempts.set(a.clash, (attempts.get(a.clash) || 0) + 1);
+      }
+      for (const [el, n] of moves) assert.ok(n <= 8, `${where}: ${el} moved ${n} times`);
+      for (const [c, n] of attempts) assert.ok(n <= 2, `${where}: clash ${c} tried ${n} times`);
+    }
+
+    assert.ok(multipass > 0, `${id}: fuzz never exercised a second pass`);
+  }
+});
+
+// --- B-10: a shrink that would push duct velocity over the rate-card limit is refused ---
+const shrinkScene = (flow) => {
+  const host = solid('S1', 9000, 2900, 6000);
+  host.aabb.y = 1000;
+  host.aabb.d = 300;
+  const below = { ...svc('M2', 11600, 2400), aabb: { x: 11600, y: 1000, z: 2400, w: 600, d: 600, h: 300 }, meta: { room: 'R1' } };
+  const mover = { ...svc('M1', 11600, 2700), aabb: { x: 11600, y: 1000, z: 2700, w: 600, d: 600, h: 300 }, meta: { room: 'R1', flow } };
+  const tight = { bbox: { x: 11000, y: 900, w: 2000, d: 900 }, void: 0, rooms: [{ id: 'R1', program: 'office', void: 0 }] };
+  return { elements: [host, below, mover], plan: tight, mover };
+};
+
+test('shrink is refused when it would exceed the duct velocity limit', () => {
+  const { elements, plan, mover } = shrinkScene(700);
+  const out = resolveIterative(elements, plan);
+  assert.equal(out.actions.some((a) => a.action === 'shrink'), false);
+  assert.equal(mover.aabb.h, 300);
+  assert.ok(out.exceptions.length > 0);
+});
+
+test('shrink still applies when the resulting velocity stays under the limit', () => {
+  const { elements, plan, mover } = shrinkScene(300);
+  const out = resolveIterative(elements, plan);
+  assert.equal(out.actions.some((a) => a.action === 'shrink'), true);
+  assert.equal(mover.aabb.h, 180);
+  assert.equal(out.remaining.length, 0);
 });

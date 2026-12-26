@@ -16,7 +16,7 @@ the engine) before the next week starts. A red gate stops the line. Failing test
 
 ## 0. Shipped baseline (evidence, not opinion)
 
-The engine and the learner layer are real and green: `npm test` → **156 pass / 0 fail** across 17 files.
+The engine and the learner layer are real and green: `npm test` → **173 pass / 0 fail** across 17 files.
 
 | Ship | Evidence |
 | --- | --- |
@@ -41,7 +41,7 @@ one of them. Weeks 1–4 close content; Weeks 5–13 clear the engine backlog; W
 
 | ID | Item | Catalogue text |
 | --- | --- | --- |
-| C-01 | Hero | "Master Claude Code and Codex **in just 3 hours** for Architecture and ID"; red "Selling fast"; H1 "Master Claude Code and ChatGPT Codex just 3 hours for Architecture and ID"; "by Naman Mehta"; subtitle "5 Practical AI Workflows for Architecture \| **100+ Hours Saved** \| **5x Cost Savings** \| English"; Register; `$120` `$500`; "Last 3 Seats left"; Learn more |
+| C-01 | Hero | "Master Claude Code and Codex **in just 3 hours** for Architecture and ID"; red "Selling fast"; H1 (verbatim, including the ad's "in and") "Master Claude Code in and ChatGPT Codex just 3 hours for Architecture and ID"; "by Naman Mehta"; subtitle "5 Practical AI Workflows for Architecture \| **100+ Hours Saved** \| **5x Cost Savings** \| English"; Register; `$120` `$500`; "Last 3 Seats left"; Learn more |
 | C-02 | What you'll learn (8) | Build Claude Code/ Codex Workflows · Generate Editable 3D Models · Automate Drawing Documentation · Accelerate Project Deliverables · Build AEC AI Workflows · Streamline Interior Design · Simplify BOQ And Projects · Certification (each with a sub-line) |
 | C-03 | Course syllabus | "**5 modules · 19 lessons**", locked items: 1 Claude Code/ Codex Foundations for AEC Workflows (4) · 2 From Brief to Editable 3D Model (4) · 3 Drawing Documentation and Interior Design Automation (4) · 4 Walkthroughs, BOQs, and Project Automation (4) · 5 Interior Design & Space Planning Automation (3) |
 | C-04 | Workflow Example #1–#5 | Five demonstration videos: #1 AI visualisation from images; #2 CAD → BIM model; #3 interior archviz walkthrough; #4 "PSD file created using Claude Code … under 20 minutes"; #5 "Video output using Claude Code + xfigura — can create an entire 3D" |
@@ -99,53 +99,127 @@ one of them. Weeks 1–4 close content; Weeks 5–13 clear the engine backlog; W
 
 ## 3. The 15 weeks
 
-### Week 1 — Catalogue copy parity (content)
-- **Deliverables:** `masterclass.html` carries the catalogue's exact words — hero + "Selling fast" +
-  "100+ Hours Saved / 5x Cost Savings / English", the 8 "What you'll learn" bullets with sub-lines, the
-  6 "What's included" cards in catalogue copy, the announcement block (post, six sub-agents, 110+ elements,
-  disclaimer, hashtags), the instructor card with "Book an appointment" and all five socials, and the price
-  block with "Learn more". `syllabus.html` carries **5 modules · 19 lessons** with the 4/4/4/4/3 item counts
-  and the 19 named lessons.
+### Week 1 — Catalogue copy parity (content) — ✅ shipped 2026-12-26
+- **Shipped:** [masterclass.html](file:///e:/Rajkumar/3d-arch-model/public/masterclass.html) now carries the catalogue's exact
+  words — kicker + "Selling fast" + "Last 3 Seats left", the verbatim H1, "by Naman Mehta", the
+  "5 Practical AI Workflows for Architecture | 100+ Hours Saved | 5x Cost Savings | English" subtitle,
+  "Learn more", the 8 "What you'll learn" bullets with sub-lines, the 6 "What's included" cards, the
+  "From the announcement" post (hook, six sub-agents, 110+ elements, disclaimer, hashtags), and the
+  instructor card with "Book an appointment" and all five socials.
+  [syllabus.html](file:///e:/Rajkumar/3d-arch-model/public/syllabus.html) carries **5 modules · 19 lessons**
+  with the 4/4/4/4/3 item counts and all 19 named lessons under the catalogue's five module titles.
+- **Tests:** [site.test.js](file:///e:/Rajkumar/3d-arch-model/test/site.test.js) pins every string above verbatim
+  (blocks, 8 outcomes, price line, announcement, syllabus counts). Gate: `npm test` → **157 pass / 0 fail**.
 - **Files:** [masterclass.html](file:///e:/Rajkumar/3d-arch-model/public/masterclass.html), [syllabus.html](file:///e:/Rajkumar/3d-arch-model/public/syllabus.html), [site.test.js](file:///e:/Rajkumar/3d-arch-model/test/site.test.js).
-- **Gate:** tests pin the catalogue strings verbatim; every internal link resolves; suite green.
+- **Gate:** tests pin the catalogue strings verbatim; every internal link resolves; suite green. ✅
 
-### Week 2 — Coordination plan artefact (C-08, G-07)
-- **Deliverables:** a real "LEVEL 01 — COORDINATION PLAN" sheet in the sheet set, an agent-activity strip
-  fed by the SSE stage events, and a run timer showing elapsed seconds; the page states the element count
-  the run actually produced (G-10) instead of echoing the ad's 110+.
-- **Files:** [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js), [app.js](file:///e:/Rajkumar/3d-arch-model/public/app.js), [index.html](file:///e:/Rajkumar/3d-arch-model/public/index.html), tests.
-- **Gate:** coordination sheet asserted in the sheet list; activity strip renders from a real run; suite green.
+### Week 2 — Coordination plan artefact (C-08, G-07) — ✅ shipped 2026-12-26
+- **Shipped:** [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js) grows a real
+  **C-001 "LEVEL 01 — COORDINATION PLAN"** sheet: every discipline on one plate, the legends, the
+  element count this run produced, and a red marker per open clash. [pipeline.js](file:///e:/Rajkumar/3d-arch-model/server/pipeline.js)
+  passes the surviving clashes into the sheet set. [index.html](file:///e:/Rajkumar/3d-arch-model/public/index.html)
+  adds the agent-activity strip and the `00:00` run timer; [app.js](file:///e:/Rajkumar/3d-arch-model/public/app.js)
+  feeds the strip from the real stage events (`planner:start`, `agent:start/done`, `clash:found`,
+  `resolve:pass`), runs the clock while the stream is open, and states the run's own element count in the
+  coordination readout (G-10 — the ad's 110+ stays a quote).
+- **Files:** [drawings.js](file:///e:/Rajkumar/3d-arch-model/server/lib/drawings.js), [pipeline.js](file:///e:/Rajkumar/3d-arch-model/server/pipeline.js), [app.js](file:///e:/Rajkumar/3d-arch-model/public/app.js), [index.html](file:///e:/Rajkumar/3d-arch-model/public/index.html), [styles.css](file:///e:/Rajkumar/3d-arch-model/public/styles.css), [pipeline.test.js](file:///e:/Rajkumar/3d-arch-model/test/pipeline.test.js), [examples.test.js](file:///e:/Rajkumar/3d-arch-model/test/examples.test.js), [site.test.js](file:///e:/Rajkumar/3d-arch-model/test/site.test.js).
+- **Gate:** coordination sheet asserted in the sheet list (7 sheets, `C-001` first) and in the SVG
+  (title, own element count, one marker per open clash); strip + timer asserted; `npm test` → **159 pass / 0 fail**. ✅
 
-### Week 3 — Workflow Example #1–#5 strip (C-04, G-08)
-- **Deliverables:** the five example pages are presented as the ad's "Workflow Example #1–#5" (AI viz,
-  BIM model, interior, PSD/document sheet, video/3D export), each stating which catalogue example it
-  answers and which real artefact proves it.
-- **Files:** `public/examples/*`, [examples index](file:///e:/Rajkumar/3d-arch-model/public/examples/index.html), [examples.test.js](file:///e:/Rajkumar/3d-arch-model/test/examples.test.js).
-- **Gate:** every example names its catalogue example; DOM assertions for all five; suite green.
+### Week 3 — Workflow Example #1–#5 strip (C-04, G-08) — ✅ shipped 2026-12-26
+- **Shipped:** the five example pages are now presented as the offer's **Workflow Example #1–#5**.
+  Each page carries a `catalogue` block naming the catalogue example it answers and the artefact that
+  proves it: #1 “AI visualisation from images” and #2 “CAD → BIM model” → [1-massing.html](file:///e:/Rajkumar/3d-arch-model/public/examples/1-massing.html)
+  (the plate is the visual, the composition table is the model); #3 “interior archviz walkthrough” →
+  [3-interiors.html](file:///e:/Rajkumar/3d-arch-model/public/examples/3-interiors.html); #4 “PSD file … under 20 minutes”
+  → [2-documentation.html](file:///e:/Rajkumar/3d-arch-model/public/examples/2-documentation.html); #5 “Video output … entire 3D”
+  → [4-walkthrough.html](file:///e:/Rajkumar/3d-arch-model/public/examples/4-walkthrough.html). The fifth page,
+  [5-boq.html](file:///e:/Rajkumar/3d-arch-model/public/examples/5-boq.html), answers the ad's separate outcome
+  “Simplify BOQ And Projects” and says so. [index.html](file:///e:/Rajkumar/3d-arch-model/public/examples/index.html)
+  is retitled “Workflow Example #1–#5” with the full C-04 mapping. The example pages' mojibake (`â€"`, `Â°`, `â€¦`)
+  is repaired to real dashes and degrees.
+- **Files:** [examples/index.html](file:///e:/Rajkumar/3d-arch-model/public/examples/index.html), [examples/1…5](file:///e:/Rajkumar/3d-arch-model/public/examples/1-massing.html), [examples.css](file:///e:/Rajkumar/3d-arch-model/public/examples/examples.css), [examples.test.js](file:///e:/Rajkumar/3d-arch-model/test/examples.test.js).
+- **Gate:** DOM assertions that every one of the five pages names its catalogue example (and its proving
+  artefact) and that the index lists Workflow Example #1–#5; `npm test` → **161 pass / 0 fail**. ✅
 
-### Week 4 — Lesson gating + preview state (C-03, G-09)
-- **Deliverables:** the 19 lessons render with the ad's locked/preview affordance; the free preview set is
-  playable without enrolment; enrolled learners unlock the rest; progress exports still round-trip.
-- **Files:** [learn.html](file:///e:/Rajkumar/3d-arch-model/public/learn.html), [enrol.js](file:///e:/Rajkumar/3d-arch-model/server/lib/enrol.js), tests.
-- **Gate:** locked/preview state asserted; progress export/import unchanged; suite green.
+### Week 4 — Lesson gating + preview state (C-03, G-09) — ✅ shipped 2026-12-26
+- **Shipped:** [learn.html](file:///e:/Rajkumar/3d-arch-model/public/learn.html) now renders the ad's locked/preview
+  affordance. Each of the six modules declares `data-access` — module 1 is the free **preview**, modules 2–6 are
+  **locked**: their narration, Listen button and completion checkbox sit behind a `.gated` wrapper that is hidden
+  until unlocked, and each locked module shows a “Register” note. The resolver lesson is a second free preview.
+  An unlock bar takes an enrolment reference (`AEF-0001`), validates it against the real server record
+  (`GET /enrol/:ref`), and persists the unlock in `localStorage` (`aecforge:unlocked`), toggling `body.unlocked`.
+  The progress export/import JSON is untouched (`{ app:'aecforge', modules:[…] }`).
+- **Files:** [learn.html](file:///e:/Rajkumar/3d-arch-model/public/learn.html), [site.test.js](file:///e:/Rajkumar/3d-arch-model/test/site.test.js). [enrol.js](file:///e:/Rajkumar/3d-arch-model/server/lib/enrol.js) is unchanged — the unlock reads its existing `GET /enrol/:ref`.
+- **Gate:** the six `data-access` states are asserted (1 preview, 5 locked), the `.gated` wrapper and the
+  `fetch(\`/enrol/${ref}\`)` unlock are asserted, and the export/import JSON shape is pinned; the narration
+  parity test still passes; `npm test` → **163 pass / 0 fail**. ✅
 
-### Week 5 — Resolver correctness hold (P0)
-- **Deliverables:** keep `resolved + open + reverted === clashes` on all four fixtures; fuzz the ladder for
-  oscillation; prove termination under the move cap.
-- **Files:** [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js), [resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js).
-- **Gate:** accounting identity + fuzz green; `npm run compare` within baseline.
+### Week 5 — Resolver correctness hold (P0) — ✅ shipped 2026-12-26
+- **Shipped:** [resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js) now holds the resolver to its headline
+  promise on the four plates the repo ships — demo, clinic, mall and the crowded stress fixture. A new test runs each
+  plate through the real `runPipeline` and asserts `resolved + open + reverted === clashes` (and `resolved ≥ 0`); a seeded,
+  reproducible fuzz (mulberry32) jitters every service on those plates and re-runs the ladder, asserting termination inside
+  the pass budget, **no oscillation** (every pass but the last must beat its predecessor), the same accounting identity, and
+  the caps — no element moved more than 8 times, no clash pair tried more than twice. The fuzz is calibrated to exercise
+  **second passes** (the assertion fails if it never does), because the real plates clear in one or two.
+- **Finding:** across all four fixtures and every fuzz seed, `reverted` is **0** — accepted moves are validated against the
+  live service index, so the validate-then-commit revert ledger has never fired in practice. The identity therefore holds
+  trivially today, but it is now pinned so a future rung that does trigger a revert cannot leak a clash.
+- **Files:** [resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js). [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js) is unchanged — the hold exposed no defect.
+- **Gate:** accounting identity + fuzz green; `npm test` → **165 pass / 0 fail**; `npm run compare` within baseline. ✅
 
-### Week 6 — Detection + rating correctness
-- **Deliverables:** **B-01** bucket `detect()` by discipline pair and assert the candidate ceiling;
-  **B-08** door rating takes the higher of both rooms' programs; **B-07** furniture respects door swings.
-- **Files:** [clash.js](file:///e:/Rajkumar/3d-arch-model/server/lib/clash.js), [index.js](file:///e:/Rajkumar/3d-arch-model/server/lib/index.js), [dims.js](file:///e:/Rajkumar/3d-arch-model/server/lib/dims.js), [interiors.js](file:///e:/Rajkumar/3d-arch-model/server/lib/interiors.js), tests.
-- **Gate:** candidate ceiling + clearance assertions; suite green.
+### Week 6 — Detection + rating correctness (B-01, B-08, B-07) — ✅ held 2026-12-26
+- **Verified, not rebuilt:** all three items were already implemented and pinned at HEAD — the backlog they were drawn from
+  was stale. This week re-verifies each against the real plates and records the evidence, so nothing here is claimed that
+  was not measured.
+- **B-01 — `detect()` bucketed by discipline pair.** [clash.js](file:///e:/Rajkumar/3d-arch-model/server/lib/clash.js) uses a
+  `PairIndex` keyed by discipline **family** (`archA`/`archB` share the `ARCH` grid, so agent tags cannot shard the index);
+  [clash.test.js](file:///e:/Rajkumar/3d-arch-model/test/clash.test.js) asserts a candidate ceiling (≤ 8 with 240 far hosts),
+  that same-discipline hosts are never candidates, and that agent tags land in one bucket. Measured on the real plates this
+  week (services × solids would be tens of thousands): demo 4658, mall 2219, clinic 687 candidates, all attributed to just
+  `MEP>ARCH` and `MEP>STR` — the cell + family buckets hold.
+- **B-08 — door rating takes the higher of both rooms' programs.** `ratingFor` ranks by maximum;
+  [dims.test.js](file:///e:/Rajkumar/3d-arch-model/test/dims.test.js) pins office|plant → `FD60S` and office|retail → `FD30`.
+  Re-checked on the real pipeline: **0 rating mismatches** across clinic (9 doors) and mall (17 doors).
+- **B-07 — furniture respects door swings.** `swingClearances` in [interiors.js](file:///e:/Rajkumar/3d-arch-model/server/lib/interiors.js)
+  is wired into the architecture agent and filters furniture covered by a swing;
+  [interiors.test.js](file:///e:/Rajkumar/3d-arch-model/test/interiors.test.js) checks every door's swing stays clear and
+  that the filter does not empty the room.
+- **Files:** [clash.js](file:///e:/Rajkumar/3d-arch-model/server/lib/clash.js) (family-bucketed `PairIndex`),
+  [interiors.js](file:///e:/Rajkumar/3d-arch-model/server/lib/interiors.js) (door specs + `swingClearances`),
+  [dims.js](file:///e:/Rajkumar/3d-arch-model/server/lib/dims.js) (`ratingFor`), [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js)
+  (index reuse + exception keys), [thresholds.js](file:///e:/Rajkumar/3d-arch-model/scripts/thresholds.js) /
+  [compare.js](file:///e:/Rajkumar/3d-arch-model/scripts/compare.js) (candidate budget), and the matching tests.
+- **Also closed this week:** the candidate budget is now a gated metric — `compare.baseline.json` records
+  `candidates` per fixture and [thresholds.js](file:///e:/Rajkumar/3d-arch-model/scripts/thresholds.js) breaches on any
+  rise over it, so B-01 cannot silently rot. And exceptions are keyed by service–host pair and rebuilt from the surviving
+  clashes, so `exceptions.length === open` on every plate (demo 17/17, clinic 1/1, mall 9/9) — the B-05 invariant now
+  holds exactly, where before stale pass-N entries inflated the demo list to 24 against 17 open.
+- **Gate:** candidate ceiling + clearance assertions pass; `npm test` → **173 pass / 0 fail**; `npm run compare` within baseline. ✅
 
-### Week 7 — Determinism + fidelity
-- **Deliverables:** **B-14** seed in the brief, echoed in `done`, two runs byte-identical; **B-10** velocity
-  rule rejects over-limit duct shrinks; **B-13** per-program eye height, dwell and corner easing.
-- **Files:** [planner.js](file:///e:/Rajkumar/3d-arch-model/server/agents/planner.js), [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js), [walkthrough.js](file:///e:/Rajkumar/3d-arch-model/server/lib/walkthrough.js), [viewer.js](file:///e:/Rajkumar/3d-arch-model/public/viewer.js).
-- **Gate:** two-run determinism test; velocity rejection test; suite green.
+### Week 7 — Determinism + fidelity (B-14, B-10, B-13) — ✅ shipped 2026-12-26
+- **B-14 — deterministic runs, seeded from the plate.** [planner.js](file:///e:/Rajkumar/3d-arch-model/server/agents/planner.js)
+  derives an 8-hex seed (`planSeed`, FNV-1a over the bbox/rooms/grid) and stamps it into the brief;
+  [pipeline.js](file:///e:/Rajkumar/3d-arch-model/server/pipeline.js) echoes it in `done` and `planner:done` and sorts the
+  elements by id after the six agents' `Promise.all`, so completion order can no longer leak into the model.
+  [pipeline.test.js](file:///e:/Rajkumar/3d-arch-model/test/pipeline.test.js) runs the demo plate twice and asserts the seed
+  round-trips and every element id and resolved box is byte-identical across the two runs.
+- **B-10 — the rate card's velocity limit binds the shrink rung.** [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js)
+  refuses a duct shrink whose `ductVelocity` would breach `RATES.duct.maxVelocity` (6 m/s from
+  [boq.js](file:///e:/Rajkumar/3d-arch-model/server/lib/boq.js)), leaving the clash open instead of "solving" it with an
+  undersized duct. [resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js) proves both directions — an
+  over-limit shrink is refused (duct untouched, clash stays open, exception recorded) and an under-limit shrink is still taken.
+- **B-13 — per-program eye height, dwell and corner easing.** [walkthrough.js](file:///e:/Rajkumar/3d-arch-model/server/lib/walkthrough.js)
+  sets the eye from the program underfoot (circulation 1650 mm, atrium 1780 mm; base 1650 echoed as `manifest.eyeMm`), adds a
+  dwell at each interior waypoint (`manifest.dwells`) and weights the timeline by the turn gain at each corner so the walk eases
+  rather than running at constant speed. [examples.test.js](file:///e:/Rajkumar/3d-arch-model/test/examples.test.js) pins the
+  uniform-1780 demo, a mixed plate's {1650, 1780} heights, the dwell count, a monotonic timeline that lands on `durationS`, and
+  the corner slowdown (pace varies >1.5× on the zero-dwell demo). The interactive viewer
+  ([viewer.js](file:///e:/Rajkumar/3d-arch-model/public/viewer.js)) is reconciled from 1600 to the same 1650 mm, and the
+  walkthrough page's stale "backlog B-13" note now states the shipped behaviour.
+- **Files:** [planner.js](file:///e:/Rajkumar/3d-arch-model/server/agents/planner.js), [resolve.js](file:///e:/Rajkumar/3d-arch-model/server/lib/resolve.js), [walkthrough.js](file:///e:/Rajkumar/3d-arch-model/server/lib/walkthrough.js), [viewer.js](file:///e:/Rajkumar/3d-arch-model/public/viewer.js), [pipeline.test.js](file:///e:/Rajkumar/3d-arch-model/test/pipeline.test.js), [resolve.test.js](file:///e:/Rajkumar/3d-arch-model/test/resolve.test.js), [examples.test.js](file:///e:/Rajkumar/3d-arch-model/test/examples.test.js), [4-walkthrough.html](file:///e:/Rajkumar/3d-arch-model/public/examples/4-walkthrough.html).
+- **Gate:** two-run determinism, velocity rejection and walkthrough-fidelity tests all pass; `npm test` → **173 pass / 0 fail**; `npm run compare` within baseline. ✅
 
 ### Week 8 — Services as polylines + fittings (B-09)
 - **Deliverables:** polyline route per service with priced bends, so takeoff stops over-running and

@@ -7,9 +7,20 @@ const SOLID = new Set(['wall', 'partition', 'column', 'beam', 'slab']);
 export const isSolid = (e) => SOLID.has(e.type);
 export const isService = (e) => HARD.has(e.type);
 
-// One grid per host discipline. A service only queries the buckets it can
-// clash with, so a same-discipline host is never a candidate at all and the
-// candidate count in `stats` is attributable to a discipline pair.
+// Elements carry agent tags as their discipline (archA, strB, mepA…). Buckets
+// key on the discipline family so every agent of one discipline shares a grid
+// instead of fragmenting the index.
+export const family = (discipline) => {
+  const s = String(discipline ?? '').toUpperCase();
+  if (s.startsWith('ARCH')) return 'ARCH';
+  if (s.startsWith('STR')) return 'STR';
+  if (s.startsWith('MEP')) return 'MEP';
+  return s || 'OTHER';
+};
+
+// One grid per host-discipline family. A service only queries the buckets it
+// can clash with, so a same-discipline host is never a candidate at all and
+// the candidate count in `stats` is attributable to a discipline pair.
 export class PairIndex {
   constructor(cell) {
     this.cell = cell;
@@ -18,10 +29,11 @@ export class PairIndex {
   }
 
   gridFor(discipline) {
-    let grid = this.grids.get(discipline);
+    const key = family(discipline);
+    let grid = this.grids.get(key);
     if (!grid) {
       grid = new GridIndex(this.cell);
-      this.grids.set(discipline, grid);
+      this.grids.set(key, grid);
     }
     return grid;
   }
@@ -32,24 +44,25 @@ export class PairIndex {
   }
 
   remove(el) {
-    this.grids.get(el.discipline)?.remove(el);
+    this.grids.get(family(el.discipline))?.remove(el);
   }
 
   refresh(el) {
-    const grid = this.grids.get(el.discipline);
+    const grid = this.grids.get(family(el.discipline));
     if (grid) grid.refresh(el);
     else this.insert(el);
   }
 
   query(aabb, filter, skipDiscipline) {
     this.stats.queries++;
+    const skip = family(skipDiscipline);
     const out = new Set();
 
-    for (const [discipline, grid] of this.grids) {
-      if (discipline === skipDiscipline) continue;
+    for (const [key, grid] of this.grids) {
+      if (key === skip) continue;
       for (const el of grid.query(aabb, filter)) {
         out.add(el);
-        const pair = `${skipDiscipline ?? 'any'}>${discipline}`;
+        const pair = `${skip}>${key}`;
         this.stats.byPair[pair] = (this.stats.byPair[pair] || 0) + 1;
         this.stats.candidates++;
       }

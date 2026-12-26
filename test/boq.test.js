@@ -2,8 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { takeoff } from '../server/lib/boq.js';
 import { polygonElement } from '../server/lib/model.js';
+import { routeAabb, bendCount } from '../server/lib/route.js';
 
 const wall = (w, h = 3300) => ({ discipline: 'ARCH', type: 'wall', aabb: { x: 0, y: 0, z: 0, w, d: 150, h } });
+
+const PROFILE = { w: 0, d: 600, h: 300 };
+const run = (route) => ({ discipline: 'MEP', type: 'duct', route, profile: PROFILE, aabb: routeAabb(route, PROFILE) });
+const straight = [{ x: 0, y: 0, z: 2850 }, { x: 4000, y: 0, z: 2850 }];
+const jog = (id) => [
+  { x: 0, y: id * 4000, z: 2850 },
+  { x: 0, y: id * 4000 + 300, z: 2850 },
+  { x: 4000, y: id * 4000 + 300, z: 2850 },
+  { x: 4000, y: id * 4000, z: 2850 }
+];
 
 test('quantities come from geometry', () => {
   const boq = takeoff([wall(4000)]);
@@ -67,4 +78,27 @@ test('every row is priced at the fixture basis', async () => {
   for (const row of done.boq.rows) {
     assert.equal(+row.total.toFixed(2), +(row.qty * row.rate).toFixed(2));
   }
+});
+
+// B-09: fittings are priced off the same centreline as the run itself. Each
+// interior vertex of a route is a bend, so a plate of straight and jogged runs
+// charges exactly as many duct bends as the routes carry.
+test('a duct bend fitting is charged per route bend and the row reconciles', () => {
+  const elements = [run(straight), run(jog(1)), run(jog(2))];
+  const bends = elements.reduce((s, e) => s + bendCount(e.route), 0);
+  assert.equal(bends, 4, 'a straight run bends zero times, each jog bends twice');
+
+  const boq = takeoff(elements);
+  const bend = boq.rows.find((r) => r.code === '07.20');
+
+  assert.ok(bend, 'the takeoff must include a duct bend line');
+  assert.equal(bend.type, 'duct-bend');
+  assert.equal(bend.unit, 'ea');
+  assert.equal(bend.qty, bends);
+  assert.equal(bend.total, +(bend.qty * bend.rate).toFixed(2));
+});
+
+test('a plate of straight runs is never charged a fitting', () => {
+  const boq = takeoff([run(straight)]);
+  assert.equal(boq.rows.some((r) => r.code === '07.20'), false);
 });

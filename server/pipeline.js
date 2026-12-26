@@ -2,7 +2,8 @@ import { detect, buildIndex } from './lib/clash.js';
 import { resolveIterative } from './lib/resolve.js';
 import { takeoff } from './lib/boq.js';
 import { sheets, boqSheet } from './lib/drawings.js';
-import { resetIds } from './lib/interiors.js';
+import { resetIds as resetInteriorIds } from './lib/interiors.js';
+import { resetIds as resetElementIds } from './lib/model.js';
 import { planner } from './agents/planner.js';
 import { architecture } from './agents/architecture.js';
 import { structural } from './agents/structural.js';
@@ -19,11 +20,12 @@ const AGENTS = [
 
 export async function runPipeline(plan, emit) {
   const started = Date.now();
-  resetIds();
+  resetInteriorIds();
+  resetElementIds();
 
   emit('planner:start', { rooms: plan.rooms.length });
   const brief = await planner(plan);
-  emit('planner:done', { zones: brief.zones, grid: brief.gridLines, notes: brief.notes, source: brief.source });
+  emit('planner:done', { zones: brief.zones, grid: brief.gridLines, notes: brief.notes, source: brief.source, seed: brief.seed });
 
   const elements = [];
   const counts = {};
@@ -43,6 +45,7 @@ export async function runPipeline(plan, emit) {
     emit('agent:done', { key: agent.key, count: counts[agent.key] });
   }));
 
+  elements.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
   emit('merge', { elements: elements.length });
 
   const grid = buildIndex(elements);
@@ -63,8 +66,9 @@ export async function runPipeline(plan, emit) {
   const boq = takeoff(elements, { multiplier });
   const model = { elements, counts, brief, boq, plan };
 
-  const drawings = [...sheets(model, plan), boqSheet(boq)];
+  const drawings = [...sheets(model, plan, { open: remaining }), boqSheet(boq)];
   const done = {
+    seed: brief.seed,
     ms: Date.now() - started,
     elements: elements.length,
     clashes: clashes.length,

@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEC Forge â€” workflow example 5: project tasks and BOQ</title>
+<title>AEC Forge — project tasks and BOQ</title>
 <link rel="stylesheet" href="/examples/examples.css">
 </head>
 <body>
@@ -12,8 +12,9 @@
   <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav>
 </header>
 <main>
-  <h1>Workflow example 5 â€” project tasks</h1>
+  <h1>Project tasks — the measured bill</h1>
   <p class="lede">The model prices itself: quantities from geometry, rates from the brief. Skill <a href="/skills/04-boq-takeoff">04-boq-takeoff</a>.</p>
+  <p class="catalogue"><b>Catalogue outcome:</b> “<b>Simplify BOQ And Projects</b>” (What you'll learn) and syllabus module 4, “Walkthroughs, BOQs, and Project Automation”. <b>Proved by:</b> the bill below and its Q-401 sheet — every rate line measured from this run's resolved geometry. The ad's five numbered Workflow Examples cover visualisation, modelling, interiors, documentation and video; this is the BOQ workflow the ad lists as an outcome, not as one of the five videos.</p>
   <div class="controls">
     <select id="fixture" aria-label="Fixture"></select>
     <button id="run" class="primary" type="button">Run the six agents</button>
@@ -22,13 +23,13 @@
   <div id="out"></div>
   <h2>Why it works</h2>
   <ul class="notes">
-    <li>Every rate line is measured from resolved geometry â€” rerouted services move the bill with them.</li>
+    <li>Every rate line is measured from resolved geometry — rerouted services move the bill with them.</li>
     <li>Waste allowances and the rate multiplier come from the brief, so the same model can carry two markets.</li>
     <li>Q-401 is generated from the same rows you see here; sheet and bill cannot disagree.</li>
     <li>Labour/plant/preliminaries and CSV/XLSX export are backlog B-15/B-16 and are not claimed yet.</li>
   </ul>
 </main>
-<footer>AEC Forge â€” catalogue parity demo.</footer>
+<footer>AEC Forge — catalogue parity demo.</footer>
 <script type="module">
   import { bind, sheetFigure } from './shared.js';
   bind((done) => {
@@ -48,7 +49,7 @@
           <tr><th>Total</th><td class="num"><b>${b.total}</b></td></tr>
         </tbody>
       </table>
-      ${q401 ? `<h2>Q-401 â€” the sheet this bill prints</h2>${sheetFigure(q401)}` : ''}`;
+      ${q401 ? `<h2>Q-401 — the sheet this bill prints</h2>${sheetFigure(q401)}` : ''}`;
   });
 </script>
 </body>

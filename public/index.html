@@ -53,6 +53,11 @@
       </aside>
 
       <section class="col wide">
+        <div class="strip">
+          <span class="live"><i></i>LIVE</span>
+          <div id="activity" class="activity"></div>
+          <b id="timer" class="timer">00:00</b>
+        </div>
         <div id="layers">
           <label><input type="checkbox" data-layer="wall" checked> walls</label>
           <label><input type="checkbox" data-layer="furniture" checked> furniture</label>
@@ -65,6 +70,10 @@
       </section>
 
       <aside class="col">
+        <section class="card">
+          <h2>Coordination plan</h2>
+          <p id="coordMeta" class="meta">Not run yet.</p>
+        </section>
         <section class="card">
           <h2>Clashes</h2>
           <ul id="clashes" class="list"></ul>

@@ -9,7 +9,7 @@ process.env.COMPARE_BASELINE = tmp;
 
 const { check, saveBaseline, loadBaseline } = await import('../scripts/thresholds.js');
 
-const row = (id, exceptions, open = 0) => ({ id, exceptions, open });
+const row = (id, exceptions, open = 0, candidates = null) => ({ id, exceptions, open, candidates });
 
 test('a breach above the limit is reported', () => {
   const r = check([row('mall', 95)], { mall: { exceptions: 90, open: 0 } });
@@ -40,8 +40,20 @@ test('a missing baseline reports unchecked', () => {
 });
 
 test('save then load round-trips', () => {
-  saveBaseline([row('demo', 1, 0)]);
-  assert.deepEqual(loadBaseline(), { demo: { exceptions: 1, open: 0, openRate: 0 } });
+  saveBaseline([row('demo', 1, 0, 2400)]);
+  assert.deepEqual(loadBaseline(), { demo: { exceptions: 1, open: 0, openRate: 0, candidates: 2400 } });
+});
+
+test('the candidate budget is gated like the open count', () => {
+  const base = { mall: { exceptions: 0, open: 0, openRate: 0, candidates: 2400 } };
+  assert.equal(check([row('mall', 0, 0, 2400)], base).breaches.length, 0);
+  const over = check([row('mall', 0, 0, 2401)], base);
+  assert.equal(over.breaches.some((b) => b.metric === 'candidates' && b.over === 1), true);
+});
+
+test('a baseline without a candidate budget skips the check', () => {
+  const base = { mall: { exceptions: 0, open: 0, openRate: 0 } };
+  assert.equal(check([row('mall', 0, 0, 99999)], base).breaches.length, 0);
 });
 
 test('an open rate above the limit is reported', () => {
@@ -68,4 +80,9 @@ test('a zero-clash run does not divide by zero', () => {
 test('the baseline records the rate', () => {
   saveBaseline([{ id: 'mall', exceptions: 1, open: 3, clashes: 200 }]);
   assert.equal(loadBaseline().mall.openRate, 1.5);
+});
+
+test('the baseline records the candidate budget', () => {
+  saveBaseline([{ id: 'mall', exceptions: 1, open: 3, clashes: 200, candidates: 2377 }]);
+  assert.equal(loadBaseline().mall.candidates, 2377);
 });

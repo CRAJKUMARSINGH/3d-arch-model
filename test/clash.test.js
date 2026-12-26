@@ -50,6 +50,17 @@ test('same-discipline hosts are never candidates', () => {
   assert.equal(grid.stats.byPair['MEP>MEP'], undefined);
 });
 
+test('agent tags share one discipline bucket', () => {
+  const els = [svc('M1', 0, 2700),
+    solid('S1', 0),
+    { id: 'A1', discipline: 'archA', type: 'wall', aabb: { x: -200, y: -200, z: 2600, w: 1200, d: 1200, h: 3300 } },
+    { id: 'A2', discipline: 'archB', type: 'partition', aabb: { x: -200, y: -200, z: 2600, w: 1200, d: 1200, h: 3300 } }
+  ];
+  const grid = buildIndex(els);
+  assert.equal(detect(els, { index: grid }).length, 3);
+  assert.deepEqual(Object.keys(grid.stats.byPair), ['MEP>STR', 'MEP>ARCH']);
+});
+
 test('candidates stay under the pair ceiling at plate scale', () => {
   const duct = svc('M1', 0, 2700);
   const els = [duct,

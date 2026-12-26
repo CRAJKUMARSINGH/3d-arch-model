@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEC Forge â€” workflow example 4: walkthrough camera</title>
+<title>AEC Forge — Workflow Example #5: walkthrough camera</title>
 <link rel="stylesheet" href="/examples/examples.css">
 </head>
 <body>
@@ -12,8 +12,9 @@
   <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav>
 </header>
 <main>
-  <h1>Workflow example 4 â€” walkthrough camera</h1>
+  <h1>Workflow Example #5 — walkthrough camera</h1>
   <p class="lede">A path through the model, driven by the plan, rendered from the browser. Skill <a href="/skills/05-walkthrough-camera">05-walkthrough-camera</a>.</p>
+  <p class="catalogue"><b>Catalogue example:</b> Workflow Example <b>#5 — “Video output using Claude Code + xfigura — can create an entire 3D”</b>. <b>Proved by:</b> the camera path below and its manifest — the waypoints, length, duration and eye height this run derived from the resolved model. The ad renders that path to video; this page shows the geometric truth the video would be built from.</p>
   <div class="controls">
     <select id="fixture" aria-label="Fixture"></select>
     <button id="run" class="primary" type="button">Run the six agents</button>
@@ -22,20 +23,20 @@
   <div id="out"></div>
   <h2>Why it works</h2>
   <ul class="notes">
-    <li>The path threads circulation and atrium rooms in plan order â€” a walkthrough that follows the building, not a lattice.</li>
+    <li>The path threads circulation and atrium rooms in plan order — a walkthrough that follows the building, not a lattice.</li>
     <li>Every point carries a look target, so the camera turns at corners instead of staring straight ahead.</li>
-    <li>The manifest reports length, duration and eye height â€” the numbers a client asks for before the render.</li>
-    <li>Easing at corners and per-program eye height are backlog B-13; the path here is the geometric truth.</li>
+    <li>The manifest reports length, duration and eye height — the numbers a client asks for before the render.</li>
+    <li>The eye height follows the program you walk through — 1650 mm along circulation, 1780 mm in an atrium — and the walk dwells at decision points and eases through corners (B-13).</li>
   </ul>
 </main>
-<footer>AEC Forge â€” catalogue parity demo.</footer>
+<footer>AEC Forge — catalogue parity demo.</footer>
 <script type="module">
   import { fillFixtures, run, walkthroughPath, planSvg } from './shared.js';
   const $ = (id) => document.getElementById(id);
   fillFixtures($('fixture'));
   $('run').addEventListener('click', async () => {
     $('run').disabled = true;
-    $('meta').textContent = 'Running the six agents and building the camera pathâ€¦';
+    $('meta').textContent = 'Running the six agents and building the camera path…';
     try {
       // The run supplies this fixture's plan; the walkthrough endpoint then
       // derives the camera path from the same plan's circulation rooms.
@@ -46,17 +47,17 @@
       const rows = [
         ['Waypoints', man.waypoints ?? path.points.length],
         ['Curve points', path.points.length],
-        ['Path length', `${man.lengthM ?? 'â€”'} m`],
-        ['Duration', `${man.durationS ?? 'â€”'} s`],
-        ['Eye height', `${man.eyeMm ?? 'â€”'} mm`],
-        ['Field of view', `${path.fov ?? 'â€”'}Â°`]
+        ['Path length', `${man.lengthM ?? '—'} m`],
+        ['Duration', `${man.durationS ?? '—'} s`],
+        ['Eye height', `${man.eyeMm ?? '—'} mm`],
+        ['Field of view', `${path.fov ?? '—'}°`]
       ].map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('');
       $('out').innerHTML = `
         ${planSvg(m.plan, { elements: m.elements, types: ['wall', 'partition', 'door'], path })}
         <h2>Camera manifest</h2>
         <table><thead><tr><th>Measure</th><th class="num">Value</th></tr></thead><tbody>${rows}</tbody></table>`;
       $('meta').textContent =
-        `${path.points.length} camera points over ${m.elements} model elements Â· ${done.resolved}/${done.clashes} clashes resolved`;
+        `${path.points.length} camera points over ${m.elements} model elements · ${done.resolved}/${done.clashes} clashes resolved`;
     } catch (err) {
       $('meta').textContent = err.message;
     } finally {

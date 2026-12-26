@@ -11,11 +11,15 @@ export const GRID = 6000;
 export const DISC = { ARCH: 'ARCH', STR: 'STR', MEP: 'MEP', FFE: 'FFE' };
 export const PROGRAM_DOOR = { office: 900, retail: 1200, wet: 900, plant: 1000, storage: 900, circulation: 1000, boh: 900, atrium: 1000 };
 
-let seq = 0;
+const seqs = new Map();
+export const resetIds = () => seqs.clear();
 
 export function makeElement(p) {
+  const key = p.meta?.agent || p.discipline;
+  const n = (seqs.get(key) || 0) + 1;
+  seqs.set(key, n);
   return {
-    id: `${p.discipline}-${String(++seq).padStart(5, '0')}`,
+    id: `${key}-${String(n).padStart(5, '0')}`,
     level: 0,
     ...p,
     meta: p.meta || {}

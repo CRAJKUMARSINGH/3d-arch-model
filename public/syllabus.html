@@ -15,10 +15,14 @@
   h1 { font-family:Georgia, serif; font-size:34px; margin:0 0 8px; }
   .lede { color:var(--mut); margin:0 0 28px; }
   .mod { border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:14px; }
-  .mod h2 { font-family:Georgia, serif; font-size:20px; margin:0 0 6px; display:flex; gap:10px; align-items:baseline; }
+  .mod h2 { font-family:Georgia, serif; font-size:20px; margin:0 0 6px; display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; }
   .mod h2 em { font-family:monospace; font-size:11px; color:var(--acc); font-style:normal; }
+  .mod h2 .count { font-family:monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin-left:auto; }
   .mod p { margin:0 0 10px; color:#334155; }
-  .mod dl { margin:0 0 10px; display:grid; grid-template-columns:120px 1fr; gap:6px 14px; font-size:14px; }
+  .mod ol.lessons { counter-reset:l; list-style:none; padding:0; margin:0 0 12px; display:grid; gap:6px; }
+  .mod ol.lessons li { counter-increment:l; display:grid; grid-template-columns:48px 1fr; gap:12px; font-size:14px; color:#334155; border-top:1px solid var(--line); padding-top:6px; }
+  .mod ol.lessons li::before { content:counter(l, decimal-leading-zero); font-family:monospace; color:var(--acc); }
+  .mod dl { margin:0; display:grid; grid-template-columns:120px 1fr; gap:6px 14px; font-size:14px; }
   .mod dt { color:var(--mut); }
   .mod dd { margin:0; }
   .mod code { background:#f1f5f9; padding:1px 5px; border-radius:3px; font-size:13px; }
@@ -33,11 +37,17 @@
 </header>
 <main>
   <h1>Course syllabus</h1>
-  <p class="lede">Five modules, in order. Each one ends with a skill file you can read, a sheet you can open and a checkpoint you can run.</p>
+  <p class="lede">5 modules · 19 lessons. Each lesson ends with a skill file you can read, a sheet you can open and a checkpoint you can run. The catalogue shows the 19 lesson titles as locked items, so the titles below are the ones this repository actually teaches, grouped under the catalogue's five module names.</p>
 
   <section class="mod">
-    <h2>01 — Claude Code &amp; Codex foundations for AEC workflows <em>01-plan-intake</em></h2>
+    <h2>01 — Claude Code/ Codex Foundations for AEC Workflows <em>01-plan-intake</em> <span class="count">4 items</span></h2>
     <p>Set up the tools, the repo and the deterministic planner, so every later module runs with no API key.</p>
+    <ol class="lessons">
+      <li>Set up Claude Code and Codex against this repo — no API key required</li>
+      <li>Read a 2D plan into the intake contract</li>
+      <li>Run the deterministic planner and read the strategy it chose</li>
+      <li>Read a skill file end to end and run its checkpoint</li>
+    </ol>
     <dl>
       <dt>You build</dt><dd>An intake contract that normalises a plan into rooms, programs and a bounding box.</dd>
       <dt>Skill</dt><dd><a href="/skills/01-plan-intake">01-plan-intake.md</a></dd>
@@ -47,8 +57,14 @@
   </section>
 
   <section class="mod">
-    <h2>02 — From brief to editable 3D model <em>02-massing-from-plan</em></h2>
+    <h2>02 — From Brief to Editable 3D Model <em>02-massing-from-plan</em> <span class="count">4 items</span></h2>
     <p>Turn the plate into floors, columns, beams and a grid, and coordinate six agents on one model.</p>
+    <ol class="lessons">
+      <li>Derive the floor plate, grid and bounding box from the plan</li>
+      <li>Extrude walls, columns and beams into an editable model</li>
+      <li>Index the model so a clash search stays fast</li>
+      <li>Coordinate six agents on one model through the resolver</li>
+    </ol>
     <dl>
       <dt>You build</dt><dd>The massing, the spatial index and the clash/resolve loop that the agents share.</dd>
       <dt>Skill</dt><dd><a href="/skills/02-massing-from-plan">02-massing-from-plan.md</a></dd>
@@ -58,8 +74,14 @@
   </section>
 
   <section class="mod">
-    <h2>03 — Drawing documentation and interior design automation <em>03-documentation-sheets</em></h2>
+    <h2>03 — Drawing Documentation and Interior Design Automation <em>03-documentation-sheets</em> <span class="count">4 items</span></h2>
     <p>Six titled sheets, plus furniture, partitions and door swing placed from room program.</p>
+    <ol class="lessons">
+      <li>Six sheets: A-101 general arrangement, A-102 ceiling, S-201 framing, M-301 services, D-501 doors, Q-401 bill</li>
+      <li>Dimension chains measured in model space, then drawn on the sheet</li>
+      <li>Door tags numbered once and cross-referenced by the schedule</li>
+      <li>Furniture, partitions and door swing placed from room program</li>
+    </ol>
     <dl>
       <dt>You build</dt><dd>Dimensions measured in model space, door tags that cross-reference the schedule, a bill that agrees with the geometry.</dd>
       <dt>Skills</dt><dd><a href="/skills/03-documentation-sheets">03-documentation-sheets.md</a> · <a href="/skills/06-interior-automation">06-interior-automation.md</a></dd>
@@ -69,8 +91,14 @@
   </section>
 
   <section class="mod">
-    <h2>04 — Walkthroughs, BOQ and project tasks <em>05-walkthrough-camera</em></h2>
+    <h2>04 — Walkthroughs, BOQs, and Project Automation <em>05-walkthrough-camera</em> <span class="count">4 items</span></h2>
     <p>A camera path through the resolved model and a measured bill priced from the brief.</p>
+    <ol class="lessons">
+      <li>The corridor-driven walkthrough camera path</li>
+      <li>Measure quantities from the resolved model, not the pre-clash model</li>
+      <li>Price the bill from the brief's rate table, once, by multiplier</li>
+      <li>Automate the whole run end to end over the streamed pipeline</li>
+    </ol>
     <dl>
       <dt>You build</dt><dd>The corridor-driven camera path and the takeoff that reads rates once, by multiplier.</dd>
       <dt>Skills</dt><dd><a href="/skills/05-walkthrough-camera">05-walkthrough-camera.md</a> · <a href="/skills/04-boq-takeoff">04-boq-takeoff.md</a></dd>
@@ -80,8 +108,13 @@
   </section>
 
   <section class="mod">
-    <h2>05 — Interior design &amp; space planning automation <em>06-interior-automation</em></h2>
+    <h2>05 — Interior Design &amp; Space Planning Automation <em>06-interior-automation</em> <span class="count">3 items</span></h2>
     <p>Program-driven kits, 900 mm circulation strips and partitions that the resolver treats as solids.</p>
+    <ol class="lessons">
+      <li>Kit layout against the room polygon's long edge</li>
+      <li>900 mm circulation strips kept clear</li>
+      <li>Partitions the resolver treats as solids</li>
+    </ol>
     <dl>
       <dt>You build</dt><dd>Kit layout against the room polygon's long edge, and door swing that follows the smaller room.</dd>
       <dt>Skill</dt><dd><a href="/skills/06-interior-automation">06-interior-automation.md</a></dd>
@@ -92,6 +125,6 @@
 
   <p class="lede">Run the whole loop from a clean clone: <code>npm install</code> → <code>npm test</code> → <code>npm start</code>, then open the app.</p>
 </main>
-<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<footer>Transforming AEC Industry with BIM, Generative Design &amp; AI</footer>
 </body>
 </html>

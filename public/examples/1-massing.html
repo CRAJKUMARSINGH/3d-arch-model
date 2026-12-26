@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEC Forge â€” workflow example 1: plan to massing</title>
+<title>AEC Forge — Workflow Example #1 and #2: plan to visual and model</title>
 <link rel="stylesheet" href="/examples/examples.css">
 </head>
 <body>
@@ -12,8 +12,9 @@
   <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav>
 </header>
 <main>
-  <h1>Workflow example 1 â€” plan to massing</h1>
+  <h1>Workflow Example #1 and #2 — AI visualisation from images, CAD → BIM model</h1>
   <p class="lede">Upload a floor plan, get a three-dimensional plate with rooms, columns and grid. Skill <a href="/skills/02-massing-from-plan">02-massing-from-plan</a>.</p>
+  <p class="catalogue"><b>Catalogue examples:</b> the offer's <b>Workflow Example #1 — “AI visualisation from images”</b> and <b>Workflow Example #2 — “CAD → BIM model”</b>. <b>Proved by:</b> the plate below is the visualisation the run draws from your plan image; the model-composition table is the editable model. One run produces both artefacts — the ad splits them into two videos, the pipeline does them together.</p>
   <div class="controls">
     <select id="fixture" aria-label="Fixture"></select>
     <button id="run" class="primary" type="button">Run the six agents</button>
@@ -23,12 +24,12 @@
   <h2>Why it works</h2>
   <ul class="notes">
     <li>The plan is normalised once at intake, so every agent reads the same rooms, programs and bounding box.</li>
-    <li>The planner seeds columns onto the grid lines the brief derives â€” massing is geometry, not guesswork.</li>
+    <li>The planner seeds columns onto the grid lines the brief derives — massing is geometry, not guesswork.</li>
     <li>Architecture, structural and MEP agents run in parallel, then the resolver clears what they broke.</li>
     <li>The plate you see is the massing layer only: walls, partitions, columns, beams and the slab.</li>
   </ul>
 </main>
-<footer>AEC Forge â€” catalogue parity demo.</footer>
+<footer>AEC Forge — catalogue parity demo.</footer>
 <script type="module">
   import { bind, planSvg, countBy } from './shared.js';
   bind((done) => {

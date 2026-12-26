@@ -12,12 +12,19 @@
   header b { font-family:Georgia, serif; font-size:18px; }
   main { max-width:860px; margin:0 auto; padding:40px 20px 80px; }
   h1 { font-family:Georgia, serif; font-size:38px; line-height:1.15; margin:0 0 12px; }
+  h1 u { text-decoration-thickness:2px; text-underline-offset:4px; }
+  .kicker { font-size:13px; color:var(--mut); margin:0 0 16px; }
+  .by { color:var(--mut); margin:0 0 10px; }
   .lede { font-size:18px; color:var(--mut); margin:0 0 28px; }
   .pill { display:inline-block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#b45309; border:1px solid #fcd34d; background:#fffbeb; padding:4px 10px; border-radius:99px; margin-bottom:18px; }
-  .cta { display:flex; gap:12px; flex-wrap:wrap; margin:28px 0 40px; }
+  .pill.hot { color:#b91c1c; border-color:#fca5a5; background:#fef2f2; margin-right:8px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:28px 0 40px; }
   .cta a { text-decoration:none; padding:12px 22px; border-radius:8px; font-weight:600; }
   .cta a:first-child { background:var(--acc); color:#fff; }
-  .cta a:last-child { border:1px solid var(--line); color:var(--ink); }
+  .cta a:not(:first-child) { border:1px solid var(--line); color:var(--ink); }
+  .cta .cost { display:flex; align-items:baseline; gap:8px; }
+  .cta .cost b { font-family:Georgia, serif; font-size:24px; }
+  .cta .cost s { color:var(--mut); }
   h2 { font-family:Georgia, serif; font-size:22px; margin:44px 0 16px; }
   .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
   .card { border:1px solid var(--line); border-radius:10px; padding:16px; }
@@ -28,8 +35,10 @@
   ol.wf li::before { content:counter(w); font-family:Georgia, serif; font-size:22px; color:var(--acc); }
   ol.wf b { display:block; }
   ol.wf code { font-size:12px; color:var(--mut); }
-  ol.learn { list-style:none; padding:0; margin:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
-  ol.learn li { border-left:3px solid var(--acc); padding:8px 12px; background:#f8fafc; font-size:15px; }
+  ol.learn { list-style:none; padding:0; margin:0; display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+  ol.learn li { border-left:3px solid var(--acc); padding:10px 14px; background:#f8fafc; }
+  ol.learn b { display:block; font-size:15px; }
+  ol.learn span { color:var(--mut); font-size:14px; }
   .stats { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 8px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:#f8fafc; }
   .stats b { font-family:Georgia, serif; font-size:15px; }
   .stats span { color:var(--mut); font-size:14px; }
@@ -39,11 +48,25 @@
   ol.syl li::before { content:"0" counter(s); font-family:monospace; color:var(--acc); }
   ol.syl b { display:block; }
   ol.syl span { color:var(--mut); font-size:14px; }
-  .who { display:grid; grid-template-columns:96px 1fr; gap:18px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:18px; }
+  ol.syl .count { display:block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin-top:4px; }
+  .post { border:1px solid var(--line); border-radius:10px; padding:20px; background:#f8fafc; }
+  .post .meta { font-size:14px; color:var(--mut); margin:0 0 12px; }
+  .post .hook { font-weight:700; }
+  .post p { margin:0 0 12px; color:#334155; }
+  .post p:last-child { margin-bottom:0; }
+  .post .agents { list-style:none; padding:0; margin:0 0 12px; display:grid; gap:8px; }
+  .post .agents li { border-left:3px solid var(--line); padding:6px 12px; background:#fff; font-size:15px; }
+  .post .disclaimer { font-size:14px; color:var(--mut); border-left:3px solid #fcd34d; padding:8px 12px; background:#fffbeb; }
+  .tags { margin:12px 0 0; color:var(--acc); font-size:14px; }
+  .who { display:grid; grid-template-columns:96px 1fr; gap:18px; align-items:start; border:1px solid var(--line); border-radius:10px; padding:18px; }
   .who .av { width:96px; height:96px; border-radius:10px; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-family:Georgia, serif; font-size:34px; color:#64748b; }
   .who b { font-family:Georgia, serif; font-size:18px; }
-  .who .links { margin-top:8px; display:flex; gap:14px; }
-  .who .links a { color:var(--acc); font-size:14px; text-decoration:none; }
+  .who .role { color:var(--mut); font-size:15px; margin:4px 0 10px; }
+  .who .book { display:inline-block; font-size:14px; font-weight:600; color:var(--acc); text-decoration:none; border:1px solid var(--line); border-radius:99px; padding:5px 14px; margin-bottom:10px; }
+  .who .socials { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .who .socials a { color:var(--mut); font-size:13px; text-decoration:none; border:1px solid var(--line); border-radius:99px; padding:4px 12px; }
+  .who .socials a:hover { border-color:var(--acc); color:var(--acc); }
+  .who .tagline { margin:12px 0 0; color:var(--mut); font-size:14px; }
   .price { display:flex; align-items:baseline; gap:10px; margin:36px 0 8px; }
   .price b { font-family:Georgia, serif; font-size:34px; }
   .price s { color:var(--mut); }
@@ -70,41 +93,47 @@
   <nav><a href="/">App</a><a href="/learn">Lessons</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav>
 </header>
 <main>
-  <span class="pill">Last 3 seats left</span>
-  <h1>Master Claude Code and Codex in 3 hours for architecture and ID</h1>
-  <p class="lede">A 2D plan, six AI agents, one coordinated mall fit-out in thirty minutes — then you build the same pipeline yourself.</p>
+  <p class="kicker">Master Claude Code and Codex in just 3 hours for Architecture and ID</p>
+  <span class="pill hot">Selling fast</span>
+  <span class="pill">Last 3 Seats left</span>
+  <h1>Master <u>Claude Code in</u> and <u>ChatGPT Codex just 3 hours</u> for Architecture <u>and ID</u></h1>
+  <p class="by">by Naman Mehta</p>
+  <p class="lede">5 Practical AI Workflows for Architecture | 100+ Hours Saved | 5x Cost Savings | English</p>
   <div class="cta">
-    <a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register — $120</a>
-    <a href="/learn">Start the free lessons</a>
+    <a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register</a>
+    <span class="cost"><b>$120</b><s>$500</s></span>
+    <a href="/syllabus">Learn more</a>
   </div>
 
   <div class="stats">
-    <b>5 practical AI workflows for architecture</b>
-    <i>·</i><span>3+ hours saved</span>
-    <i>·</i><span>2 core scripts</span>
+    <b>5 practical AI workflows</b>
+    <i>·</i><span>100+ hours saved</span>
+    <i>·</i><span>5x cost savings</span>
     <i>·</i><span>English</span>
   </div>
 
   <h2>What you'll learn</h2>
   <ol class="learn">
-    <li>Build Claude Code &amp; Codex workflows</li>
-    <li>Generate 3D models</li>
-    <li>Create project deliverables</li>
-    <li>Automate drawing documentation</li>
-    <li>Automate project deliverables</li>
-    <li>Build AI workflows</li>
-    <li>Streamline interior design</li>
+    <li><b>Build Claude Code/ Codex Workflows</b><span>Learn to create practical AI workflows that reduce repetitive tasks in architectural and interior design projects.</span></li>
+    <li><b>Generate Editable 3D Models</b><span>Turn simple design briefs into editable 3D models using a guided Claude Code workflow.</span></li>
+    <li><b>Automate Drawing Documentation</b><span>Produce preliminary architectural documentation more efficiently with AI-assisted processes.</span></li>
+    <li><b>Accelerate Project Deliverables</b><span>Explore ways to automate walkthroughs, BOQs, and other project outputs for a smoother workflow.</span></li>
+    <li><b>Build AEC AI Workflows</b><span>Learn to use Claude Code to turn repetitive architectural tasks into practical, reusable automation systems.</span></li>
+    <li><b>Streamline Interior Design</b><span>Apply AI workflows to automate selected interior design tasks and create walkthrough-ready project outputs.</span></li>
+    <li><b>Simplify BOQ And Projects</b><span>Learn how to support quantity takeoffs, BOQ preparation, and project administration with repeatable automation.</span></li>
+    <li><b>Certification</b><span>If you attend the masterclass, you will get a masterclass certification for participation as well.</span></li>
   </ol>
 
-  <h2>What is included</h2>
-  <div class="grid">
-    <div class="card"><b>Live 3-hour masterclass</b><span>Claude Code and Codex for architecture and interior design, instructor-led.</span></div>
-    <div class="card"><b>Five practical workflows</b><span>3D modelling, documentation, interior automation, walkthroughs, project tasks.</span></div>
-    <div class="card"><b>Reusable resources</b><span>The skills in this repo, the plan fixtures, the rate table.</span></div>
-    <div class="card"><b>Session recording</b><span>Every demonstration, replayed at your own pace.</span></div>
-    <div class="card"><b>Certification</b><span>Participation certificate on attendance.</span></div>
-    <div class="card"><b>5+ ready-made skills</b><span>Drop-in skills for Claude Code and Codex, for architecture, ID and engineering.</span></div>
-  </div>
+  <h2>Course syllabus</h2>
+  <p class="lede" style="font-size:16px">5 modules · 19 lessons</p>
+  <ol class="syl">
+    <li><b>Claude Code/ Codex Foundations for AEC Workflows</b><span>Set up the tools, the repo and the deterministic planner fallback.</span><span class="count">4 items</span></li>
+    <li><b>From Brief to Editable 3D Model</b><span>Plan intake, massing, columns, beams and grid. Workflow one.</span><span class="count">4 items</span></li>
+    <li><b>Drawing Documentation and Interior Design Automation</b><span>Six titled sheets, plus furniture, partitions and door swing from program. Workflows two and three.</span><span class="count">4 items</span></li>
+    <li><b>Walkthroughs, BOQs, and Project Automation</b><span>A camera path through the resolved model and a measured bill. Workflows four and five.</span><span class="count">4 items</span></li>
+    <li><b>Interior Design &amp; Space Planning Automation</b><span>Program-driven kits, circulation strips and partitions that the resolver understands.</span><span class="count">3 items</span></li>
+  </ol>
+  <p class="lede" style="font-size:16px"><a href="/syllabus">Read the full syllabus — all 19 lessons named →</a></p>
 
   <h2>The five workflows</h2>
   <ol class="wf">
@@ -115,27 +144,40 @@
     <li><div><b>Project tasks</b><span>Quantities and rates measured from geometry. Skill <code>04-boq-takeoff</code>.</span></div></li>
   </ol>
 
-  <h2>The six agents</h2>
-  <p>Two architecture, two structural, two MEP, working in parallel on the same model and clearing each other's clashes through the resolver. The whole run is the demo you build in workflow 1.</p>
+  <h2>What's included</h2>
   <div class="grid">
-    <div class="card"><b>2 MEP agents</b><span>Routing services and utilities.</span></div>
-    <div class="card"><b>2 structural agents</b><span>Handling load-bearing elements and framing.</span></div>
-    <div class="card"><b>2 architecture agents</b><span>Managing spatial layout, partitions and interior elements.</span></div>
+    <div class="card"><b>Live 3-Hour Masterclass</b><span>Learn Claude Code/ Codex for architecture and interior design in a focused, instructor-led session.</span></div>
+    <div class="card"><b>Five Practical Workflows</b><span>Follow hands-on workflows for 3D modeling, documentation, interior automation, walkthroughs, and project tasks.</span></div>
+    <div class="card"><b>Reusable Resources</b><span>Get practical materials to help you apply the demonstrated AI workflows to your projects.</span></div>
+    <div class="card"><b>Session Recording</b><span>Revisit the masterclass and review key demonstrations at your own pace.</span></div>
+    <div class="card"><b>Certification</b><span>If you attend the masterclass, you will get a masterclass certification for participation as well.</span></div>
+    <div class="card"><b>5+ ready-made skills for Claude Code and Codex</b><span>Five ready-made skills that you can use for architecture, interior design, and engineering.</span></div>
   </div>
 
-  <h2>Course syllabus</h2>
-  <ol class="syl">
-    <li><b>Claude Code &amp; Codex foundations for AEC workflows</b><span>Set up the tools, the repo and the deterministic planner fallback.</span></li>
-    <li><b>From brief to editable 3D model</b><span>Plan intake, massing, columns, beams and grid. Workflow one.</span></li>
-    <li><b>Drawing documentation and interior design automation</b><span>Six titled sheets, plus furniture, partitions and door swing from program. Workflows two and three.</span></li>
-    <li><b>Walkthroughs, BOQ and project tasks</b><span>A camera path through the resolved model and a measured bill. Workflows four and five.</span></li>
-    <li><b>Interior design &amp; space planning automation</b><span>Program-driven kits, circulation strips and partitions that the resolver understands.</span></li>
-  </ol>
-  <p class="lede"><a href="/syllabus">Read the full syllabus →</a></p>
+  <h2>From the announcement</h2>
+  <article class="post">
+    <p class="meta">Naman Mehta · Founder, IntelliBuild Group · 5d</p>
+    <p class="hook">2D Architecture Plan → Claude fable 5.2 → Six AI Agents → Entire Mall Fit out completion in just 30 minutes → 1000+ hours saved</p>
+    <p>Before we start, we are conducting a 3 Hour workshop on how to automate Architecture and Interior workflows using Claude Code next month, feel free to register and block your seat here:- <a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">https://lnkd.in/g_KaeQYx</a></p>
+    <p>A complete Mall interior fit-out model—built in just 30 minutes.</p>
+    <p>No manual drafting bottlenecks. No cross-discipline clashes.</p>
+    <p>Here is how I did it using Claude Fable 5.2 and a multi-agent workflow:</p>
+    <p>I started by uploading a single commercial floor plan and asking Claude to map the space and orchestrate a coordinated design pipeline.</p>
+    <p>From there, it spun up 6 specialized AI sub-agents working in parallel:</p>
+    <ul class="agents">
+      <li>2 MEP Agents (routing services &amp; utilities)</li>
+      <li>2 Structural Agents (handling load-bearing elements &amp; framing)</li>
+      <li>2 Architecture Agents (managing spatial layout, partitions &amp; interior elements)</li>
+    </ul>
+    <p>Instead of working in silos, all 6 agents communicated in real time—resolving spatial conflicts automatically as they generated the 110+ elements you see in the video.</p>
+    <p>What usually takes days of back-and-forth coordination happened in half an hour.</p>
+    <p class="disclaimer">(Please note: this is a visual representation of how Claude works in parallel. This is not actually happening on screen but the execution and the output are exactly the same as they are being showcased. If you want to see the entire workflow, DM me if you are interested to know more about this workflow.)</p>
+    <p class="tags">#AEC #AIinConstruction #InteriorFitOut #ComputationalDesign #BIM #Architecture #MEP #AIWorkflows</p>
+  </article>
 
   <h2>You'll also get</h2>
   <div class="grid">
-    <div class="card"><b>5+ ready-made skills</b><span>Five ready-made skills you can use for architecture, interior design and engineering.</span></div>
+    <div class="card"><b>5+ ready-made skills for Claude Code and Codex</b><span>Five ready-made skills you can use for architecture, interior design and engineering.</span></div>
     <div class="card"><b>Reusable resources</b><span>The plan fixtures, the rate table and the six sheet generators, ready to drop into your own projects.</span></div>
     <div class="card"><b>Updated AI skills</b><span>Updated AI skills for architecture, design and engineering.</span></div>
   </div>
@@ -155,12 +197,16 @@
     <div class="av">NM</div>
     <div>
       <b>Naman Mehta</b>
-      <div class="lede" style="margin:4px 0 0; font-size:15px">Founder, IntelliBuild Group. Transforming the AEC industry with BIM, generative design and agents.</div>
-      <div class="links">
+      <div class="role">Founder, IntelliBuild Group | Bespo…</div>
+      <a class="book" href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">Book an appointment</a>
+      <div class="socials">
         <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">Youtube</a>
+        <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">Twitter</a>
+        <a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">Custom</a>
       </div>
+      <p class="tagline">Transforming AEC Industry with BIM, Generative Design &amp; AI</p>
     </div>
   </div>
 
@@ -174,9 +220,9 @@
   </form>
 
   <div class="price"><b>$120</b><s>$500</s><span>one seat</span></div>
-  <div class="cta"><a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register</a><a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">See the original post</a></div>
+  <div class="cta"><a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register</a><a href="https://lnkd.in/p/eEAw58X5" target="_blank" rel="noopener">Learn more</a></div>
 </main>
-<footer>Transforming the AEC industry with BIM, generative design and agents.</footer>
+<footer>Transforming AEC Industry with BIM, Generative Design &amp; AI</footer>
 <script type="module">
   const note = document.getElementById('seatNote');
   const msg = document.getElementById('enrolMsg');

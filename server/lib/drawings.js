@@ -26,10 +26,22 @@ function makeProjector(bbox) {
 
 function drawElements(elements, project, s, { skip = [] } = {}) {
   return elements.filter((e) => !skip.includes(e.type)).map((e) => {
+    const stroke = LAYER[e.discipline]?.[e.type] || '#94a3b8';
+
+    // A run service carries an explicit centreline: draw the route itself so a
+    // spliced jog reads as a detour, not a sideways copy of the same box.
+    if (e.route && e.route.length >= 2) {
+      const pts = e.route.map((p) => {
+        const [px, py] = project(p.x, p.y);
+        return `${px.toFixed(1)},${py.toFixed(1)}`;
+      }).join(' ');
+      return `<polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    }
+
     const [x, y] = project(e.aabb.x, e.aabb.y);
     const w = e.aabb.w * s;
     const d = e.aabb.d * s;
-    const fill = LAYER[e.discipline]?.[e.type] || '#94a3b8';
+    const fill = stroke;
     const solid = ['wall', 'partition', 'column', 'beam', 'duct', 'pipe'].includes(e.type);
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(w, 0.8).toFixed(1)}" height="${Math.max(d, 0.8).toFixed(1)}"
       fill="${solid ? fill : 'none'}" fill-opacity="${solid ? 0.9 : 0}" stroke="${fill}" stroke-width="0.7"/>`;
@@ -65,6 +77,40 @@ function frame({ no, name, title, scale, date }, inner) {
 
 const STAMP = new Date().toISOString().slice(0, 10);
 
+// The sheet the announcement centres on: every discipline on one plate, drawn
+// after the resolver has run, with the clashes that survived marked in red and
+// the element count this run actually produced (not the ad's 110+).
+function coordinationSheet(model, plan, open) {
+  const { project, s } = makeProjector(plan.bbox);
+  const els = model.elements;
+  const clashes = [...open].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+
+  const markers = clashes.map((c) => {
+    const [x, y] = project(c.at.x, c.at.y);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="none" stroke="#dc2626" stroke-width="1.6"/>` +
+      `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#dc2626"/>`;
+  }).join('');
+
+  const legend = [['#111', 'wall / column'], ['#334155', 'partition'], ['#1d4ed8', 'duct'],
+    ['#be123c', 'pipe'], ['#0e7490', 'sprinkler'], ['#dc2626', 'open clash']]
+    .map(([c, label], i) => `<rect x="${M + i * 168}" y="${M + 66}" width="10" height="10" fill="${c}"/>` +
+      `<text x="${M + i * 168 + 16}" y="${M + 75}" font-family="monospace" font-size="9" fill="#475569">${label}</text>`).join('');
+
+  const inner = `<text x="${M}" y="${M}" font-family="Georgia, serif" font-size="18" fill="#111">LEVEL 01 — COORDINATION PLAN</text>
+    <text x="${M}" y="${M + 22}" font-family="monospace" font-size="9" fill="#64748b">${els.length} elements · ${clashes.length} open clash${clashes.length === 1 ? '' : 'es'} after resolution · six agents, one plate</text>
+    ${legend}
+    ${drawElements(els, project, s)}
+    ${markers}`;
+
+  return {
+    no: 'C-001',
+    name: 'Coordination plan',
+    title: 'Level 01 — COORDINATION PLAN',
+    scale: 1 / s,
+    svg: frame({ no: 'C-001', name: 'Coordination plan', title: `Level 01 — coordination plan · ${els.length} elements`, scale: 1 / s, date: STAMP }, inner)
+  };
+}
+
 function planSheet(model, plan, { no, name, title, include, annotation }) {
   const { project, s } = makeProjector(plan.bbox);
   const els = model.elements.filter((e) => include.includes(e.discipline));
@@ -72,8 +118,10 @@ function planSheet(model, plan, { no, name, title, include, annotation }) {
   return { no, name, title, scale: 1 / s, svg: frame({ no, name, title, scale: 1 / s, date: STAMP }, inner) };
 }
 
-export function sheets(model, plan) {
+export function sheets(model, plan, { open = [] } = {}) {
   const out = [];
+
+  out.push(coordinationSheet(model, plan, open));
 
   out.push(planSheet(model, plan, {
     no: 'A-101', name: 'General arrangement plan', title: 'Level 01 — fit-out',
