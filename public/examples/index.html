@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AEC Forge — Workflow Example #1–#5</title>
 <link rel="stylesheet" href="/examples/examples.css">
+<style>
+  .move { margin-top: 8px; font-size: 12px; }
+  .move table { border-collapse: collapse; width: 100%; max-width: 420px; }
+  .move th, .move td { text-align: left; padding: 2px 6px; border-bottom: 1px solid #eef2f7; }
+  .move th { color: #64748b; font-weight: 500; }
+  .move td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .move .delta { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .move .up { color: #be123c; }
+  .move .down { color: #047857; }
+  .move .same { color: #94a3b8; font-weight: 400; }
+  .move .quiet { color: #94a3b8; }
+  .move a { font-size: 12px; }
+</style>
 </head>
 <body>
 <header>
@@ -15,14 +28,71 @@
   <h1>Workflow Example #1–#5</h1>
   <p class="lede">The offer's five demonstration workflows, each reproduced by a page that runs the real six-agent pipeline over SSE against any fixture and renders the artefact the workflow promises. No mock data, no screenshots of someone else's model.</p>
   <ol class="wf-index">
-    <li><div><b><a href="/examples/1-massing.html">Workflow Example #1 and Workflow Example #2 — AI visualisation from images, CAD → BIM model</a></b><span>A 2D plan image becomes a 3D plate (the visualisation) and an editable model with rooms, columns, grid, beams and slab. Skill <a href="/skills/02-massing-from-plan">02-massing-from-plan</a>.</span></div></li>
-    <li><div><b>Workflow Example #3 — <a href="/examples/3-interiors.html">Interior archviz walkthrough</a></b><span>Furniture, partitions, door swing and finishes placed from room program — the interiors layer the walkthrough is set in. Skill <a href="/skills/06-interior-automation">06-interior-automation</a>.</span></div></li>
-    <li><div><b>Workflow Example #4 — <a href="/examples/2-documentation.html">Documentation set</a></b><span>The “PSD file … under 20 minutes” promise, reproduced as the coordination plan plus six titled sheets with dimensions, tags, schedules and a measured bill. Skill <a href="/skills/03-documentation-sheets">03-documentation-sheets</a>.</span></div></li>
-    <li><div><b>Workflow Example #5 — <a href="/examples/4-walkthrough.html">Walkthrough camera / 3D export</a></b><span>The camera path the “video output” is built from: a corridor-driven route with a look target, length, duration and eye height. Skill <a href="/skills/05-walkthrough-camera">05-walkthrough-camera</a>.</span></div></li>
-    <li><div><b>Also — the BOQ outcome — <a href="/examples/5-boq.html">Project tasks and the measured bill</a></b><span>The catalogue lists “Simplify BOQ And Projects” as a learning outcome rather than one of the five videos. The model prices itself: quantities from geometry, rates from the brief, printed as Q-401. Skill <a href="/skills/04-boq-takeoff">04-boq-takeoff</a>.</span></div></li>
+    <li data-wf="1-massing"><div><b><a href="/examples/1-massing.html">Workflow Example #1 and Workflow Example #2 — AI visualisation from images, CAD → BIM model</a></b><span>A 2D plan image becomes a 3D plate (the visualisation) and an editable model with rooms, columns, grid, beams and slab. Skill <a href="/skills/02-massing-from-plan">02-massing-from-plan</a>.</span></div></li>
+    <li data-wf="3-interiors"><div><b>Workflow Example #3 — <a href="/examples/3-interiors.html">Interior archviz walkthrough</a></b><span>Furniture, partitions, door swing and finishes placed from room program — the interiors layer the walkthrough is set in. Skill <a href="/skills/06-interior-automation">06-interior-automation</a>.</span></div></li>
+    <li data-wf="2-documentation"><div><b>Workflow Example #4 — <a href="/examples/2-documentation.html">Documentation set</a></b><span>The “PSD file … under 20 minutes” promise, reproduced as the coordination plan plus six titled sheets with dimensions, tags, schedules and a measured bill. Skill <a href="/skills/03-documentation-sheets">03-documentation-sheets</a>.</span></div></li>
+    <li data-wf="4-walkthrough"><div><b>Workflow Example #5 — <a href="/examples/4-walkthrough.html">Walkthrough camera / 3D export</a></b><span>The camera path the “video output” is built from: a corridor-driven route with a look target, length, duration and eye height. Skill <a href="/skills/05-walkthrough-camera">05-walkthrough-camera</a>.</span></div></li>
+    <li data-wf="5-boq"><div><b>Also — the BOQ outcome — <a href="/examples/5-boq.html">Project tasks and the measured bill</a></b><span>The catalogue lists “Simplify BOQ And Projects” as a learning outcome rather than one of the five videos. The model prices itself: quantities from geometry, rates from the brief, printed as Q-401. Skill <a href="/skills/04-boq-takeoff">04-boq-takeoff</a>.</span></div></li>
   </ol>
   <h2>How this maps to the offer</h2>
   <p class="notes">The ad shows five demonstration videos. This repository answers all five with runnable pages: <b>#1</b> and <b>#2</b> are one run (a plan read as an image, emitted as a visual and as a model); <b>#3</b> is the interiors layer; <b>#4</b> is the sheet set; <b>#5</b> is the camera path. The BOQ page answers the ad's separate <em>Simplify BOQ And Projects</em> outcome. Every page below runs the same pipeline the app runs on <a href="/">the main console</a> — pick a fixture, press run, read the artefact. If a page is ever empty, the pipeline is broken and the site is lying, so the suite asserts every artefact is non-empty from a cold load.</p>
+<script>
+  // Each workflow reads its own plate, so the five tables differ. A page that
+  // claims an outcome and a table that shows the last movement of the model are
+  // the same claim: runnable, and measured.
+  const PLATES = { '1-massing': 'demo', '3-interiors': 'clinic', '2-documentation': 'mall', '4-walkthrough': 'stack', '5-boq': 'mall' };
+
+  const delta = (before, after) => {
+    const d = after - before;
+    const cls = d === 0 ? 'same' : d > 0 ? 'up' : 'down';
+    return `<span class="delta ${cls}">${d === 0 ? '=' : (d > 0 ? '+' : '') + d}</span>`;
+  };
+
+  (async () => {
+    const { runs } = await (await fetch('/runs')).json();
+    const recent = runs.slice(-24).reverse();
+    const meta = await Promise.all(recent.map(async (entry) => {
+      const id = entry?.id ?? entry;
+      const res = await fetch(`/run/${encodeURIComponent(id)}`);
+      return res.ok ? (await res.json()).run : null;
+    }));
+    const by = new Map();
+    for (const r of meta.filter(Boolean)) {
+      if (!by.has(r.fixture)) by.set(r.fixture, []);
+      by.get(r.fixture).push(r.id);
+    }
+
+    for (const [wf, plate] of Object.entries(PLATES)) {
+      const host = document.querySelector(`li[data-wf="${wf}"]`);
+      if (!host) continue;
+      const box = document.createElement('div');
+      box.className = 'move';
+      host.appendChild(box);
+
+      const ids = by.get(plate) ?? [];
+      if (ids.length < 2) {
+        box.innerHTML = `<span class="quiet">${plate}: run it twice to record a movement.</span>`;
+        continue;
+      }
+
+      const res = await fetch(`/runs/diff?a=${encodeURIComponent(ids[1])}&b=${encodeURIComponent(ids[0])}`);
+      if (!res.ok) continue;
+      const { diff } = await res.json();
+      const e = diff.elements;
+
+      box.innerHTML = `<table>
+        <thead><tr><th>${plate}</th><th class="n">before</th><th class="n">after</th><th class="n">Δ</th></tr></thead>
+        <tbody>
+          <tr><td>elements</td><td class="n">${e.before}</td><td class="n">${e.after}</td><td class="n">${delta(e.before, e.after)}</td></tr>
+          <tr><td>clashes</td><td class="n">${diff.clashes.before}</td><td class="n">${diff.clashes.after}</td><td class="n">${delta(diff.clashes.before, diff.clashes.after)}</td></tr>
+          <tr><td>resolved</td><td class="n">—</td><td class="n">${(diff.clashes.resolved ?? []).length}</td><td class="n">—</td></tr>
+          <tr><td>opened</td><td class="n">—</td><td class="n">${(diff.clashes.opened ?? []).length}</td><td class="n">—</td></tr>
+        </tbody>
+      </table>
+      <a href="/compare-page#a=${encodeURIComponent(ids[1])}&b=${encodeURIComponent(ids[0])}">full diff</a>`;
+    }
+  })().catch(() => {});
+</script>
 </main>
 <footer>AEC Forge — catalogue parity demo. Six agents, seven sheets, one model.</footer>
 </body>

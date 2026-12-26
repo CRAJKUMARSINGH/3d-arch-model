@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AEC Forge — trend</title>
 <style>
-  :root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --bad:#be123c; --acc:#1d4ed8; }
+  :root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --bad:#be123c; --ok:#047857; --acc:#1d4ed8; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.5 ui-sans-serif, system-ui, sans-serif; color:var(--ink); }
   header { border-bottom:1px solid var(--line); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
@@ -25,6 +25,14 @@
   .empty { color:var(--mut); padding:30px 0; }
   .legend { display:flex; gap:16px; color:var(--mut); font-size:12px; margin:0 0 8px; }
   .legend b { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
+  .delta { font-variant-numeric:tabular-nums; font-weight:600; }
+  .delta.up { color:var(--bad); }
+  .delta.down { color:var(--ok); }
+  .delta.same { color:var(--mut); font-weight:400; }
+  td.hot { color:#b45309; font-weight:600; }
+  details { margin-top:12px; }
+  summary { cursor:pointer; font-size:12px; color:var(--acc); }
+  .fulldiff { font-size:12px; display:inline-block; margin-top:8px; color:var(--acc); }
 </style>
 </head>
 <body>
@@ -56,7 +64,7 @@
     </svg>`;
   }
 
-  fetch('/history.json').then((r) => r.json()).then(({ history, baseline }) => {
+  fetch('/history.json').then((r) => r.json()).then(async ({ history, baseline }) => {
     const ids = Object.keys(history);
     if (!ids.length) {
       out.textContent = 'No runs recorded. Use `npm run compare:history`.';
@@ -75,7 +83,7 @@
       const openRate = last.clashes ? (last.open / last.clashes) * 100 : 0;
       const head = last.commit?.sha ?? 'nogit';
 
-      return `<section>
+      return `<section data-plate="${id}">
         <h2>${id}</h2>
         <div class="meta">${series.length} runs · latest ${last.resolved} resolved, ${last.open} open (${openRate.toFixed(1)}%) · <code>${head}</code></div>
         <div class="legend"><span><b style="background:#047857"></b>resolved</span><span><b style="background:#be123c"></b>open</span><span><b style="background:#0f172a"></b>baseline</span></div>
@@ -83,7 +91,91 @@
         <table><thead><tr><th>when</th><th>commit</th><th class="n">fixed</th><th class="n">open</th><th class="n">open %</th><th class="n">total</th></tr></thead><tbody>${rows}</tbody></table>
       </section>`;
     }).join('');
+
+    // ---- movement ----
+    // The trend says where a plate is. This says which way it moved, and, where
+    // the run store holds two runs for the plate, prints the same tables the
+    // comparison dashboard prints — so the trend and the diff are one view.
+    const by = await runIndex().catch(() => new Map());
+    for (const [id, series] of Object.entries(history)) {
+      if (series.length > 1) await movement(id, series, by);
+    }
   });
+
+  const delta = (before, after) => {
+    const d = after - before;
+    const cls = d === 0 ? 'same' : d > 0 ? 'up' : 'down';
+    return `<span class="delta ${cls}">${d === 0 ? '=' : (d > 0 ? '+' : '') + d}</span>`;
+  };
+
+  const rows = (items, cols) => items.length
+    ? items.map((i) => `<tr>${cols(i)}</tr>`).join('')
+    : '<tr><td colspan="6" class="empty">none</td></tr>';
+
+  // Newest first, capped: the store is unbounded and the page only needs the
+  // recent end of it.
+  async function runIndex(cap = 24) {
+    const { runs } = await (await fetch('/runs')).json();
+    const recent = runs.slice(-cap).reverse();
+    const meta = await Promise.all(recent.map(async (entry) => {
+      const id = entry?.id ?? entry;
+      const res = await fetch(`/run/${encodeURIComponent(id)}`);
+      return res.ok ? (await res.json()).run : null;
+    }));
+    const by = new Map();
+    for (const r of meta.filter(Boolean)) {
+      if (!by.has(r.fixture)) by.set(r.fixture, []);
+      by.get(r.fixture).push(r.id);
+    }
+    return by;
+  }
+
+  async function movement(id, series, by) {
+    const host = out.querySelector(`section[data-plate="${CSS.escape(id)}"]`);
+    if (!host) return;
+    const [last, prev] = [series.at(-1), series.at(-2)];
+
+    const block = document.createElement('details');
+    block.innerHTML = `<summary>what moved since the previous recorded run</summary>
+      <table>
+        <thead><tr><th>measure</th><th class="n">previous</th><th class="n">latest</th><th class="n">Δ</th></tr></thead>
+        <tbody>
+          <tr><td>clashes</td><td class="n">${prev.clashes}</td><td class="n">${last.clashes}</td><td class="n">${delta(prev.clashes, last.clashes)}</td></tr>
+          <tr><td>fixed</td><td class="n">${prev.resolved}</td><td class="n">${last.resolved}</td><td class="n">${delta(prev.resolved, last.resolved)}</td></tr>
+          <tr><td>open</td><td class="n">${prev.open}</td><td class="n">${last.open}</td><td class="n">${delta(prev.open, last.open)}</td></tr>
+          <tr><td>total</td><td class="n">${prev.total.toFixed(2)}</td><td class="n">${last.total.toFixed(2)}</td><td class="n">${delta(prev.total, last.total)}</td></tr>
+        </tbody>
+      </table>`;
+    host.appendChild(block);
+
+    const ids = by.get(id) ?? [];
+    if (ids.length < 2) return;
+
+    const res = await fetch(`/runs/diff?a=${encodeURIComponent(ids[1])}&b=${encodeURIComponent(ids[0])}`);
+    if (!res.ok) return;
+    const { diff } = await res.json();
+    const e = diff.elements;
+    const resolved = diff.clashes.resolved ?? [];
+    const opened = diff.clashes.opened ?? [];
+
+    block.insertAdjacentHTML('beforeend', `
+      <table>
+        <thead><tr><th>element</th><th>family</th><th>type</th><th>change</th></tr></thead>
+        <tbody>
+          ${rows(e.added, (x) => `<td>${x.id}</td><td>${x.family}</td><td>${x.type}</td><td class="hot">added</td>`)}
+          ${rows(e.removed, (x) => `<td>${x.id}</td><td>${x.family}</td><td>${x.type}</td><td class="hot">removed</td>`)}
+          ${rows(e.moved, (x) => `<td>${x.id}</td><td>${x.family ?? '—'}</td><td>${x.type ?? '—'}</td><td>${Math.round(x.mm ?? 0)} mm</td>`)}
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>clash</th><th>service</th><th>host</th><th>severity</th><th>change</th></tr></thead>
+        <tbody>
+          ${rows(resolved, (c) => `<td>${c.id}</td><td>${c.serviceType}</td><td>${c.hostType}</td><td>${c.severity}</td><td style="color:var(--ok)">resolved</td>`)}
+          ${rows(opened, (c) => `<td>${c.id}</td><td>${c.serviceType}</td><td>${c.hostType}</td><td>${c.severity}</td><td style="color:var(--bad)">opened</td>`)}
+        </tbody>
+      </table>
+      <a class="fulldiff" href="/compare-page#a=${encodeURIComponent(ids[1])}&b=${encodeURIComponent(ids[0])}">full diff, both plates</a>`);
+  }
 </script>
 </body>
 </html>

@@ -418,3 +418,24 @@ word for word; the syllabus shows 5 modules · 19 lessons with the ad's locks; t
 the agent-activity strip and the run timer are real and reproducible; all five "Workflow Example" pages
 name their catalogue example; the six sheets export as PDF/CSV/XLSX with revisions; the resolver's
 accounting identity holds on every fixture; and the suite is deterministic and green in CI.
+
+## Build of record — week to backlog
+
+The week files under `weeks/` are the build order. Every closed backlog item is
+claimed by exactly one week, and `test/backlog.test.js` fails if an item is
+claimed twice, claimed by nothing, or claimed by a week that does not exist.
+
+| ID | Week | | ID | Week | | ID | Week |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B-01 | 06 | | B-10 | 07 | | B-19 | 11 |
+| B-02 | 07 | | B-11 | 02 | | B-20 | 12 |
+| B-03 | 07 | | B-12 | 02 | | B-21 | 11 |
+| B-04 | 05 | | B-13 | 10 | | B-22 | 11 |
+| B-05 | 05 | | B-14 | 04 | | B-23 | 13 |
+| B-06 | 07 | | B-15 | 09 | | B-24 | 13 |
+| B-07 | 03 | | B-16 | 09 | | B-25 | 14 |
+| B-08 | 04 | | B-17 | 08 | | | |
+| B-09 | 09 | | B-18 | 08 | | | |
+
+Weeks 01 and 15 close no engine item: 01 is the scaffold every item sits on, 15
+is the release that ships them.

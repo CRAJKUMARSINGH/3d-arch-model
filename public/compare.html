@@ -36,9 +36,16 @@
   th, td { text-align:left; padding:4px 8px; border-bottom:1px solid #f1f5f9; }
   th { color:var(--mut); font-weight:500; }
   td { font-variant-numeric:tabular-nums; }
-  tr.warn { background: #1a1408; }
-  td.hot { color: #f0b429; }
-  .dim { color: #5c6b7f; }
+  tr.warn { background: #fff7ed; }
+  td.hot { color: #b45309; font-weight: 600; }
+  .dim { color: #94a3b8; }
+  .delta { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .delta.up { color: var(--bad); }
+  .delta.down { color: var(--ok); }
+  .delta.same { color: var(--mut); font-weight: 400; }
+  .empty { color: var(--mut); font-size: 13px; padding: 10px 0; }
+  .guard { color: #92400e; font-size: 12px; }
+  figure:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   .run-diff { border-top:1px solid var(--line); margin-top:34px; padding-top:22px; }
   .run-diff h2 { font-family:Georgia, serif; font-size:20px; margin:0 0 4px; }
   .picker { display:flex; gap:14px; align-items:end; flex-wrap:wrap; margin:14px 0; }
@@ -91,6 +98,7 @@
       <label>after <select id="runB"></select></label>
       <button id="doDiff">Diff runs</button>
     </div>
+    <p id="guard" class="guard" hidden>Same run on both sides — the diff will be empty by construction.</p>
     <div id="diffOut" class="status">Pick two runs.</div>
   </section>
 </main>
@@ -167,61 +175,133 @@
   const runA = document.getElementById('runA');
   const runB = document.getElementById('runB');
   const diffOut = document.getElementById('diffOut');
+  const guard = document.getElementById('guard');
 
-  fetch('/runs').then((r) => r.json()).then(({ runs }) => {
-    const opts = runs.map((id) => `<option value="${id}">${id}</option>`).join('');
-    runA.innerHTML = opts;
-    runB.innerHTML = opts;
-    if (runs.length >= 2) {
-      runA.value = runs[runs.length - 2];
-      runB.value = runs[runs.length - 1];
+  // A run's label carries what tells it apart: plate, when, and how big. An id
+  // alone is unreadable two runs deep.
+  const label = (r) => `${r.id} · ${r.fixture ?? 'plate'} · ${new Date(r.at).toLocaleTimeString()} · ${r.elements} el`;
+  const fill = (sel, runs) => {
+    sel.innerHTML = runs.map((r) => `<option value="${r.id}">${label(r)}</option>`).join('');
+  };
+
+  async function loadRuns() {
+    const { runs } = await (await fetch('/runs')).json();
+    if (runs.length < 2) {
+      diffOut.textContent = 'Run the pipeline twice to store two runs to compare.';
+      return;
     }
-    if (runs.length < 2) diffOut.textContent = 'Run the pipeline twice to store two runs to compare.';
-  });
+    fill(runA, runs); fill(runB, runs);
+    // A shared link wins over the default of the last two runs.
+    const h = new URLSearchParams(location.hash.slice(1));
+    runA.value = runs.some((r) => r.id === h.get('a')) ? h.get('a') : runs[runs.length - 2].id;
+    runB.value = runs.some((r) => r.id === h.get('b')) ? h.get('b') : runs[runs.length - 1].id;
+    check();
+  }
 
-  // One plate of clash points, with the ones the diff cares about enlarged and
-  // coloured — resolved clashes on the before plate, opened ones on the after.
-  function plate(clashes, hot, colour) {
-    const list = clashes.filter((c) => c && c.at);
-    if (!list.length) return '<svg viewBox="0 0 200 140"></svg>';
-    const xs = list.map((c) => c.at.x), ys = list.map((c) => c.at.y);
+  const check = () => { guard.hidden = runA.value !== runB.value; };
+  runA.addEventListener('change', check);
+  runB.addEventListener('change', check);
+
+  // The stored clash record carries a service and a host id; its point is the
+  // clash centroid. Fall back to the element's own box centre, then to the
+  // run's plate centre, so a clash is never dropped off the plate for lack of a
+  // coordinate.
+  function centreOf(clash, run) {
+    if (clash.at) return clash.at;
+    const el = (run.model?.elements ?? run.snapshot ?? []).find((e) => e.id === (clash.serviceId ?? clash.service));
+    if (el) { const b = el.box ?? el; return { x: (b.x ?? 0) + (b.w ?? 0) / 2, y: (b.y ?? 0) + (b.d ?? 0) / 2 }; }
+    const plate = run.model?.plan?.plate;
+    return plate ? { x: plate.w / 2, y: plate.d / 2 } : { x: 0, y: 0 };
+  }
+
+  const clashKey = (c) => `${c.serviceId}|${c.hostId}`;
+
+  function plate(clashes, hot, colour, source) {
+    const pts = clashes.map((c) => ({ c, at: centreOf(c, source) }));
+    if (!pts.length) return '<svg viewBox="0 0 200 140"><text x="100" y="72" text-anchor="middle" font-size="9" fill="#94a3b8">no clashes</text></svg>';
+    const xs = pts.map((p) => p.at.x), ys = pts.map((p) => p.at.y);
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     const minY = Math.min(...ys), maxY = Math.max(...ys);
     const sx = (v) => 12 + ((v - minX) / ((maxX - minX) || 1)) * 176;
     const sy = (v) => 12 + ((v - minY) / ((maxY - minY) || 1)) * 116;
-    const dot = (c) => {
-      const on = hot.has(`${c.service}|${c.host}`);
-      return `<circle cx="${sx(c.at.x).toFixed(1)}" cy="${sy(c.at.y).toFixed(1)}" r="${on ? 3.6 : 1.8}" fill="${on ? colour : '#cbd5e1'}"><title>${c.id} · ${c.service} × ${c.host}</title></circle>`;
-    };
-    return `<svg viewBox="0 0 200 140">${list.map(dot).join('')}</svg>`;
+    return `<svg viewBox="0 0 200 140" role="img" aria-label="${pts.length} clashes">` +
+      pts.map(({ c, at }) => {
+        const on = hot.has(clashKey(c));
+        return `<circle cx="${sx(at.x).toFixed(1)}" cy="${sy(at.y).toFixed(1)}" r="${on ? 3.6 : 1.8}" fill="${on ? colour : '#cbd5e1'}">` +
+          `<title>${c.id} · ${c.serviceType} × ${c.hostType}${on ? ' · in this diff' : ''}</title></circle>`;
+      }).join('') + '</svg>';
   }
 
-  const keys = (list) => new Set(list.map((c) => `${c.service}|${c.host}`));
-  const listOf = (items, attr = (x) => x) =>
-    items.length ? items.slice(0, 12).map(attr).join(', ') + (items.length > 12 ? ` +${items.length - 12}` : '') : 'none';
+  const delta = (before, after) => {
+    const d = after - before;
+    const cls = d === 0 ? 'same' : d > 0 ? 'up' : 'down';
+    return `<span class="delta ${cls}">${d === 0 ? '=' : (d > 0 ? '+' : '') + d}</span>`;
+  };
+
+  const rows = (items, cols) => items.length
+    ? items.map((i) => `<tr>${cols(i)}</tr>`).join('')
+    : `<tr><td colspan="9" class="empty">none</td></tr>`;
 
   document.getElementById('doDiff').addEventListener('click', async () => {
     if (!runA.value || !runB.value) return;
+    history.replaceState(null, '', `#a=${encodeURIComponent(runA.value)}&b=${encodeURIComponent(runB.value)}`);
     diffOut.className = 'status';
     diffOut.textContent = 'Comparing…';
     const res = await fetch(`/runs/diff?a=${encodeURIComponent(runA.value)}&b=${encodeURIComponent(runB.value)}`);
     if (!res.ok) { diffOut.className = 'status bad'; diffOut.textContent = 'Unknown run.'; return; }
-    const { a, b, diff } = await res.json();
-    const resolved = diff.clashes.resolved, opened = diff.clashes.opened;
+
+    const body = await res.json();
+    // The stored clash record keys on service/host; the plates mark on ids, so
+    // give every clash the ids the key reads before anything is drawn.
+    const withIds = (list) => (list ?? []).map((c) => ({ ...c, serviceId: c.serviceId ?? c.service, hostId: c.hostId ?? c.host }));
+    const a = { ...body.a, clashesList: withIds(body.a.clashesList) };
+    const b = { ...body.b, clashesList: withIds(body.b.clashesList) };
+    const diff = { ...body.diff, clashes: { ...body.diff.clashes, resolved: withIds(body.diff.clashes.resolved), opened: withIds(body.diff.clashes.opened) } };
+    const resolved = diff.clashes.resolved;
+    const opened = diff.clashes.opened;
+    const e = diff.elements;
 
     diffOut.className = '';
     diffOut.innerHTML = `
       <div class="moves">
-        <div><b>${diff.elements.added.length}</b> added<small>${listOf(diff.elements.added)}</small></div>
-        <div><b>${diff.elements.removed.length}</b> removed<small>${listOf(diff.elements.removed)}</small></div>
-        <div><b>${diff.elements.moved.length}</b> moved<small>${listOf(diff.elements.moved, (m) => m.id)}</small></div>
-        <div><b>${resolved.length}</b> resolved / <b>${opened.length}</b> opened<small>clashes</small></div>
+        <div><b>${e.added.length}</b> added</div>
+        <div><b>${e.removed.length}</b> removed</div>
+        <div><b>${e.moved.length}</b> moved</div>
+        <div><b>${resolved.length}</b> resolved / <b>${opened.length}</b> opened</div>
       </div>
+
+      <table>
+        <thead><tr><th>measure</th><th>before</th><th>after</th><th>Δ</th></tr></thead>
+        <tbody>
+          <tr><td>elements</td><td>${e.before}</td><td>${e.after}</td><td>${delta(e.before, e.after)}</td></tr>
+          <tr><td>clashes</td><td>${diff.clashes.before}</td><td>${diff.clashes.after}</td><td>${delta(diff.clashes.before, diff.clashes.after)}</td></tr>
+        </tbody>
+      </table>
+
       <div class="plates">
-        <figure><figcaption>before — ${a.id} (${diff.elements.before} elements, ${diff.clashes.before} clashes)</figcaption>${plate(a.clashesList || [], keys(resolved), '#be123c')}</figure>
-        <figure><figcaption>after — ${b.id} (${diff.elements.after} elements, ${diff.clashes.after} clashes)</figcaption>${plate(b.clashesList || [], keys(opened), '#047857')}</figure>
-      </div>`;
+        <figure tabindex="0"><figcaption>before — ${a.id} (${e.before} elements, ${diff.clashes.before} clashes)</figcaption>${plate(a.clashesList ?? [], new Set(resolved.map(clashKey)), '#be123c', a)}</figure>
+        <figure tabindex="0"><figcaption>after — ${b.id} (${e.after} elements, ${diff.clashes.after} clashes)</figcaption>${plate(b.clashesList ?? [], new Set(opened.map(clashKey)), '#047857', b)}</figure>
+      </div>
+
+      <table>
+        <thead><tr><th>element</th><th>family</th><th>type</th><th>change</th></tr></thead>
+        <tbody>
+          ${rows(e.added, (x) => `<td>${x.id}</td><td>${x.family}</td><td>${x.type}</td><td class="hot">added</td>`)}
+          ${rows(e.removed, (x) => `<td>${x.id}</td><td>${x.family}</td><td>${x.type}</td><td class="hot">removed</td>`)}
+          ${rows(e.moved, (x) => `<td>${x.id}</td><td>${x.family ?? '—'}</td><td>${x.type ?? '—'}</td><td>${Math.round(x.mm ?? 0)} mm</td>`)}
+        </tbody>
+      </table>
+
+      <table>
+        <thead><tr><th>clash</th><th>service</th><th>host</th><th>severity</th><th>change</th></tr></thead>
+        <tbody>
+          ${rows(resolved, (c) => `<td>${c.id}</td><td>${c.serviceType}</td><td>${c.hostType}</td><td>${c.severity}</td><td style="color:var(--ok)">resolved</td>`)}
+          ${rows(opened, (c) => `<td>${c.id}</td><td>${c.serviceType}</td><td>${c.hostType}</td><td>${c.severity}</td><td style="color:var(--bad)">opened</td>`)}
+        </tbody>
+      </table>`;
   });
+
+  loadRuns();
 </script>
 </body>
 </html>

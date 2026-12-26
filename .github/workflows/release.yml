@@ -1,0 +1,138 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: version being released, matching package.json
+        required: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  gate:
+    name: release gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: install
+        run: npm ci || npm install
+
+      # The whole checklist that a machine can hold: suite, compare, version
+      # against the changelog, and the Limits parity rule. A boundary deleted
+      # quietly from README, or a struck one with no lifter, fails here.
+      - name: release check
+        run: npm run release
+
+      - name: tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p 'require("./package.json").version')"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::tag v$tag does not match package.json $pkg"
+            exit 1
+          fi
+
+      - name: nothing unshippable in the pack
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const files = JSON.parse(require("fs").readFileSync("pack.json","utf8"))[0].files.map(f => f.path);
+            const banned = ["runs/", "audio/", "CODE JUNCTION/", "compare-history.json", "pack.json"];
+            const hit = files.filter(f => banned.some(b => f === b || f.startsWith(b)));
+            if (hit.length) { console.error("packed but should not be:", hit); process.exit(1); }
+            console.log(files.length, "files packed");
+          '
+
+      - name: fresh clone smoke
+        run: |
+          git clone --depth=1 "https://github.com/${GITHUB_REPOSITORY}" /tmp/fresh
+          cd /tmp/fresh && npm ci || npm install
+          npm test
+          PORT=3311 npm start & sleep 3
+          curl -sf localhost:3311/ > /dev/null
+          curl -sf localhost:3311/fixtures > /dev/null
+          curl -sf -N -X POST localhost:3311/run -H 'content-type: application/json' \
+            -d '{"fixture":"demo"}' | grep -q 'event: done'
+
+      - name: artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: |
+            pack.json
+            compare-history.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+  # A green gate is not a release. This job reads the block the second reader
+  # filled at checklist step 12 and refuses to go on unless it is complete and
+  # signed — the pending line is the tag that was cut before the read.
+  signoff:
+    name: sign-off block
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the block exists and is signed
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          awk -v v="### v$version" 'index($0,v)==1{f=1} f&&/^### v/&&index($0,v)!=1{f=0} f' creat.md > signoff.md
+          if [ ! -s signoff.md ]; then
+            echo "::error::creat.md has no release block for v$version — fill it at checklist step 12"
+            exit 1
+          fi
+          for key in "Commit:" "Suite:" "Compare:" "Limits parity:" "Pack:" "Fresh clone:" "Signed:"; do
+            grep -qF -- "- $key" signoff.md || { echo "::error::sign-off block is missing '$key'"; exit 1; }
+          done
+          if grep -q 'second reader — pending' signoff.md; then
+            echo "::error::second reader is still pending (checklist step 8) — an early tag is recorded, not published"
+            exit 1
+          fi
+          grep -qE '^- Signed: author — .+ · second reader — .+' signoff.md \
+            || { echo "::error::Signed line needs both parties"; exit 1; }
+          echo "signed off:"; cat signoff.md
+
+      - name: keep the block as the release body
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-signoff-${{ github.ref_name }}
+          path: signoff.md
+          retention-days: 365
+
+  publish:
+    name: publish release notes
+    needs: signoff
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: body from the log, not from a blank box
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          awk -v v="### v$version" 'index($0,v)==1{f=1} f&&/^### v/&&index($0,v)!=1{f=0} f' creat.md \
+            | sed '1d' > notes.md
+          printf '\n---\n\nGate: `npm run release` green, fresh-clone smoke green, sign-off block in `creat.md`.\n' >> notes.md
+          gh release create "v$version" --title "v$version" --notes-file notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

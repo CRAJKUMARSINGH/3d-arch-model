@@ -177,6 +177,9 @@ $('run').addEventListener('click', async () => {
 });
 
 function handle(event, data) {
+  // The app tour (public/tour.js) follows the run by listening for this. The app
+  // is still driven by real clicks and real server events — the tour only watches.
+  window.dispatchEvent(new CustomEvent('aecforge:stage', { detail: { event, data } }));
   switch (event) {
     case 'planner:start': chip('plan', '2D → 3D', 'run'); break;
     case 'agent:start':

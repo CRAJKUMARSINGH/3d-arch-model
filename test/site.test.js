@@ -210,6 +210,8 @@ test('every internal link in the site pages resolves to a known route', () => {
   for (const page of [masterclass, syllabus, certificate, examplesIndex, ...examplePages]) {
     for (const [, href] of page.matchAll(/href="(\/[^"]*)"/g)) {
       const route = href.split(/[?#]/)[0];
+      // A script may build its href from a template; only static routes resolve.
+      if (route.includes('${')) continue;
       assert.ok(known.has(route), `unresolved internal link: ${href}`);
     }
   }

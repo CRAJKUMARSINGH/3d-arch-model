@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AEC Forge — guided tour</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    } }
+    </script>
+    <style>
+      body { padding-bottom: 88px; }
+      /* The region the tour is talking about, ringed so the eye lands on it. */
+      .tour-hit { outline: 2px solid #38bdf8; outline-offset: 3px; border-radius: 12px;
+        box-shadow: 0 0 0 6px rgba(56,189,248,.14); transition: box-shadow .3s, outline-color .3s; }
+
+      #gate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; text-align: center;
+        background: radial-gradient(90% 70% at 50% 40%, rgba(11,20,36,.94), rgba(4,8,16,.98)); }
+      #gate.hide { display: none; }
+      #gate h1 { font-family: Georgia, serif; font-weight: 400; font-size: 31px; margin: 0 0 10px; }
+      #gate p { max-width: 580px; margin: 0 auto 22px; color: #8b93a3; line-height: 1.6; }
+      #gate button { background: #2563eb; border: 0; color: #fff; padding: 12px 26px;
+        border-radius: 10px; font-size: 15px; font-weight: 600; }
+      #gate ol { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center;
+        max-width: 700px; margin: 26px auto 0; padding: 0; color: #8b93a3; font-size: 12px; }
+      #gate li { border: 1px solid #1b212b; border-radius: 99px; padding: 4px 12px; }
+
+      #tour { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: none;
+        align-items: center; gap: 16px; padding: 12px 20px; background: rgba(8,11,16,.94);
+        border-top: 1px solid #1b212b; backdrop-filter: blur(6px); }
+      #tour.on { display: flex; }
+      #tourStep { font-family: ui-monospace, monospace; font-size: 12px; color: #60a5fa; letter-spacing: 1px; }
+      #tourTitle { font-weight: 600; }
+      #tourDots { margin-top: 7px; }
+      #tourDots span { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+        background: #33465f; margin-right: 6px; }
+      #tourDots span.now { background: #38bdf8; box-shadow: 0 0 0 4px rgba(56,189,248,.2); }
+      #tourDots span.done { background: #22c55e; }
+      #tourText { flex: 1; margin: 0; color: #cbd5e1; }
+      #tourReplay { white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <strong>AEC Forge</strong>
+      <span class="sub">a guided tour of the app, end to end</span>
+      <a href="/walkthroughs">Walkthroughs</a>
+      <a href="/learn">Lessons</a>
+      <a href="/syllabus">Syllabus</a>
+      <a href="/examples/">Examples</a>
+      <a href="/masterclass">Masterclass</a>
+      <a href="/compare-page">Compare</a>
+      <a href="/history">History</a>
+    </header>
+
+    <main class="grid">
+      <aside class="col">
+        <section class="card">
+          <h2>1 · Plan intake</h2>
+          <div id="controls">
+            <label for="fixture">Plan</label>
+            <select id="fixture"></select>
+          </div>
+          <p id="planMeta" class="meta">No plan loaded.</p>
+        </section>
+
+        <section id="workflows" class="card">
+          <h2>Five workflows</h2>
+          <ol id="wfList"></ol>
+        </section>
+
+        <section class="card">
+          <h2>2 · Agents</h2>
+          <div id="agents" class="agents"></div>
+        </section>
+
+        <section class="card">
+          <h2>3 · Run</h2>
+          <button id="run" class="primary" disabled>Run coordination</button>
+          <p id="runMeta" class="meta"></p>
+        </section>
+      </aside>
+
+      <section class="col wide">
+        <div class="strip">
+          <span class="live"><i></i>LIVE</span>
+          <div id="activity" class="activity"></div>
+          <b id="timer" class="timer">00:00</b>
+        </div>
+        <div id="layers">
+          <label><input type="checkbox" data-layer="wall" checked> walls</label>
+          <label><input type="checkbox" data-layer="furniture" checked> furniture</label>
+          <label><input type="checkbox" data-layer="duct" checked> duct</label>
+          <label><input type="checkbox" data-layer="pipe" checked> pipe</label>
+          <label><input type="checkbox" data-clashes checked> clashes</label>
+        </div>
+        <div id="viewer" class="stage"></div>
+        <button id="play" disabled>Walkthrough</button>
+        <div id="walk-captions" class="walk-captions" aria-live="polite"></div>
+      </section>
+
+      <aside class="col">
+        <section class="card">
+          <h2>Coordination plan</h2>
+          <p id="coordMeta" class="meta">Not run yet.</p>
+        </section>
+        <section class="card">
+          <h2>Clashes</h2>
+          <ul id="clashes" class="list"></ul>
+        </section>
+        <section class="card">
+          <h2>BOQ</h2>
+          <p id="boqTotal" class="big">—</p>
+          <ul id="boq" class="list small"></ul>
+        </section>
+        <section class="card">
+          <h2>Sheets</h2>
+          <ul id="sheets" class="list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- The tour bar: what the app is doing right now, and a way to run it again. -->
+    <div id="tour">
+      <div>
+        <div><span id="tourStep"></span> <strong id="tourTitle"></strong></div>
+        <div id="tourDots"></div>
+      </div>
+      <p id="tourText"></p>
+      <button id="tourReplay">⟲ Replay</button>
+    </div>
+
+    <div id="gate">
+      <div>
+        <h1>AEC Forge — the app, end to end</h1>
+        <p>Watch the software work. It takes one floor plan, sends six agents at it in
+           parallel, coordinates them, resolves what it can and documents the rest —
+           sheets and a priced bill, then a walkthrough. One run, no hand-drawing.</p>
+        <button id="start" type="button">▶ Tour the app</button>
+        <ol>
+          <li>Plan intake</li><li>Six agents</li><li>Run the coordination</li>
+          <li>Clash detection</li><li>Resolve</li><li>Sheets</li>
+          <li>Bill of quantities</li><li>Walkthrough</li><li>Plan in, model out</li>
+        </ol>
+      </div>
+    </div>
+
+    <script type="module">
+      import './app.js';
+      import './tour.js';
+    </script>
+  </body>
+</html>

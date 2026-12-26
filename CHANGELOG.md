@@ -4,9 +4,21 @@ All notable changes to AEC Forge. The engine backlog IDs (B-01…B-25) and the
 catalogue items (C-01…C-08) are defined in [ACTION PLAN.md](ACTION PLAN.md) and
 [docs/backlog.md](docs/backlog.md).
 
+### The rule for Limits
+
+A release's `Limits` block lists every boundary the release ships with, in the
+README's order and its words. A boundary is never deleted quietly: the release
+that lifts it strikes it here and names the entry that lifted it. A release with
+a boundary missing from `Limits` is not releasable.
+
 ## [1.1.0] - 2026-12-26
 
 Tagged `v1.1.0`.
+
+> **Sign-off pending.** The second read (`docs/second-reader.md`, checklist step 8)
+> had not happened when this tag was cut. Suite green, compare within baseline,
+> limits parity 7 of 7 — one boundary struck and attributed, two lifted. Release
+> notes publish on signature; see the block in `creat.md`.
 
 Audio lessons and a narrated walkthrough, and four engine themes on top of the
 1.0.0 model: CAD round-trip, multi-storey levels, depth schedules and annotation,
@@ -47,12 +59,23 @@ the geometry round-trips back into CAD, and two stored runs can be diffed.
   stranding a line.
 - The audio codec is μ-law G.711 at 8 kHz, 4.6:1 against the previous PCM.
 - The issue set is ten sheets (three more schedules), not seven.
-- The 1.0.0 limit "one plate, one storey" is lifted: a plate stacks storeys.
 
 ### Fixed
 
 - `learn.html` carries all nineteen syllabus lessons instead of seven, and `syllabus.html`
   links each one to its anchor.
+
+### Limits
+
+In README order. Struck where this release lifts the boundary.
+
+1. ~~**Scope is a stack of rectilinear storeys.**~~ — lifted here; the plate stacks storeys (B-19 multi-storey levels).
+2. **The bill is measured, not tendered.** — unchanged.
+3. **Clash detection is axis-aligned.** — unchanged.
+4. **Enrolment and run history are in-memory / on-disk, not a database.** — unchanged.
+5. **The planner is deterministic by default.** — unchanged.
+6. ~~**DXF import reads `ENTITIES` and `BLOCKS`.**~~ — closed here; blocks explode through an affine matrix (B-11).
+7. ~~**The offline voice is telephone-grade.**~~ — lifted here; μ-law at 8 kHz with a formant synthesiser (B-25 audio).
 
 ## [1.0.0] - 2026-12-26
 
@@ -110,6 +133,12 @@ Gated by `npm test` → 234 pass / 0 fail and `npm run compare` within baseline.
 
 ### Limits
 
-One plate / one storey; a measured bill, not a tender; axis-aligned clash
-detection; in-memory enrolment; a deterministic planner by default. See
-[README.md](README.md#limits).
+The seven boundaries this release ships with, in README order.
+
+1. **Scope is a stack of rectilinear storeys.** — one plate, one storey at this release.
+2. **The bill is measured, not tendered.** — quantities from geometry, rates from the brief.
+3. **Clash detection is axis-aligned.** — boxes and swept polylines, no solid-BREP.
+4. **Enrolment and run history are in-memory / on-disk, not a database.** — both reset with the process.
+5. **The planner is deterministic by default.** — reproducible on purpose, not model-driven.
+6. **DXF import reads `ENTITIES` and `BLOCKS`.** — `ENTITIES` only at this release; `BLOCKS` is not exploded.
+7. **The offline voice is telephone-grade.** — no audio at all yet.

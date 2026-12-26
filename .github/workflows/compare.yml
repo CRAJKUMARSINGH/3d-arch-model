@@ -43,6 +43,11 @@ jobs:
       - name: unit and integration suite
         run: npm test
 
+      # A PR may not quietly drop a boundary: the README list, the newest
+      # changelog entry and the week map are held in step on every branch.
+      - name: limits and backlog parity
+        run: node --test test/limits.test.js test/backlog.test.js
+
       - name: exception budget against baseline
         run: npm run compare:history
 

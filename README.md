@@ -42,6 +42,12 @@ session cookie and a per-session run budget; an over-budget caller gets a `429`
 with `retryAfter`. A finished run is replayable at `GET /run/:id`, listed at
 `GET /runs`, and two runs diff at `GET /runs/diff?a=<id>&b=<id>`.
 
+The browser app drives the same pipeline end to end at `/`. `/walkthroughs` is a
+guided tour of that app: nine steps — plan intake, six agents, run, clash
+detection, resolve, sheets, bill of quantities, walkthrough, plan-in/model-out —
+driven by real clicks on the real UI and narrated from the run's own stage
+events, so what you watch is the software at work, not a mock.
+
 ## Sheets
 
 A finished run produces ten sheets, in order — a coordination plan plate first,
@@ -189,7 +195,7 @@ agree element-for-element.
 
 ## Tests
 
-Forty files, run with `npm test`. Nothing in the suite touches the network.
+Forty-five files, run with `npm test`. Nothing in the suite touches the network.
 `npm run compare` gates fixture regressions against `compare.baseline.json`;
 after a deliberate fixture change, re-cut the baseline with
 `npm run compare:update` — and only on `main`, which the guard enforces.
@@ -208,7 +214,8 @@ Shipped over 15 weeks, one branch per week, failing test first, never starting a
 week on a red gate. Content first (catalogue parity), then the engine backlog
 (B-01…B-25), then hardening and the 1.0.0 release. The plan of record is
 [ACTION PLAN.md](ACTION PLAN.md); the closed engine items are in
-[docs/backlog.md](docs/backlog.md).
+[docs/backlog.md](docs/backlog.md). The week-by-week build — branch, failing test,
+files and gate, one week per file — is the [weeks/](weeks/00-index.md) series.
 
 ## Standing orders
 

@@ -63,7 +63,7 @@ app.post('/run', requireSession, async (req, res) => {
   openStream(res);
   // A reconnect sends Last-Event-ID; frame numbering continues from there.
   const emit = emitter(res, { start: Number(req.headers['last-event-id']) || 0 });
-  try { await runPipeline(plan, (type, data) => { if (type === 'done') saveRun(data); emit(type, data); }); }
+  try { await runPipeline(plan, (type, data) => { if (type === 'done') saveRun({ ...data, fixture: req.body.fixture ?? null }); emit(type, data); }); }
   catch (err) { emit('error', { message: err.message }); }
   finally { res.end(); }
 });
@@ -75,7 +75,23 @@ app.get('/run/:id', (req, res) => {
   res.json({ run });
 });
 
-app.get('/runs', (_, res) => res.json({ runs: listRuns() }));
+// Each stored run is listed with what tells two of them apart — plate, when and
+// how big — so a picker can label its options without a second fetch per run.
+app.get('/runs', (_, res) => res.json({
+  runs: listRuns().map((id) => {
+    const run = loadRun(id) ?? {};
+    return {
+      id,
+      fixture: run.fixture ?? null,
+      at: run.savedAt ?? null,
+      elements: run.elements ?? 0,
+      clashes: run.clashes ?? 0,
+      resolved: run.resolved ?? 0,
+      open: run.open ?? 0,
+      total: run.boqTotal ?? 0
+    };
+  })
+}));
 
 // Week 5: two stored runs, compared — added/removed/moved elements and
 // resolved/opened clashes — read straight off what each run put on disk.
@@ -181,7 +197,7 @@ app.get('/skills/:name', (req, res) => {
   res.type('text/markdown').sendFile(join(here, '..', 'skills', `${name}.md`));
 });
 
-for (const page of ['learn', 'masterclass', 'syllabus', 'certificate', 'compare', 'history']) {
+for (const page of ['learn', 'masterclass', 'syllabus', 'certificate', 'compare', 'history', 'walkthroughs']) {
   app.get(page === 'compare' ? '/compare-page' : `/${page}`, (_, res) => res.sendFile(join(pub, `${page}.html`)));
 }
 

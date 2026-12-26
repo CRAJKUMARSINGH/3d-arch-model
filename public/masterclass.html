@@ -85,6 +85,17 @@
   ul.skills code { font-size:12px; color:var(--mut); }
   footer { border-top:1px solid var(--line); padding:24px 20px; color:var(--mut); font-size:13px; }
   nav a { color:var(--mut); text-decoration:none; margin-left:16px; font-size:14px; }
+  .wf-move { margin: 8px 0 0; width: 100%; border-collapse: collapse; font-size: 13px; }
+  .wf-move caption { text-align: left; color: var(--mut); font-size: 13px; padding: 0 0 6px; }
+  .wf-move th, .wf-move td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  .wf-move th { color: var(--mut); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .wf-move td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .wf-move .delta { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .wf-move .up { color: #be123c; }
+  .wf-move .down { color: #047857; }
+  .wf-move .same { color: var(--mut); font-weight: 400; }
+  .wf-move .quiet { color: var(--mut); }
+  .wf-move a { color: var(--acc); text-decoration: none; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -137,12 +148,17 @@
 
   <h2>The five workflows</h2>
   <ol class="wf">
-    <li><div><b>Plan to massing</b><span>Upload a floor plan, get a three-dimensional plate with rooms, columns and grid. Skill <code>02-massing-from-plan</code>.</span></div></li>
-    <li><div><b>Documentation set</b><span>Six sheets: GA plan, ceiling plan, framing, services, door schedule, bill of quantities. Skill <code>03-documentation-sheets</code>.</span></div></li>
-    <li><div><b>Interior automation</b><span>Furniture, partitions and door swing placed from room program. Skill <code>06-interior-automation</code>.</span></div></li>
-    <li><div><b>Walkthrough camera</b><span>A camera path through the resolved model. Skill <code>05-walkthrough-camera</code>.</span></div></li>
-    <li><div><b>Project tasks</b><span>Quantities and rates measured from geometry. Skill <code>04-boq-takeoff</code>.</span></div></li>
+    <li data-wf="1-massing"><div><b>Plan to massing</b><span>Upload a floor plan, get a three-dimensional plate with rooms, columns and grid. Skill <code>02-massing-from-plan</code>.</span></div></li>
+    <li data-wf="2-documentation"><div><b>Documentation set</b><span>Six sheets: GA plan, ceiling plan, framing, services, door schedule, bill of quantities. Skill <code>03-documentation-sheets</code>.</span></div></li>
+    <li data-wf="3-interiors"><div><b>Interior automation</b><span>Furniture, partitions and door swing placed from room program. Skill <code>06-interior-automation</code>.</span></div></li>
+    <li data-wf="4-walkthrough"><div><b>Walkthrough camera</b><span>A camera path through the resolved model. Skill <code>05-walkthrough-camera</code>.</span></div></li>
+    <li data-wf="5-boq"><div><b>Project tasks</b><span>Quantities and rates measured from geometry. Skill <code>04-boq-takeoff</code>.</span></div></li>
   </ol>
+  <table class="wf-move" id="wfMove">
+    <caption>What each workflow last moved, on its own plate — run it twice and the table has a delta.</caption>
+    <thead><tr><th>workflow</th><th>plate</th><th class="n">elements</th><th class="n">open</th><th class="n">Δ open</th><th></th></tr></thead>
+    <tbody><tr><td colspan="6" class="quiet">loading…</td></tr></tbody>
+  </table>
 
   <h2>What's included</h2>
   <div class="grid">
@@ -261,6 +277,61 @@
     } finally {
       document.getElementById('enrolBtn').disabled = false;
     }
+  });
+
+  // The five workflows, measured. Each row reads its own plate and the last two
+  // stored runs on it, so the table moves when the model moves.
+  const WFLOW = [
+    ['Plan to massing', 'demo', '1-massing'],
+    ['Documentation set', 'mall', '2-documentation'],
+    ['Interior automation', 'clinic', '3-interiors'],
+    ['Walkthrough camera', 'stack', '4-walkthrough'],
+    ['Project tasks', 'mall', '5-boq']
+  ];
+
+  const delta = (before, after) => {
+    const d = after - before;
+    const cls = d === 0 ? 'same' : d > 0 ? 'up' : 'down';
+    return `<span class="delta ${cls}">${d === 0 ? '=' : (d > 0 ? '+' : '') + d}</span>`;
+  };
+
+  (async () => {
+    const tbody = document.querySelector('#wfMove tbody');
+    const { runs } = await (await fetch('/runs')).json();
+    const recent = runs.slice(-24).reverse();
+    const meta = await Promise.all(recent.map(async (entry) => {
+      // /runs answers with run objects; a bare id still reads if a caller sends one.
+      const id = entry?.id ?? entry;
+      const res = await fetch(`/run/${encodeURIComponent(id)}`);
+      return res.ok ? (await res.json()).run : null;
+    }));
+    const by = new Map();
+    for (const r of meta.filter(Boolean)) {
+      if (!by.has(r.fixture)) by.set(r.fixture, []);
+      by.get(r.fixture).push(r.id);
+    }
+
+    const rows = await Promise.all(WFLOW.map(async ([name, plate, wf]) => {
+      const ids = by.get(plate) ?? [];
+      const link = `<a href="/examples/${wf}.html">run it</a>`;
+      if (ids.length < 2) {
+        return `<tr><td>${name}</td><td>${plate}</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>${link}</td></tr>`;
+      }
+      const res = await fetch(`/runs/diff?a=${encodeURIComponent(ids[1])}&b=${encodeURIComponent(ids[0])}`);
+      if (!res.ok) return `<tr><td>${name}</td><td>${plate}</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>${link}</td></tr>`;
+      const { a, b, diff } = await res.json();
+      return `<tr>
+        <td>${name}</td><td>${plate}</td>
+        <td class="n">${b.elements ?? '—'}</td>
+        <td class="n">${diff.clashes.after}</td>
+        <td class="n">${delta(diff.clashes.before, diff.clashes.after)}</td>
+        <td><a href="/compare-page#a=${encodeURIComponent(a.id)}&b=${encodeURIComponent(b.id)}">diff</a></td>
+      </tr>`;
+    }));
+
+    tbody.innerHTML = rows.join('');
+  })().catch(() => {
+    document.querySelector('#wfMove tbody').innerHTML = '<tr><td colspan="6" class="quiet">Run the pipeline to fill this in.</td></tr>';
   });
 </script>
 </body>

@@ -12,7 +12,8 @@
     "compare:update": "node scripts/compare.js --update",
     "compare:history": "node scripts/compare.js --history",
     "compare:seed": "node scripts/seed-history.js",
-    "audio:render": "node scripts/render-audio.js"
+    "audio:render": "node scripts/render-audio.js",
+    "release": "node scripts/release-check.js"
   },
   "dependencies": { "express": "^4.19.2" }
 }
