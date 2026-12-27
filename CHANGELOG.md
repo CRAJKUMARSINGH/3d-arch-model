@@ -11,6 +11,51 @@ README's order and its words. A boundary is never deleted quietly: the release
 that lifts it strikes it here and names the entry that lifted it. A release with
 a boundary missing from `Limits` is not releasable.
 
+## [1.2.0] - 2026-12-27
+
+Tagged `v1.2.0`.
+
+An accessibility and hardening pass on top of 1.1.0, and the testing and release
+tooling that proves it. Every page now opens with a skip link to its `<main>`,
+navigation is a labelled landmark, the enrolment gate and the quiz scores
+announce themselves, and a broad reduced-motion block stills animation for
+anyone who asks. Three learner personas and a declared coverage floor keep the
+learner surface honest.
+
+### Added
+
+- `test/a11y.test.js` — the skip link is the first thing in every page's `<body>`,
+  every skip target is `id="main"` (never `/#main`), every `<nav>` is labelled,
+  the gate is a `role="status"`, six quiz scores are `aria-live="polite"`, and all
+  three stylesheets carry reduced-motion and `:focus-visible` rules.
+- `test/personas.test.js` — visitor, learner and returning-learner journeys over a
+  declared learner-reachable surface, guarded by a 90% coverage floor.
+- A `.skip` link and `id="main"` on all sixteen page shells, `<nav aria-label="Primary">`
+  landmarks throughout, and a screen-reader-only drop target that still shows a focus ring.
+- `npm run test:coverage` — `node --test` with an enforced 90% line and function floor.
+
+### Changed
+
+- Accessibility and hardening are checked by the suite, not by eye: the a11y and
+  persona tests join the run (313 → 380 tests).
+
+### Fixed
+
+- The certificate print-button test no longer pins the literal `\n<main>` tag, so the
+  shell can carry an `id` without stranding the check.
+
+### Limits
+
+In README order. No boundary changed in this release.
+
+1. **Scope is a stack of rectilinear storeys.** — unchanged.
+2. **The bill is measured, not tendered.** — unchanged.
+3. **Clash detection is axis-aligned.** — unchanged.
+4. **Enrolment and run history are in-memory / on-disk, not a database.** — unchanged.
+5. **The planner is deterministic by default.** — unchanged.
+6. **DXF import reads `ENTITIES` and `BLOCKS`.** — unchanged.
+7. **The offline voice is telephone-grade.** — unchanged.
+
 ## [1.1.0] - 2026-12-26
 
 Tagged `v1.1.0`.

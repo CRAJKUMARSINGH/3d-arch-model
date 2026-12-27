@@ -3,6 +3,12 @@ runs/
 CODE JUNCTION/
 data/
 !data/.gitkeep
+compare-history.json
+
+# Rendered lesson audio ships in the repo but not in the npm tarball: the
+# transcripts are the source, the wavs are a derived bed. The release gate
+# (`scripts/release-check.js`) rejects a pack that carries it.
+audio/
 
 # The release-asset bundle built by `npm run audio:hq` is uploaded, not committed.
 audio-hq.zip
