@@ -73,3 +73,21 @@ test('the offer page names its own subject in the description', () => {
   assert.ok(meta, 'the offer page has no meta description');
   assert.match(meta[1], /masterclass/i, 'the offer description must say what the page is');
 });
+
+test('the offer page says what the repository is for, and that the lessons are written first', () => {
+  const offer = read('public/masterclass.html');
+  assert.match(offer, /<h2 id="repoFor">What this repository is for<\/h2>/, 'the positioning box is missing');
+  assert.match(offer, />Learning product</, 'the positioning box must name the learning product');
+  assert.match(offer, />Reference engine</, 'the positioning box must name the reference engine');
+  assert.match(offer, />Masterclass companion</, 'the positioning box must name the masterclass companion');
+
+  assert.match(offer, /class="written-first"/, 'the written-first callout is missing');
+  assert.match(offer, /speakers muted/, 'the written-first note must say the course works with speakers muted');
+  assert.match(offer, /enhancements, never the lesson/, 'the written-first note must say audio is an enhancement');
+
+  assert.match(offer, /href="\/learn"[^>]*>Open written lessons</, 'the written-lessons CTA is missing');
+  assert.match(offer, /href="\/"[^>]*>Open the app</, 'the app CTA is missing');
+  assert.match(offer, /<h2>Course syllabus <a class="h-link" href="\/learn">/, 'the syllabus heading must link the written lessons');
+  assert.match(offer, /<a class="h-link" href="\/syllabus">/, 'the syllabus heading must link the full syllabus');
+  assert.match(offer, /ground truth for rebuilding/, 'the skills section must name the six .md files as ground truth');
+});

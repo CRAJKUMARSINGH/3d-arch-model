@@ -99,6 +99,17 @@
   .wf-move .same { color: var(--mut); font-weight: 400; }
   .wf-move .quiet { color: var(--mut); }
   .wf-move a { color: var(--acc); text-decoration: none; font-size: 12px; }
+  .h-link { font-size: 14px; font-weight: 400; color: var(--acc); text-decoration: none; margin-left: 8px; white-space: nowrap; }
+  .h-link:hover { text-decoration: underline; }
+  .repo-note { border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin: 32px 0 8px; background: #f8fafc; }
+  .repo-note h2 { margin: 0 0 6px; }
+  .repo-note > p { margin: 0 0 14px; color: #334155; font-size: 15px; }
+  .repo-note ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .repo-note li { border-left: 3px solid var(--acc); padding: 8px 12px; background: #fff; }
+  .repo-note b { display: block; font-family: Georgia, serif; font-size: 15px; }
+  .repo-note span { color: var(--mut); font-size: 14px; }
+  .written-first { border-left: 3px solid #fcd34d; background: #fffbeb; padding: 12px 16px; margin: 0 0 20px; color: #334155; font-size: 15px; }
+  .written-first b { color: #b45309; }
 </style>
 </head>
 <body>
@@ -116,6 +127,8 @@
   <p class="lede">5 Practical AI Workflows for Architecture | 100+ Hours Saved | 5x Cost Savings | English</p>
   <div class="cta">
     <a href="https://lnkd.in/g_KaeQYx" target="_blank" rel="noopener">Register</a>
+    <a href="/learn">Open written lessons</a>
+    <a href="/">Open the app</a>
     <span class="cost"><b>$120</b><s>$500</s></span>
     <a href="/syllabus">Learn more</a>
   </div>
@@ -126,6 +139,16 @@
     <i>·</i><span>5x cost savings</span>
     <i>·</i><span>English</span>
   </div>
+
+  <section class="repo-note" aria-labelledby="repoFor">
+    <h2 id="repoFor">What this repository is for</h2>
+    <p>One repo, three jobs. The lessons teach the workflow, the engine runs it, and the masterclass walks the same five workflows through live.</p>
+    <ol>
+      <li><b>Learning product</b><span>Nineteen written lessons that stand on their own — read them, do them, and you have the workflow.</span></li>
+      <li><b>Reference engine</b><span>The real pipeline behind the lessons: six agents, clash checks, the ten sheets, the measured bill and the walkthrough camera.</span></li>
+      <li><b>Masterclass companion</b><span>The 3-hour session demonstrates the same five workflows this engine implements; the offer on this page is for that session.</span></li>
+    </ol>
+  </section>
 
   <h2>What you'll learn</h2>
   <ol class="learn">
@@ -139,8 +162,9 @@
     <li><b>Certification</b><span>If you attend the masterclass, you will get a masterclass certification for participation as well.</span></li>
   </ol>
 
-  <h2>Course syllabus</h2>
+  <h2>Course syllabus <a class="h-link" href="/learn">written lessons</a> <a class="h-link" href="/syllabus">full syllabus</a></h2>
   <p class="lede" style="font-size:16px">5 modules · 19 lessons</p>
+  <p class="written-first"><b>Written first.</b> Every lesson stands on its own — objectives, explanation, exercise, failure modes and a checkpoint, all on the page. You can finish the whole course with your speakers muted; the audio and narration are enhancements, never the lesson.</p>
   <ol class="syl">
     <li><b>Claude Code/ Codex Foundations for AEC Workflows</b><span>Set up the tools, the repo and the deterministic planner fallback.</span><span class="count">4 items</span></li>
     <li><b>From Brief to Editable 3D Model</b><span>Plan intake, massing, columns, beams and grid. Workflow one.</span><span class="count">4 items</span></li>
@@ -201,6 +225,7 @@
     <div class="card"><b>Reusable resources</b><span>The plan fixtures, the rate table and the six sheet generators, ready to drop into your own projects.</span></div>
     <div class="card"><b>Updated AI skills</b><span>Updated AI skills for architecture, design and engineering.</span></div>
   </div>
+  <p class="lede" style="font-size:15px">The six <code>.md</code> skills below are the reference implementation — the ground truth for rebuilding these Claude Code and Codex workflows in your own projects.</p>
   <ul class="skills">
     <li><a href="/skills/01-plan-intake" download>01-plan-intake.md</a> — the intake contract every agent trusts. <code>skills/01-plan-intake.md</code></li>
     <li><a href="/skills/02-massing-from-plan" download>02-massing-from-plan.md</a> — plan to plate to frame. <code>skills/02-massing-from-plan.md</code></li>
