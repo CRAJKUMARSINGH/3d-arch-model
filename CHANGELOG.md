@@ -1,8 +1,7 @@
 # Changelog
 
-All notable changes to AEC Forge. The engine backlog IDs (B-01…B-25) and the
-catalogue items (C-01…C-08) are defined in [ACTION PLAN.md](ACTION PLAN.md) and
-[docs/backlog.md](docs/backlog.md).
+All notable changes to AEC Forge. The engine backlog IDs (B-01…B-25) are defined
+in [docs/backlog.md](docs/backlog.md).
 
 ### The rule for Limits
 

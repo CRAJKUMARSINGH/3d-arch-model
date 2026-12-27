@@ -1,8 +1,8 @@
 # Build of record — AEC Forge
 
 Fifteen weeks, one branch per week, failing test first. This index is the order of
-record; `ACTION PLAN.md` carries the reasoning and `docs/backlog.md` the engine ids
-each week closes.
+record; each week's file below carries the reasoning and `docs/backlog.md` the
+engine ids each week closes.
 
 | week | branch | delivers | closes |
 | --- | --- | --- | --- |
