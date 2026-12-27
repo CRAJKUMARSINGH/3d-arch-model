@@ -121,13 +121,15 @@
   .lesson th { color:var(--amber); font-weight:600; }
   .lesson td { color:var(--dim); }
   .lesson .next { margin-top:56px; padding-top:24px; border-top:1px solid var(--rule); color:var(--dim); }
-  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+  :focus-visible { outline:2px solid var(--acc); outline-offset:2px; border-radius:6px; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
   @media (max-width:620px) { .lesson .scene .body { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
-<header><b>AEC Forge</b><nav><a href="/">App</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav></header>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+<header><b>AEC Forge</b><nav aria-label="Primary"><a href="/">App</a><a href="/syllabus">Syllabus</a><a href="/examples/">Examples</a><a href="/masterclass">Masterclass</a><a href="/compare-page">Compare</a><a href="/history">History</a></nav></header>
+<main id="main">
   <h1>Lessons</h1>
   <p class="lede">Six modules, in order. Each one ends with a file you can read and a sheet you can open.</p>
 
@@ -142,9 +144,9 @@
   </div>
 
   <div class="gate">
-    <span class="gate-state" id="gateState">Preview mode.</span>
+    <span class="gate-state" id="gateState" role="status">Preview mode.</span>
     <input id="refInput" type="text" placeholder="AEF-0001" aria-label="Enrolment reference">
-    <button id="unlock" type="button">Unlock</button>
+    <button id="unlock" type="button" aria-describedby="gateHint">Unlock</button>
   </div>
   <p class="gate-hint" id="gateHint">Module 1 and the resolver lesson are free previews. <a href="/masterclass">Register</a> to get an enrolment reference that unlocks the rest.</p>
 
@@ -243,7 +245,7 @@
         <label><input type="radio" name="q01c" value="2"> millimetres</label>
         <label><input type="radio" name="q01c" value="3"> pixels</label>
       </fieldset>
-      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score aria-live="polite"></span>
     </div>
     <label><input type="checkbox" data-done="01"> Module complete</label>
     </div>
@@ -332,7 +334,7 @@
         <label><input type="radio" name="q02c" value="2"> raise-into-void</label>
         <label><input type="radio" name="q02c" value="3"> lower</label>
       </fieldset>
-      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score aria-live="polite"></span>
     </div>
     <label><input type="checkbox" data-done="02"> Module complete</label>
     </div>
@@ -421,7 +423,7 @@
         <label><input type="radio" name="q03c" value="2"> 700 mm</label>
         <label><input type="radio" name="q03c" value="3"> 1000 mm</label>
       </fieldset>
-      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score aria-live="polite"></span>
     </div>
     <label><input type="checkbox" data-done="03"> Module complete</label>
     </div>
@@ -485,7 +487,7 @@
         <label><input type="radio" name="q04c" value="2"> only to materials</label>
         <label><input type="radio" name="q04c" value="3"> only to labour</label>
       </fieldset>
-      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score aria-live="polite"></span>
     </div>
     <label><input type="checkbox" data-done="04"> Module complete</label>
     </div>
@@ -550,7 +552,7 @@
         <label><input type="radio" name="q05c" value="2"> only at clashes</label>
         <label><input type="radio" name="q05c" value="3"> never — the camera moves constantly</label>
       </fieldset>
-      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score aria-live="polite"></span>
     </div>
     <label><input type="checkbox" data-done="05"> Module complete</label>
     </div>
@@ -628,7 +630,7 @@
         <label><input type="radio" name="q06c" value="2"> the rating of the room it opens into</label>
         <label><input type="radio" name="q06c" value="3"> no rating at all</label>
       </fieldset>
-      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score></span>
+      <button type="button" data-quiz-check>Check answers</button><span class="quiz-score" data-quiz-score aria-live="polite"></span>
     </div>
     <label><input type="checkbox" data-done="06"> Module complete</label>
     </div>

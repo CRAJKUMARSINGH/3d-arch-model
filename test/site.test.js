@@ -223,7 +223,7 @@ test('every internal link in the site pages resolves to a known route', () => {
 test('the certificate print button survives the preview swap', () => {
   // The preview replaces <main>'s children, so a print control inside <main>
   // would be destroyed and the reveal would throw — the bug the toolbar fixes.
-  const openMain = certificate.indexOf('\n<main>');
+  const openMain = certificate.search(/\n<main\b/);
   const button = certificate.indexOf('id="print"');
   assert.ok(openMain > 0 && button > 0 && button < openMain, 'the print button must be declared outside <main>, which the preview replaces');
   assert.ok(certificate.includes('id="toolbar"'), 'the print control must sit in a toolbar that outlives <main>');
