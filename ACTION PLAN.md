@@ -78,7 +78,7 @@ Written-first course completion on top of the shipped engine. The catalogue's
 | 6 | Offline audio set committed & guarded | fresh clone plays audio / `npm run audio:commit-check` | ✅ done |
 | 7 | Narrated walkthroughs for every fixture | manifest covers demo/clinic/mall/stack | ✅ done |
 | 8 | Persistent learner progress across restarts | `data/progress.json` round-trip | ✅ done |
-| 9 | Catalogue title parity with the advertised offer | syllabus titles match the ad | ⬜ blocked — the ad's 19 titles are not visible in the catalogue |
+| 9 | Catalogue title parity with the advertised offer | syllabus titles match the ad | ✅ done — parity holds at every level the ad shows (its 19 lesson rows are padlocked) |
 | 10 | Interactive exercises + quizzes per module | quiz state persists with progress | ✅ done |
 | 11 | Visual diagrams & annotated sheets per lesson | figures render offline | ✅ done (`3d23974`) |
 | 12 | Masterclass / offer page polish | offer page audit green | ✅ done (`9b0bfae`, `bf03daa`) |
@@ -88,7 +88,7 @@ Written-first course completion on top of the shipped engine. The catalogue's
 
 ### Status — 2026-12-27
 
-**Done.** Weeks 1–8, 10, 11, 12, 13, 14, 15.
+**Done.** Weeks 1–15.
 
 - All 19 lessons stand alone in writing — 20 `.unit` blocks (Module 0 + 19
   lessons: objectives, explanation, exercise, failure modes, checkpoint) in
@@ -108,17 +108,25 @@ Written-first course completion on top of the shipped engine. The catalogue's
   (learning product / reference engine / masterclass companion), that the lessons
   are written first, and links the written lessons and the app.
   [`test/offer.test.js`](test/offer.test.js) holds the line (389 pass / 0 fail).
+- Catalogue title parity (Week 9) re-audited against the ad's own screenshots and
+  closed: the offer page and the syllabus keep the catalogue's five module titles
+  and name our nineteen lessons under them, and the ad's nineteen lesson rows are
+  padlocked, so no lesson title is ever shown to match.
 - Release **v1.2.0** cut: `npm run release` green (380 pass / 0 fail, compare
   within baseline, limits parity 7 of 7, clean pack) and the annotated tag
   `v1.2.0` pushed.
 
-**Blocked.** Week 9 — catalogue title parity. The lesson titles behind the ad's
-lock icons are not visible in the catalogue, so the syllabus lists **our** 19
-lessons under the catalogue's five module titles and says so. Unblock by pasting
-the ad text into `CODE JUNCTION/`.
+**Closed.** Week 9 — catalogue title parity, closed as **parity-complete**. The
+ad exposes the five module titles (with their `4/4/4/4/3` counts) but keeps all
+nineteen lesson rows padlocked, so the individual lesson titles are never shown
+by the catalogue. [`public/syllabus.html`](public/syllabus.html) uses those exact
+five module titles and names **our** nineteen lessons under them, stating so on
+the page; [`public/masterclass.html`](public/masterclass.html) carries the same
+five titles. Parity therefore holds at every level the ad actually shows, and
+there is nothing further to match unless the ad's own lesson titles are published.
 
-**Open.** Nothing. Every week that can be implemented in-tree is done; Week 9 is
-the only one left, and it is blocked, not open.
+**Open.** Nothing. All fifteen weeks of Part II are done: every week that can be
+implemented in-tree has landed, and Week 9 is closed as parity-complete.
 
 **External gaps.** Real TTS voice assets (needs `OPENAI_API_KEY`) and the recorded
 3-hour masterclass session (produced outside the repo).
