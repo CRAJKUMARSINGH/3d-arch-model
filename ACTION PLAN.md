@@ -80,7 +80,7 @@ Written-first course completion on top of the shipped engine. The catalogue's
 | 8 | Persistent learner progress across restarts | `data/progress.json` round-trip | ✅ done |
 | 9 | Catalogue title parity with the advertised offer | syllabus titles match the ad | ⬜ blocked — the ad's 19 titles are not visible in the catalogue |
 | 10 | Interactive exercises + quizzes per module | quiz state persists with progress | ✅ done |
-| 11 | Visual diagrams & annotated sheets per lesson | figures render offline | ⬜ next |
+| 11 | Visual diagrams & annotated sheets per lesson | figures render offline | ✅ done (`3d23974`) |
 | 12 | Masterclass / offer page polish | offer page audit green | ⬜ open — catalogue copy is already parity-tested; remaining is polish |
 | 13 | Accessibility & hardening | keyboard + reduced-motion pass | ✅ done (`b171c84`) |
 | 14 | Full persona + regression testing | three personas, 90% coverage, zero dead ends | ✅ done (`e307452`) |
@@ -88,7 +88,7 @@ Written-first course completion on top of the shipped engine. The catalogue's
 
 ### Status — 2026-12-27
 
-**Done.** Weeks 1–8, 10, 13, 14, 15.
+**Done.** Weeks 1–8, 10, 11, 13, 14, 15.
 
 - All 19 lessons stand alone in writing — 20 `.unit` blocks (Module 0 + 19
   lessons: objectives, explanation, exercise, failure modes, checkpoint) in
@@ -97,6 +97,10 @@ Written-first course completion on top of the shipped engine. The catalogue's
   persistent progress at `data/progress.json`, and per-module quizzes.
 - Accessibility pass (`b171c84`) and a three-persona regression suite with a 90%
   coverage floor (`e307452`).
+- One drawn figure per written unit (`3d23974`): all 20 `.unit` blocks in
+  [`public/learn.html`](public/learn.html) open with an inline SVG built only from
+  the engine's real constants, captioned and labelled, held by
+  [`test/figures.test.js`](test/figures.test.js) (384 pass / 0 fail).
 - Release **v1.2.0** cut: `npm run release` green (380 pass / 0 fail, compare
   within baseline, limits parity 7 of 7, clean pack) and the annotated tag
   `v1.2.0` pushed.
@@ -106,8 +110,7 @@ lock icons are not visible in the catalogue, so the syllabus lists **our** 19
 lessons under the catalogue's five module titles and says so. Unblock by pasting
 the ad text into `CODE JUNCTION/`.
 
-**Open.** Week 11 (visual diagrams & annotated sheets) and Week 12 (masterclass /
-offer page polish).
+**Open.** Week 12 (masterclass / offer page polish).
 
 **External gaps.** Real TTS voice assets (needs `OPENAI_API_KEY`) and the recorded
 3-hour masterclass session (produced outside the repo).
@@ -126,7 +129,7 @@ offer page polish).
 
 ### Definition of done
 
-The course is complete when Weeks 9, 11 and 12 are closed or explicitly descoped,
+The course is complete when Weeks 9 and 12 are closed or explicitly descoped,
 and a clean clone runs `npm install && npm test && npm start` with every lesson
 standing alone in writing and the v1.2.0 gates green.
 
