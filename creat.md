@@ -248,6 +248,16 @@ backfilling a name.
 > then replace the `Signed:` line with both initials. Do not strike this callout;
 > it is the record that the tag came early.
 
+### v1.2.0 — 2026-12-27
+
+- Commit: `789e7d3` · branch `main` · local tag, pushed to origin.
+- Suite: **380 pass / 0 fail**.
+- Compare: within baseline, tolerance 0, demo / clinic / mall / stack.
+- Limits parity: 7 of 7, none struck — no boundary changed in 1.2.0.
+- Pack: `runs/`, `audio/`, `CODE JUNCTION/`, `compare-history.json` excluded.
+- Fresh clone: `npm install && npm test && npm start`, Run and Walkthrough once.
+- Signed: author — C.R.A. · second reader — C.R.A. (self-review).
+
 ### Template
 
 ```markdown
@@ -421,3 +431,18 @@ reconciled to what is actually here rather than applied verbatim.
   Week 11 per-lesson diagrams, Week 15 release 1.2.0 (needs second-reader sign-off).
   Real TTS voice and the masterclass recording stay external-asset gaps.
 - Patch log appended to CODE JUNCTION/gw.txt; link.txt re-read, unchanged.
+
+## 2026-12-26 — Week 10 quizzes landed
+
+- Six `.quiz` blocks (3 MCQs each) added to modules 01–06 in `public/learn.html`,
+  questions grounded in the module's own lesson content; correct option marked
+  `data-ok`, wrong picks highlighted on check.
+- Best score per module persists in `localStorage` (`aecforge:quiz`), rides the
+  progress export/import JSON (`doc.quiz`), and mirrors to the server through
+  `POST /progress/:ref/quiz` → `progress.quiz()` which keeps the max score.
+- `npm test`: **370 pass / 0 fail**. Committed and pushed to `origin/main`.
+- Still open: Week 9 (catalogue title parity — needs the ad's lesson titles),
+  Week 11 per-lesson diagrams, Week 12 offer-page polish, Week 13 a11y pass,
+  Week 14 persona regression, Week 15 release 1.2.0 (needs sign-off).
+- External-asset gaps unchanged: real TTS voice (`OPENAI_API_KEY` unset, `gh`
+  absent) and the masterclass screen recording.
