@@ -446,3 +446,17 @@ reconciled to what is actually here rather than applied verbatim.
   Week 14 persona regression, Week 15 release 1.2.0 (needs sign-off).
 - External-asset gaps unchanged: real TTS voice (`OPENAI_API_KEY` unset, `gh`
   absent) and the masterclass screen recording.
+
+## 2026-12-27 - standing-order sweep: W10-W15 all verified green
+- Re-verified the concurrent session's landings at HEAD 012d0e3: Week 10 quizzes,
+  Week 13 test/a11y.test.js, Week 14 test/personas.test.js + npm run test:coverage,
+  Week 15 release v1.2.0 (package.json + CHANGELOG parity, signed tag v1.2.0 on d72da1e),
+  Week 11 test/figures.test.js (20 accessible inline SVG figures), Week 12
+  test/offer.test.js (skip-link parking + per-page meta descriptions).
+- Gates re-run via npm run course:smoke: 388 pass / 0 fail, npm run compare within
+  baseline (tolerance 0, demo/clinic/mall/stack), audio:commit-check OK.
+- Only Week 9 (catalogue title parity) remains open, blocked on the advertised lesson
+  titles; the lnkd.in link cannot be read from this machine. External-asset gaps
+  unchanged: real TTS voice (OPENAI_API_KEY unset, gh absent) and the masterclass
+  recording.
+- Patch log appended to CODE JUNCTION/gw.txt; link.txt re-read, unchanged.
