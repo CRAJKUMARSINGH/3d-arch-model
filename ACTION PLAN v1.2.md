@@ -1,5 +1,9 @@
 # ACTION PLAN v1.2 — written-first course completion
 
+> **Historical.** Superseded by [`ACTION PLAN.md`](ACTION PLAN.md), the single
+> source of truth, which carries the same 15-week course plan with its true
+> status. Kept for the record.
+
 Source: `CODE JUNCTION/gw.txt` (15-week plan, written 2026-12-26).
 
 ## Core principle

@@ -111,6 +111,9 @@
   .lesson button:disabled { opacity:.4; cursor:default; }
   .lesson .legend { display:flex; gap:18px; font-size:12px; color:var(--dim); margin-top:10px; flex-wrap:wrap; }
   .lesson .swatch { display:inline-block; width:10px; height:10px; margin-right:6px; vertical-align:middle; }
+  .unit .fig { margin:0 0 14px; }
+  .unit .fig svg { display:block; width:100%; max-width:420px; height:auto; background:#0f151d; border:1px solid #1e2836; border-radius:6px; }
+  .unit .fig figcaption { margin-top:6px; font-size:12px; color:#8b9bb0; }
   .lesson pre { background:#0a0e14; border:1px solid var(--rule); padding:16px; overflow-x:auto; font-size:13px; }
   .lesson pre code { background:none; padding:0; color:var(--ink); }
   .lesson .c { color:#5c6b7f; }
@@ -154,6 +157,33 @@
     <h2>0 — Tour the app <em>orientation</em></h2>
     <p>Four minutes inside the software itself: plan intake, six agents, clash detection, resolution, sheets, bill and walkthrough — driven by real clicks on the real UI.</p>
     <div class="unit">
+      <figure class="fig">
+        <svg role="img" aria-label="Nine-stage tour flowing left to right: plan intake, six agents, the run, clash detection, resolution, the sheets, the bill, the walkthrough, and plan-in model-out." viewBox="0 0 420 180">
+          <defs><marker id="fm0" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b9bb0"/></marker></defs>
+          <g font-family="ui-monospace, monospace" font-size="11" fill="#e8edf4">
+            <rect x="10" y="22" width="72" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="46" y="41" text-anchor="middle">1 intake</text>
+            <rect x="92" y="22" width="72" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="128" y="41" text-anchor="middle">2 agents</text>
+            <rect x="174" y="22" width="72" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="210" y="41" text-anchor="middle">3 run</text>
+            <rect x="256" y="22" width="72" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="292" y="41" text-anchor="middle">4 clash</text>
+            <rect x="338" y="22" width="72" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="374" y="41" text-anchor="middle">5 resolve</text>
+            <rect x="10" y="122" width="91" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="55" y="141" text-anchor="middle">6 sheets</text>
+            <rect x="113" y="122" width="91" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="158" y="141" text-anchor="middle">7 bill</text>
+            <rect x="216" y="122" width="91" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="261" y="141" text-anchor="middle">8 walk</text>
+            <rect x="319" y="122" width="91" height="30" rx="4" fill="none" stroke="#58a6ff"/><text x="364" y="141" text-anchor="middle">9 model</text>
+          </g>
+          <g stroke="#8b9bb0" stroke-width="1.5" fill="none">
+            <line x1="82" y1="37" x2="90" y2="37" marker-end="url(#fm0)"/>
+            <line x1="164" y1="37" x2="172" y2="37" marker-end="url(#fm0)"/>
+            <line x1="246" y1="37" x2="254" y2="37" marker-end="url(#fm0)"/>
+            <line x1="328" y1="37" x2="336" y2="37" marker-end="url(#fm0)"/>
+            <path d="M374,52 L374,92 L55,92 L55,120" marker-end="url(#fm0)"/>
+            <line x1="101" y1="137" x2="111" y2="137" marker-end="url(#fm0)"/>
+            <line x1="204" y1="137" x2="214" y2="137" marker-end="url(#fm0)"/>
+            <line x1="307" y1="137" x2="317" y2="137" marker-end="url(#fm0)"/>
+          </g>
+        </svg>
+        <figcaption>Nine stages, left to right.</figcaption>
+      </figure>
       <p><b>Objectives</b> — see the whole surface once before studying it: intake a plan, watch six agents build a model, find and resolve clashes, read the sheets and the bill, and take the narrated walkthrough.</p>
       <p><b>What the tour shows</b> — nine steps driven by real clicks on the real app: plan intake, the six agents, the run, clash detection, resolution, the sheets, the bill of quantities, the walkthrough camera, and plan-in/model-out. It narrates the run's own stage events, so what you watch is the software working, not a mock.</p>
       <p class="try"><b>Try it:</b> open <a href="/walkthroughs">/walkthroughs</a>, press the gate, and let it click through a full run on the demo plate. Then open <a href="/">the app</a> and press Run yourself.</p>
@@ -173,6 +203,24 @@
       <p>Install, then run <code>npm test</code> and <code>npm start</code>. The engine runs offline — no API key required.</p>
       <div class="player" data-audio="1-1-install-and-first-run" data-src="/audio/1-1-install-and-first-run.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="Boot flow: npm install, then npm test, then npm start, then the app served on port 3000, all offline." viewBox="0 0 420 180">
+            <defs><marker id="fm11" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b9bb0"/></marker></defs>
+            <g font-family="ui-monospace, monospace" font-size="11" fill="#e8edf4">
+              <rect x="10" y="70" width="88" height="40" rx="4" fill="none" stroke="#f0b429"/><text x="54" y="94" text-anchor="middle">npm install</text>
+              <rect x="112" y="70" width="88" height="40" rx="4" fill="none" stroke="#58a6ff"/><text x="156" y="94" text-anchor="middle">npm test</text>
+              <rect x="214" y="70" width="88" height="40" rx="4" fill="none" stroke="#58a6ff"/><text x="258" y="94" text-anchor="middle">npm start</text>
+              <rect x="316" y="70" width="88" height="40" rx="4" fill="none" stroke="#3fb950"/><text x="360" y="94" text-anchor="middle">:3000</text>
+            </g>
+            <g stroke="#8b9bb0" stroke-width="1.5" fill="none">
+              <line x1="98" y1="90" x2="110" y2="90" marker-end="url(#fm11)"/>
+              <line x1="200" y1="90" x2="212" y2="90" marker-end="url(#fm11)"/>
+              <line x1="302" y1="90" x2="314" y2="90" marker-end="url(#fm11)"/>
+            </g>
+            <text x="210" y="140" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">offline, no API key</text>
+          </svg>
+          <figcaption>Install, test, start, serve.</figcaption>
+        </figure>
         <p><b>Objectives</b> — install the repo and prove it runs: dependencies, the whole test suite, and the server on port 3000 — with no API key and no network.</p>
         <p><b>Explanation</b> — AEC Forge is a single Node.js/Express app. <code>npm install</code> pulls one dependency (express); <code>npm test</code> runs the whole suite offline; <code>npm start</code> serves the app and API on <code>http://localhost:3000</code>. Everything downstream — fixtures, skills, audio — is already in the repo.</p>
         <p class="try"><b>Try it:</b> run <code>npm install && npm test && npm start</code>, then open <code>http://localhost:3000</code> and press Run on the demo plate.</p>
@@ -185,6 +233,21 @@
       <p>Where the engine, the skills and the fixtures live, and how a plan reaches intake.</p>
       <div class="player" data-audio="1-2-repo-and-skill-layout" data-src="/audio/1-2-repo-and-skill-layout.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="Repository layout: server, skills, fixtures and tests folders, with a plan arrow entering server intake." viewBox="0 0 420 180">
+            <defs><marker id="fm12" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f0b429"/></marker></defs>
+            <text x="12" y="48" font-family="ui-monospace, monospace" font-size="11" fill="#f0b429">plan</text>
+            <path d="M16,56 L62,80" stroke="#f0b429" stroke-dasharray="4 3" fill="none" marker-end="url(#fm12)"/>
+            <g font-family="ui-monospace, monospace" font-size="11" fill="#e8edf4">
+              <rect x="40" y="82" width="80" height="36" rx="4" fill="none" stroke="#58a6ff"/><text x="80" y="105" text-anchor="middle">server/</text>
+              <rect x="135" y="82" width="80" height="36" rx="4" fill="none" stroke="#58a6ff"/><text x="175" y="105" text-anchor="middle">skills/</text>
+              <rect x="230" y="82" width="80" height="36" rx="4" fill="none" stroke="#58a6ff"/><text x="270" y="105" text-anchor="middle">fixtures/</text>
+              <rect x="325" y="82" width="80" height="36" rx="4" fill="none" stroke="#58a6ff"/><text x="365" y="105" text-anchor="middle">tests/</text>
+            </g>
+            <text x="210" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">plan to intake to model to sheets</text>
+          </svg>
+          <figcaption>Where the engine, skills, fixtures and tests live.</figcaption>
+        </figure>
         <p><b>Objectives</b> — know where everything lives: the engine under <code>server/</code>, the six skill files under <code>skills/</code>, the fixtures, the tests, and how a plan travels from upload to sheets.</p>
         <p><b>Explanation</b> — a plan enters at <code>POST /plan/parse</code> or a fixture at <code>POST /run</code>; intake normalises it, six agents emit elements, clash detection pairs services against solids, the resolver ladder moves what it can, and drawings plus the bill come out the far end. The six files in <code>skills/</code> are the syllabus of record, served verbatim at <code>/skills/&lt;name&gt;</code>; the tests mirror them.</p>
         <p class="try"><b>Try it:</b> open <code>skills/01-plan-intake.md</code>, find its checkpoint command and run it; then fetch <code>/skills/01-plan-intake</code> from the running server.</p>
@@ -197,6 +260,16 @@
       <p>The contract every plan is normalised into: rooms, programs and a derived bounding box.</p>
       <div class="player" data-audio="1-3-the-plan-intake-contract" data-src="/audio/1-3-the-plan-intake-contract.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A room polygon labelled OFFICE inside a dashed derived bounding box, with its area recorded in square millimetres." viewBox="0 0 420 180">
+            <rect x="90" y="52" width="230" height="80" fill="none" stroke="#8b9bb0" stroke-dasharray="5 4"/>
+            <polygon points="112,80 300,60 316,116 128,128" fill="#58a6ff" fill-opacity="0.10" stroke="#58a6ff"/>
+            <text x="205" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#e8edf4">OFFICE</text>
+            <text x="90" y="44" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">derived bbox</text>
+            <text x="210" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#f0b429">area (mm²)</text>
+          </svg>
+          <figcaption>One room polygon, its derived box, its area.</figcaption>
+        </figure>
         <p><b>Objectives</b> — learn the one contract every plan lands on — rooms with programs, polygons, voids and a derived bounding box — and why garbage in is garbage out downstream.</p>
         <p><b>Explanation</b> — JSON and DXF both normalise to the same shape: each room carries an id, a program (guessed from its name by rule, or supplied), a polygon and optional holes; the bounding box is derived from the rooms, never supplied; areas are shoelace in mm². A room with no program is a hard failure, because the program decides its door rating on D-501 and its rate on Q-401.</p>
         <p class="try"><b>Try it:</b> <code>POST /plan/parse</code> a two-room JSON and read the returned <code>rooms</code>, <code>programs</code> and <code>bbox</code>; then submit one room with no program and read the error.</p>
@@ -209,6 +282,27 @@
       <p>Read a skill file end to end and run its checkpoint against the streamed pipeline.</p>
       <div class="player" data-audio="1-4-reading-a-run" data-src="/audio/1-4-reading-a-run.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A run event stream down time: planner, six agent frames, merge, clash found, resolve pass, done." viewBox="0 0 420 180">
+            <line x1="74" y1="20" x2="74" y2="168" stroke="#1e2836" stroke-width="2"/>
+            <g font-family="ui-monospace, monospace" font-size="11">
+              <circle cx="74" cy="24" r="3.5" fill="#f0b429"/><text x="86" y="28" fill="#f0b429">planner</text>
+              <circle cx="74" cy="38" r="3" fill="#58a6ff"/><text x="86" y="42" fill="#58a6ff">agent 1</text>
+              <circle cx="74" cy="52" r="3" fill="#58a6ff"/><text x="86" y="56" fill="#58a6ff">agent 2</text>
+              <circle cx="74" cy="66" r="3" fill="#58a6ff"/><text x="86" y="70" fill="#58a6ff">agent 3</text>
+              <circle cx="74" cy="80" r="3" fill="#58a6ff"/><text x="86" y="84" fill="#58a6ff">agent 4</text>
+              <circle cx="74" cy="94" r="3" fill="#58a6ff"/><text x="86" y="98" fill="#58a6ff">agent 5</text>
+              <circle cx="74" cy="108" r="3" fill="#58a6ff"/><text x="86" y="112" fill="#58a6ff">agent 6</text>
+              <circle cx="74" cy="124" r="3.5" fill="#e8edf4"/><text x="86" y="128" fill="#e8edf4">merge</text>
+              <circle cx="74" cy="140" r="3.5" fill="#f85149"/><text x="86" y="144" fill="#f85149">clash:found</text>
+              <circle cx="74" cy="156" r="3.5" fill="#f0b429"/><text x="86" y="160" fill="#f0b429">resolve:pass</text>
+              <circle cx="74" cy="170" r="3.5" fill="#3fb950"/><text x="86" y="174" fill="#3fb950">done</text>
+            </g>
+            <line x1="62" y1="38" x2="62" y2="108" stroke="#8b9bb0"/>
+            <text x="6" y="76" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">6 agents</text>
+          </svg>
+          <figcaption>The stage events in order, ending in done.</figcaption>
+        </figure>
         <p><b>Objectives</b> — read a streamed run like an engineer: the stage events in order, the done payload field by field, and the exception list before the headline numbers.</p>
         <p><b>Explanation</b> — a run emits <code>planner</code>, six <code>agent</code> stages, <code>merge</code>, <code>clash:found</code>, <code>resolve:pass</code> frames and finally <code>done</code> — which carries elements, clashes, resolved/open/reverted, passes, boqTotal, sheets, detect stats, the model and the clash list. Two runs of the same plate share a seed; only <code>ms</code> and the run id differ.</p>
         <p class="try"><b>Try it:</b> run the demo fixture, capture the event stream, and find the first exception reason in the done payload; then open sheet A-101 and match a door tag to D-501.</p>
@@ -261,6 +355,22 @@
       <p>Derive the floor plate, the grid and the bounding box from the rooms, never by hand.</p>
       <div class="player" data-audio="2-1-plate-to-rooms" data-src="/audio/2-1-plate-to-rooms.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A floor plate outline on the left becoming the same plate tiled into discrete rooms on the right." viewBox="0 0 420 180">
+            <defs><marker id="fm21" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b9bb0"/></marker></defs>
+            <rect x="20" y="56" width="130" height="84" fill="none" stroke="#e8edf4"/>
+            <text x="85" y="102" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#e8edf4">plate</text>
+            <line x1="158" y1="98" x2="206" y2="98" stroke="#8b9bb0" stroke-width="1.5" marker-end="url(#fm21)"/>
+            <rect x="214" y="56" width="176" height="84" fill="none" stroke="#e8edf4"/>
+            <g stroke="#58a6ff">
+              <line x1="272" y1="56" x2="272" y2="140"/>
+              <line x1="330" y1="56" x2="330" y2="140"/>
+              <line x1="214" y1="98" x2="390" y2="98"/>
+            </g>
+            <text x="302" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#58a6ff">rooms</text>
+          </svg>
+          <figcaption>The plate becomes tiled rooms with programs.</figcaption>
+        </figure>
         <p><b>Objectives</b> — turn the 2D plate into discrete rooms with programs and a derived bounding box, and read the first massing the moment the agents run.</p>
         <p><b>Explanation</b> — intake has already normalised the plan into rooms; massing derives the floor plate, the perimeter and the party walls from those rooms. The perimeter test comes from the bounding box, never from room order, and one wall is emitted per room edge keyed by sorted coordinates, so a shared edge appears once instead of twice. Walls are 150 thick and lift to the ceiling height for the level, and each room keeps the program intake gave it.</p>
         <p class="try"><b>Try it:</b> Run the demo plate and inspect the 3D view — floors, perimeter walls, party walls.</p>
@@ -273,6 +383,29 @@
       <p>Place columns on the grid and index the model so a clash search stays fast.</p>
       <div class="player" data-audio="2-2-grid-and-columns" data-src="/audio/2-2-grid-and-columns.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="Structural grid at six thousand centres with square columns of four hundred and fifty placed at the intersections." viewBox="0 0 420 180">
+            <g stroke="#1e2836">
+              <line x1="96" y1="26" x2="96" y2="146"/>
+              <line x1="180" y1="26" x2="180" y2="146"/>
+              <line x1="264" y1="26" x2="264" y2="146"/>
+              <line x1="96" y1="44" x2="264" y2="44"/>
+              <line x1="96" y1="86" x2="264" y2="86"/>
+              <line x1="96" y1="128" x2="264" y2="128"/>
+            </g>
+            <g fill="#f0b429">
+              <rect x="86" y="76" width="20" height="20"/><rect x="170" y="76" width="20" height="20"/><rect x="254" y="76" width="20" height="20"/>
+            </g>
+            <g stroke="#f0b429">
+              <line x1="96" y1="152" x2="96" y2="162"/>
+              <line x1="180" y1="152" x2="180" y2="162"/>
+              <line x1="96" y1="157" x2="180" y2="157"/>
+            </g>
+            <text x="192" y="161" font-family="ui-monospace, monospace" font-size="11" fill="#f0b429">6000</text>
+            <text x="286" y="90" font-family="ui-monospace, monospace" font-size="11" fill="#e8edf4">COL 450</text>
+          </svg>
+          <figcaption>Columns sit on the grid at 6000 centres.</figcaption>
+        </figure>
         <p><b>Objectives</b> — place columns on a structural grid and index the solids spatially so a clash search stays bounded even on the largest plate.</p>
         <p><b>Explanation</b> — the grid defaults to 6000 centres (a fixture may declare its own — the mall uses 8000), columns are 450 square and rise the level height, and every solid is bucketed into a spatial index so detection only tests nearby candidates. That candidate count is what <code>clash:found</code> reports, and it stays small because the index prunes by bounding box before any real test runs.</p>
         <p class="try"><b>Try it:</b> Read <code>grid.stats</code> on the <code>clash:found</code> event — candidates stay bounded on the mall plate.</p>
@@ -285,6 +418,24 @@
       <p>Extrude walls, columns and beams into an editable model, beams 600 deep under the slab.</p>
       <div class="player" data-audio="2-3-massing-extrusion" data-src="/audio/2-3-massing-extrusion.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A storey section: level height three thousand six hundred, slab two hundred thick, walls one hundred and fifty thick, ceiling at two thousand seven hundred and headroom two thousand four hundred." viewBox="0 0 420 180">
+            <line x1="36" y1="20" x2="268" y2="20" stroke="#e8edf4" stroke-dasharray="6 4"/>
+            <line x1="60" y1="62" x2="250" y2="62" stroke="#8b9bb0" stroke-dasharray="5 4"/>
+            <line x1="60" y1="78" x2="250" y2="78" stroke="#3fb950" stroke-dasharray="5 4"/>
+            <rect x="50" y="24" width="10" height="126" fill="none" stroke="#58a6ff"/>
+            <rect x="250" y="24" width="10" height="126" fill="none" stroke="#58a6ff"/>
+            <rect x="40" y="150" width="230" height="12" fill="#f0b429" fill-opacity="0.15" stroke="#f0b429"/>
+            <g font-family="ui-monospace, monospace" font-size="11">
+              <text x="276" y="24" fill="#e8edf4">LEVEL_H 3600</text>
+              <text x="276" y="66" fill="#8b9bb0">CEIL_H 2700</text>
+              <text x="276" y="82" fill="#3fb950">HEADROOM 2400</text>
+              <text x="40" y="178" fill="#58a6ff">WALL_T 150</text>
+              <text x="150" y="178" fill="#f0b429">SLAB_T 200</text>
+            </g>
+          </svg>
+          <figcaption>Storey heights and thicknesses in section.</figcaption>
+        </figure>
         <p><b>Objectives</b> — extrude the 2D massing into an editable 3D model — walls, columns and beams — and know the heights that make it a real section.</p>
         <p><b>Explanation</b> — walls lift storey by storey (level height 3600, wall thickness 150), columns are 450 square up the level, and beams are drawn 600 deep under the slab so a ceiling void is left above them. That void is where services are meant to route, so the beam depth is not cosmetic: set it wrong and you either hide clashes or invent them. Every element stays editable because each carries its own id, level and discipline.</p>
         <p class="try"><b>Try it:</b> Compare beam positions on S-201 against the ceiling void on A-102.</p>
@@ -297,6 +448,20 @@
       <p>Coordinate six agents on one model through the ladder resolver, deterministically.</p>
       <div class="player" data-audio="2-4-determinism-and-seeds" data-src="/audio/2-4-determinism-and-seeds.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="Two runs of the same plate with the same seed producing identical element counts." viewBox="0 0 420 180">
+            <text x="46" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#e8edf4">run A</text>
+            <text x="314" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#e8edf4">run B</text>
+            <text x="46" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#f0b429">seed</text>
+            <text x="314" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#f0b429">seed</text>
+            <rect x="20" y="62" width="52" height="70" fill="#58a6ff" fill-opacity="0.15" stroke="#58a6ff"/>
+            <rect x="288" y="62" width="52" height="70" fill="#58a6ff" fill-opacity="0.15" stroke="#58a6ff"/>
+            <text x="46" y="152" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">elements</text>
+            <text x="314" y="152" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">elements</text>
+            <text x="180" y="112" text-anchor="middle" font-family="ui-monospace, monospace" font-size="28" fill="#3fb950">=</text>
+          </svg>
+          <figcaption>Same seed, identical element counts.</figcaption>
+        </figure>
         <p><b>Objectives</b> — understand why the same plan always produces the same model, and use that to compare runs instead of eyeballing them.</p>
         <p><b>Explanation</b> — each run is seeded from the plan, so room order, agent output and the resolver's choices are reproducible; only <code>ms</code> and the run id differ between two runs of the same plate. That is what makes <code>npm run compare</code> meaningful — a diff of two <code>done</code> payloads is a real signal, not noise. The resolver is bounded (at most six passes, with a per-element move budget), so a run always terminates.</p>
         <p class="try"><b>Try it:</b> Run the same fixture twice and diff the two <code>done</code> payloads — the seed must match.</p>
@@ -350,6 +515,22 @@
       <p>Ten titled sheets, each a pure function of the model, so a sheet cannot drift from the geometry it draws.</p>
       <div class="player" data-audio="3-1-sheet-set-and-title-blocks" data-src="/audio/3-1-sheet-set-and-title-blocks.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A titled sheet with a title block, the set running from C-001 at one end through Q-401 at the other, ten sheets in all." viewBox="0 0 420 180">
+            <rect x="30" y="30" width="230" height="120" fill="none" stroke="#e8edf4"/>
+            <rect x="160" y="118" width="100" height="32" fill="none" stroke="#58a6ff"/>
+            <line x1="160" y1="130" x2="260" y2="130" stroke="#58a6ff"/>
+            <line x1="160" y1="142" x2="260" y2="142" stroke="#58a6ff"/>
+            <text x="210" y="112" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">title block</text>
+            <g font-family="ui-monospace, monospace" font-size="11">
+              <text x="286" y="60" fill="#e8edf4">C-001</text>
+              <text x="286" y="86" fill="#8b9bb0">…</text>
+              <text x="286" y="112" fill="#e8edf4">Q-401</text>
+              <text x="286" y="140" fill="#f0b429">10 sheets</text>
+            </g>
+          </svg>
+          <figcaption>The sheet set from C-001 through Q-401.</figcaption>
+        </figure>
         <p><b>Objectives</b> — know the ten sheets, what each one draws, and why a sheet is a pure function of the model rather than a drawing someone keeps in step by hand.</p>
         <p><b>Explanation</b> — a run emits ten titled sheets: C-001 coordination, A-101 general arrangement, A-102 reflected ceiling, S-201 framing, M-301 services, D-501 doors, W-701 windows, F-601 finishes, E-801 equipment and Q-401 the bill. Each is generated from the model on demand and carries a title block with its number, level and revision, so a sheet can never drift from the geometry it draws. They come out as one PDF as well as individually.</p>
         <p class="try"><b>Try it:</b> Download <code>/sheets.pdf</code> and count the pages — ten sheets, one per number.</p>
@@ -362,6 +543,26 @@
       <p>Chain dimensions measured in model space and drawn on the sheet, skipping segments under 700 mm.</p>
       <div class="player" data-audio="3-2-dimensions-and-tags" data-src="/audio/3-2-dimensions-and-tags.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A dimension chain across a wall, with the shortest segment dropped under the seven-hundred millimetre minimum." viewBox="0 0 420 180">
+            <line x1="30" y1="56" x2="390" y2="56" stroke="#e8edf4"/>
+            <g stroke="#e8edf4">
+              <line x1="40" y1="50" x2="40" y2="62"/><line x1="150" y1="50" x2="150" y2="62"/>
+              <line x1="230" y1="50" x2="230" y2="62"/><line x1="380" y1="50" x2="380" y2="62"/>
+            </g>
+            <g stroke="#f0b429">
+              <line x1="40" y1="92" x2="150" y2="92"/>
+              <line x1="150" y1="92" x2="230" y2="92"/>
+              <line x1="230" y1="92" x2="380" y2="92"/>
+              <line x1="40" y1="86" x2="40" y2="98"/><line x1="150" y1="86" x2="150" y2="98"/>
+              <line x1="230" y1="86" x2="230" y2="98"/><line x1="380" y1="86" x2="380" y2="98"/>
+            </g>
+            <text x="95" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">dim</text>
+            <text x="190" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#f85149">MIN_SEG 700</text>
+            <text x="305" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">dim</text>
+          </svg>
+          <figcaption>The 700 minimum segment governs the chain.</figcaption>
+        </figure>
         <p><b>Objectives</b> — read a dimension chain that is measured in model space but drawn on the sheet, and know why short segments are dropped.</p>
         <p><b>Explanation</b> — dimensions are projected from model coordinates into sheet space: each station is ticked and the model gap printed in millimetres, so the numbers are the real ones even though the drawing is scaled. A segment under 700 mm is skipped so the text does not collide, and the overall chain still has to close. Room and door tags ride in the same pass as the chain, so a tag is never orphaned from its dimension.</p>
         <p class="try"><b>Try it:</b> Open A-101 and check the dimension chain closes; segments under 700 mm are skipped.</p>
@@ -374,6 +575,22 @@
       <p>Tag doors once on the plan and read the same tags in the schedule, in one pass.</p>
       <div class="player" data-audio="3-3-door-schedules-and-swings" data-src="/audio/3-3-door-schedules-and-swings.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A door in a partition with a swing arc, and leaf widths of nine hundred office, twelve hundred retail and one thousand plant." viewBox="0 0 420 180">
+            <rect x="30" y="76" width="130" height="10" fill="#1e2836" stroke="#8b9bb0"/>
+            <rect x="220" y="76" width="170" height="10" fill="#1e2836" stroke="#8b9bb0"/>
+            <line x1="160" y1="76" x2="160" y2="36" stroke="#58a6ff" stroke-width="2"/>
+            <path d="M160,36 A40,40 0 0 1 200,76" fill="none" stroke="#f0b429" stroke-dasharray="4 3"/>
+            <text x="212" y="44" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">swing</text>
+            <g font-family="ui-monospace, monospace" font-size="11">
+              <text x="30" y="120" fill="#f0b429">PROGRAM_DOOR</text>
+              <text x="30" y="140" fill="#e8edf4">office 900</text>
+              <text x="150" y="140" fill="#e8edf4">retail 1200</text>
+              <text x="280" y="140" fill="#e8edf4">plant 1000</text>
+            </g>
+          </svg>
+          <figcaption>Leaf width follows the program.</figcaption>
+        </figure>
         <p><b>Objectives</b> — tag a door once on the plan and read the identical tags in the schedule, and know how a door's leaf width and rating are decided.</p>
         <p><b>Explanation</b> — doors are numbered once, in model order, on A-101, and D-501 reads the same tags in the same pass; tag in the schedule instead and the two numbering runs drift apart. Leaf width follows the program (900 office, 1200 retail, 1000 plant), and a door takes the stricter fire rating of the two rooms it separates, so a door between an office and a circulation route carries the corridor's requirement. The swing is drawn opening into the smaller room.</p>
         <p class="try"><b>Try it:</b> Compare door tag counts on A-101 against D-501 — they must match exactly.</p>
@@ -386,6 +603,19 @@
       <p>Furniture, partitions and door swing placed from room program, with a 900 mm clear strip.</p>
       <div class="player" data-audio="3-4-furniture-from-program" data-src="/audio/3-4-furniture-from-program.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A furnished room with a nine-hundred clear circulation strip kept along its length." viewBox="0 0 420 180">
+            <rect x="40" y="26" width="340" height="128" fill="none" stroke="#e8edf4"/>
+            <rect x="52" y="34" width="80" height="30" fill="#58a6ff" fill-opacity="0.2" stroke="#58a6ff"/>
+            <rect x="52" y="116" width="80" height="30" fill="#58a6ff" fill-opacity="0.2" stroke="#58a6ff"/>
+            <rect x="250" y="34" width="90" height="30" fill="#58a6ff" fill-opacity="0.2" stroke="#58a6ff"/>
+            <rect x="40" y="82" width="340" height="22" fill="#3fb950" fill-opacity="0.16"/>
+            <text x="210" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#3fb950">STRIP 900 clear</text>
+            <text x="132" y="53" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">kit</text>
+            <text x="210" y="172" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">furniture off the strip</text>
+          </svg>
+          <figcaption>Kits sit off the 900 circulation strip.</figcaption>
+        </figure>
         <p><b>Objectives</b> — see interiors placed from room program rather than drawn by hand, with a circulation strip always kept clear.</p>
         <p><b>Explanation</b> — each program has a kit: desk and chair runs for office, gondola rows for retail, counter and sink for wet, rack rows for plant, shelving for storage. Kits lay out against the long edge of the room polygon with a 900 mm circulation strip kept clear, and partitions go between rooms whose programs differ. A circulation room receives no kit at all, because it exists to be walked through.</p>
         <p class="try"><b>Try it:</b> Run <code>npm test -- test/interiors.test.js</code> — a circulation room must receive no kit.</p>
@@ -439,6 +669,24 @@
       <p>Take off from the resolved model and price the bill once, by multiplier, contingency at ten percent.</p>
       <div class="player" data-audio="4-1-measuring-and-pricing" data-src="/audio/4-1-measuring-and-pricing.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A bill line: outline area times rate gives a line total, which ties out to the bill total." viewBox="0 0 420 180">
+            <defs><marker id="fm41" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b9bb0"/></marker></defs>
+            <g font-family="ui-monospace, monospace" font-size="11">
+              <rect x="10" y="60" width="88" height="46" rx="4" fill="none" stroke="#58a6ff"/><text x="54" y="80" text-anchor="middle" fill="#e8edf4">outline</text><text x="54" y="96" text-anchor="middle" fill="#8b9bb0">area</text>
+              <rect x="112" y="60" width="88" height="46" rx="4" fill="none" stroke="#f0b429"/><text x="156" y="88" text-anchor="middle" fill="#e8edf4">rate</text>
+              <rect x="214" y="60" width="88" height="46" rx="4" fill="none" stroke="#58a6ff"/><text x="258" y="80" text-anchor="middle" fill="#e8edf4">line</text><text x="258" y="96" text-anchor="middle" fill="#8b9bb0">total</text>
+              <rect x="316" y="60" width="88" height="46" rx="4" fill="none" stroke="#3fb950"/><text x="360" y="80" text-anchor="middle" fill="#e8edf4">boq</text><text x="360" y="96" text-anchor="middle" fill="#8b9bb0">total</text>
+            </g>
+            <g stroke="#8b9bb0" stroke-width="1.5" fill="none">
+              <line x1="98" y1="83" x2="110" y2="83" marker-end="url(#fm41)"/>
+              <line x1="200" y1="83" x2="212" y2="83" marker-end="url(#fm41)"/>
+              <line x1="302" y1="83" x2="314" y2="83" marker-end="url(#fm41)"/>
+            </g>
+            <text x="360" y="130" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#3fb950">tie-out</text>
+          </svg>
+          <figcaption>Area times rate ties out to the bill total.</figcaption>
+        </figure>
         <p><b>Objectives</b> — take off quantities from the resolved model and price them once, by rate multiplier, with contingency kept as its own visible line.</p>
         <p><b>Explanation</b> — quantities are measured from the resolved model, never the pre-clash one: rerouted ducts have different lengths and lowered beams different volumes, so a bill priced before resolution charges for work that is about to move. Every row carries a code, a description, a quantity and a rate, and no row is a lump sum. Rates are applied once and contingency is ten percent of subtotal, on its own line so you can see it.</p>
         <p class="try"><b>Try it:</b> Download <code>/boq.csv</code> and reconcile its total line to <code>done.boqTotal</code>.</p>
@@ -451,6 +699,18 @@
       <p>Automate the whole run end to end over the streamed pipeline and read the issue set it produces.</p>
       <div class="player" data-audio="4-2-revisions-and-issue-sets" data-src="/audio/4-2-revisions-and-issue-sets.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A reissued sheet carrying a revision cloud, its revision letter bumped from A to B, with AA following Z." viewBox="0 0 420 180">
+            <rect x="30" y="34" width="200" height="118" fill="none" stroke="#e8edf4"/>
+            <rect x="86" y="70" width="110" height="60" rx="16" fill="none" stroke="#f85149" stroke-dasharray="5 4"/>
+            <text x="141" y="106" text-anchor="middle" font-family="ui-monospace, monospace" font-size="16" fill="#f85149">B</text>
+            <text x="141" y="166" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">revision cloud</text>
+            <text x="256" y="76" font-family="ui-monospace, monospace" font-size="11" fill="#f0b429">A → B</text>
+            <text x="256" y="104" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">after Z</text>
+            <text x="256" y="124" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">→ AA</text>
+          </svg>
+          <figcaption>A reissue bumps the revision and clouds the change.</figcaption>
+        </figure>
         <p><b>Objectives</b> — run the whole pipeline end to end over the stream and read the issue set it produces.</p>
         <p><b>Explanation</b> — an automated pass takes a fixture from plan to sheets and bill in one run, streaming stage events you can follow live. Reissue a plate and the sheets that changed carry a revision letter and a revision cloud while the superseded copy is retained, so an issue set always shows what moved. The <code>done</code> payload is the receipt: elements, clashes, resolved, open, reverted, passes, <code>boqTotal</code> and the sheet list.</p>
         <p class="try"><b>Try it:</b> Re-run a fixture and check the revision letter on the reissued sheets.</p>
@@ -503,6 +763,20 @@
       <p>The camera walks the circulation, not a spline you drew.</p>
       <div class="player" data-audio="5-1-camera-path-from-circulation" data-src="/audio/5-1-camera-path-from-circulation.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A circulation path in a plan becoming a camera path with dwell points at its waypoints." viewBox="0 0 420 180">
+            <defs><marker id="fm51" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b9bb0"/></marker></defs>
+            <rect x="20" y="46" width="160" height="92" fill="none" stroke="#e8edf4"/>
+            <path d="M40,118 L80,70 L150,70 L150,118" fill="none" stroke="#8b9bb0" stroke-dasharray="5 4"/>
+            <text x="100" y="158" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">circulation</text>
+            <line x1="188" y1="92" x2="228" y2="92" stroke="#8b9bb0" stroke-width="1.5" marker-end="url(#fm51)"/>
+            <rect x="236" y="46" width="160" height="92" fill="none" stroke="#e8edf4"/>
+            <path d="M256,118 L296,70 L366,70 L366,118" fill="none" stroke="#58a6ff" stroke-width="1.5"/>
+            <g fill="#f0b429"><circle cx="256" cy="118" r="4"/><circle cx="296" cy="70" r="4"/><circle cx="366" cy="70" r="4"/><circle cx="366" cy="118" r="4"/></g>
+            <text x="316" y="158" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#58a6ff">camera + dwell</text>
+          </svg>
+          <figcaption>Waypoints on circulation become a camera path.</figcaption>
+        </figure>
         <p><b>Objectives</b> — build a walkthrough path from circulation rather than a hand-drawn spline, and know which centroids are allowed.</p>
         <p><b>Explanation</b> — waypoints are the centroids of circulation and atrium rooms only; retail centroids pull the camera through shopfronts, which looks wrong in a review. They are ordered nearest-neighbour from the west entry so the path does not double back, then smoothed with two Chaikin passes and a Catmull-Rom through the result. Two passes is the point where corners soften without the path cutting the corner of a wall.</p>
         <p class="try"><b>Try it:</b> <code>POST /walkthrough</code> with the demo plan, then press play in the viewer.</p>
@@ -515,6 +789,20 @@
       <p>Eye height 1650, look-ahead 2500, a dwell at every room, speed 1.2 metres a second.</p>
       <div class="player" data-audio="5-2-eye-height-and-dwell" data-src="/audio/5-2-eye-height-and-dwell.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A walk path with an eye-height marker drawn qualitatively and dwell markers at the interior waypoints." viewBox="0 0 420 180">
+            <line x1="30" y1="140" x2="390" y2="140" stroke="#8b9bb0"/>
+            <path d="M50,120 C140,96 200,140 280,110 340,88 356,120 380,112" fill="none" stroke="#58a6ff"/>
+            <line x1="50" y1="140" x2="50" y2="118" stroke="#f0b429"/>
+            <circle cx="50" cy="118" r="4" fill="#f0b429"/>
+            <text x="60" y="108" font-family="ui-monospace, monospace" font-size="11" fill="#f0b429">eye height</text>
+            <g fill="#3fb950"><circle cx="160" cy="116" r="4"/><circle cx="280" cy="110" r="4"/></g>
+            <text x="160" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#3fb950">dwell</text>
+            <text x="280" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#3fb950">dwell</text>
+            <text x="30" y="160" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">ground</text>
+          </svg>
+          <figcaption>Eye height and dwells along the walk.</figcaption>
+        </figure>
         <p><b>Objectives</b> — read the walk manifest and understand the camera's eye height, look-ahead, dwells and speed.</p>
         <p><b>Explanation</b> — eye height is 1650 (1780 where the program is atrium), look-ahead is 2500, and the look target sits 80 mm below the path so the tilt lands on the shopfronts rather than the ceiling grid. Speed is 1.2 metres a second, clamped between 20 and 120 seconds, with cubic ease in and out so the fly-through does not end mid-stride. The manifest counts dwells as the interior waypoints — entry and exit are not dwells.</p>
         <p class="try"><b>Try it:</b> Read the walk manifest — dwells count interior waypoints, eye is 1650 or 1780 by program.</p>
@@ -568,6 +856,21 @@
       <p>Program decides zoning: kits against the long edge, circulation rooms left clear.</p>
       <div class="player" data-audio="6-1-program-to-zoning" data-src="/audio/6-1-program-to-zoning.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A floor plate zoned by program into three bands: office, retail and plant." viewBox="0 0 420 180">
+            <rect x="40" y="46" width="340" height="88" fill="none" stroke="#e8edf4"/>
+            <rect x="40" y="46" width="113" height="88" fill="#f0b429" fill-opacity="0.18"/>
+            <rect x="153" y="46" width="113" height="88" fill="#58a6ff" fill-opacity="0.18"/>
+            <rect x="266" y="46" width="114" height="88" fill="#3fb950" fill-opacity="0.18"/>
+            <g font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">
+              <text x="96" y="94" fill="#f0b429">office</text>
+              <text x="210" y="94" fill="#58a6ff">retail</text>
+              <text x="323" y="94" fill="#3fb950">plant</text>
+            </g>
+            <text x="210" y="158" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">program decides zoning</text>
+          </svg>
+          <figcaption>A plate zoned by program.</figcaption>
+        </figure>
         <p><b>Objectives</b> — change a room's program and watch the zoning, kit and partition follow, with circulation left clear.</p>
         <p><b>Explanation</b> — program is the single input that decides everything downstream: the kit that furnishes the room, whether a partition is inserted on a shared edge, and the door leaf width. Kits lay out against the long edge of the polygon with a 900 mm circulation strip kept clear, and a circulation room is never furnished. Because the program comes from intake, fixing it in the plan is the only reliable way to fix the room.</p>
         <p class="try"><b>Try it:</b> Change one room's <code>program</code> in the plan JSON, re-run, and watch its kit change.</p>
@@ -580,6 +883,20 @@
       <p>A door rates off both rooms and takes the stricter side.</p>
       <div class="player" data-audio="6-2-swing-clearance-rules" data-src="/audio/6-2-swing-clearance-rules.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A door swing with its clearance rectangle kept clear of furniture." viewBox="0 0 420 180">
+            <rect x="30" y="118" width="130" height="10" fill="#1e2836" stroke="#8b9bb0"/>
+            <rect x="210" y="118" width="180" height="10" fill="#1e2836" stroke="#8b9bb0"/>
+            <line x1="160" y1="118" x2="160" y2="68" stroke="#58a6ff" stroke-width="2"/>
+            <path d="M160,68 A50,50 0 0 1 210,118" fill="none" stroke="#f0b429" stroke-dasharray="4 3"/>
+            <rect x="160" y="68" width="50" height="50" fill="#3fb950" fill-opacity="0.18"/>
+            <text x="185" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#3fb950">clear</text>
+            <rect x="40" y="50" width="70" height="40" fill="#58a6ff" fill-opacity="0.2" stroke="#58a6ff"/>
+            <text x="75" y="74" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">furniture</text>
+            <text x="300" y="150" font-family="ui-monospace, monospace" font-size="11" fill="#8b9bb0">kept out of swing</text>
+          </svg>
+          <figcaption>The swept quadrant stays clear of furniture.</figcaption>
+        </figure>
         <p><b>Objectives</b> — place door swing from the smaller room and keep the swept quadrant clear of furniture.</p>
         <p><b>Explanation</b> — a door opens into the smaller room, and its swept quadrant is registered as a clearance so furniture never lands inside a swing. Leaf width follows the program (900 office, 1200 retail, 1000 plant); the fire rating is derived later on D-501 from the stricter side of the partition, not here. Doors are emitted after partitions settle, so the resolver never moves a partition out from under its own door.</p>
         <p class="try"><b>Try it:</b> Run the door-swing assertions in <code>test/interiors.test.js</code>.</p>
@@ -592,6 +909,21 @@
       <p>Redlines become partitions the resolver treats as solids.</p>
       <div class="player" data-audio="6-3-redlines-to-model" data-src="/audio/6-3-redlines-to-model.wav"></div>
       <div class="unit">
+        <figure class="fig">
+          <svg role="img" aria-label="A redline annotation on a sheet becoming a solid wall element in the model." viewBox="0 0 420 180">
+            <defs><marker id="fm63" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b9bb0"/></marker></defs>
+            <rect x="20" y="40" width="160" height="100" fill="none" stroke="#e8edf4"/>
+            <circle cx="86" cy="82" r="22" fill="none" stroke="#f85149" stroke-dasharray="4 3"/>
+            <line x1="86" y1="60" x2="86" y2="104" stroke="#f85149" stroke-width="2"/>
+            <text x="86" y="82" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#f85149">wall?</text>
+            <text x="100" y="158" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#f85149">redline</text>
+            <line x1="188" y1="90" x2="228" y2="90" stroke="#8b9bb0" stroke-width="1.5" marker-end="url(#fm63)"/>
+            <rect x="236" y="40" width="160" height="100" fill="none" stroke="#e8edf4"/>
+            <rect x="300" y="52" width="14" height="76" fill="#58a6ff" fill-opacity="0.3" stroke="#58a6ff"/>
+            <text x="316" y="158" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#58a6ff">model wall</text>
+          </svg>
+          <figcaption>A redline becomes a solid the resolver can see.</figcaption>
+        </figure>
         <p><b>Objectives</b> — turn redline partitions into model solids the resolver can see, and know the ordering that keeps them honest.</p>
         <p><b>Explanation</b> — a partition is a solid to the resolver, so it takes part in clash checks like a wall, which means a service routed through a new partition is found and moved. Partitions are inserted between rooms whose programs differ and omitted where either side is circulation. The order matters: partitions are drawn before doors, and services are resolved against the settled set, so nothing shifts a partition out from under its own door.</p>
         <p class="try"><b>Try it:</b> Find the partitions the run emitted and confirm the resolver treats them as solids.</p>

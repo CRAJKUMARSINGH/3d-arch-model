@@ -1,5 +1,8 @@
 # AEC Forge (`3d-arch-model`) — v1.1 Completion Action Plan
 
+> **Historical.** Superseded by [`ACTION PLAN.md`](ACTION PLAN.md), the single
+> source of truth. Kept for the record: the v1.1 cycle shipped (tag `v1.1.0`).
+
 **Baseline:** v1.0.0 (`6baef8a`), 238 tests green, `npm run compare` within baseline (tolerance 0).
 **Plan date:** 2026-12-26 · **Node ≥ 20**
 
